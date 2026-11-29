@@ -44,8 +44,10 @@ const SRC={cinnamon:'ingredients/float_cinnamon.png',bayleaf:'ingredients/float_
  baubles:'decor/dec_baubles.png',gift:'decor/dec_gift.png',pine:'decor/dec_pine.png',bow:'decor/dec_bow_brown.png',poin:'decor/dec_poinsettia.png',star:'decor/dec_star.png',
  tree:'decor/dec_tree.png',wreath:'decor/dec_wreath.png',coquito:'drinks/coquito-latte.png',
  lRays:'logo/logo_rays.png',lLeaves:'logo/logo_leaves.png',lLine:'logo/logo_line.png',lGlobe:'logo/logo_globe.png',lWord:'logo/logo_word.png',lCoffee:'logo/logo_coffee.png',
- pXmas:'patterns/pat_xmas.jpg',pFacets:'patterns/pat_facets_dark.jpg',pMint:'patterns/pat_peppermint.jpg',pCoq:'patterns/pat_coquito.jpg',counter:'scenes/counter_golden.jpg'};
-const LOCAL={drBay:'placeholders/ph_bayleaf.png',drMint:'placeholders/ph_peppermint.png',drSorrel:'placeholders/ph_sorrel.png'};
+ pXmas:'patterns/pat_xmas.jpg',pFacets:'patterns/pat_facets_dark.jpg',pMint:'patterns/pat_peppermint.jpg',pCoq:'patterns/pat_coquito.jpg',counter:'scenes/counter_golden_xmas.jpg',counterV:'scenes/counter_golden_xmas_vertical.jpg',
+ drBay:'drinks/iced_bayleaf.png',drMint:'drinks/iced_peppermint.png',drSorrel:'drinks/iced_sorrel.png',hotCoq:'drinks/hot_coquito.png',hotBay:'drinks/hot_bayleaf.png',hotMint:'drinks/hot_peppermint.png',
+ steamFx:'fx/fx_steam.png',ice:'ingredients/float_ice.png',cream:'ingredients/float_cream.png'};
+const LOCAL={};
 const IMG={},TEX={};
 function loadImg(k,src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{IMG[k]=i;res()};i.onerror=()=>rej(src);i.src=src})}
 function texFrom(el){const t=new THREE.Texture(el);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;return t}
@@ -102,7 +104,9 @@ function buildMugs(){
   mk('bay','#9A5A2A',(c,w,h)=>{art(c,w,h,'#E8C9A0');c.fillStyle='rgba(90,40,10,.7)';for(let i=0;i<160;i++)c.fillRect(Math.random()*w,Math.random()*h,5,3)});
   mk('mint','#4A2416',(c,w,h)=>{},true);
 }
-function mug(name,o){const g=MUG[name];g.visible=true;const s=o.s||LY.mugS;g.scale.setScalar(s*(o.pop??1));g.position.set(o.x||0,(o.y??LY.floor)+.88*s*(o.pop??1),o.z||0);
+const HOT={coq:'hotCoq',bay:'hotBay',mint:'hotMint'};
+function mug(name,o){const sc=(o.s||LY.mugS)/LY.mugS*(o.pop??1); return spr(HOT[name],{x:o.x||0,y:o.y??LY.floor,z:o.z||0,w:LY.cupW*1.6*sc,bottom:true});}
+function mug3d(name,o){const g=MUG[name];g.visible=true;const s=o.s||LY.mugS;g.scale.setScalar(s*(o.pop??1));g.position.set(o.x||0,(o.y??LY.floor)+.88*s*(o.pop??1),o.z||0);
   g.rotation.set(o.rx||.18,o.ry??-.5,o.rz||0);return g}
 let CUBE;
 function buildCube(){
@@ -143,7 +147,7 @@ const FIELD=Array.from({length:60},(_,i)=>({img:FLOATS[i%9],x:lerp(-1800,1800,R7
 function orbiters(cx,cy,cz,list,R,t,speed=1,tilt=.32,grow=1){list.forEach((k,i)=>{const th=i/list.length*Math.PI*2+t*speed;const rr=R*(1+.12*Math.sin(t*2+i));
   spr(k,{x:cx+Math.cos(th)*rr,y:cy+Math.sin(th)*rr*tilt+Math.sin(t*3+i)*12,z:cz+Math.sin(th)*rr,w:(i%3?120:150)*grow,rz:th*1.5+t*2})})}
 function shadow(x,y,z,w,a=1){spr('shadow',{x,y:y+2,z:z-30,w,a:.9*a,fixed:true,rx:-Math.PI/2+.25})}
-function steam(x,y,z,t,s=1){for(let i=0;i<3;i++){const p=((t*.55+i/3)%1);spr('steam',{x:x+Math.sin(t*1.5+i*2)*20*s,y:y+lerp(10,260,p)*s,z:z+5,w:lerp(90,190,p)*s,a:sq(p)*.75})}}
+function steam(x,y,z,t,s=1){for(let i=0;i<2;i++){const p=((t*.4+i/2)%1);spr('steamFx',{x:x+Math.sin(t*1.2+i*2.5)*14*s-20*s,y:y-20*s+lerp(0,90,p)*s,z:z+8,w:lerp(120,190,p)*s,a:sq(p)*.8,bottom:true,sx:i?-1:1})}}
 // ---------- shots ----------
 let T=0;
 function SH0(t){ // k0 swirl in (0 - 1 bar)
@@ -170,9 +174,9 @@ function SH3(t){ // k3-k5 coquito: stack and split
   const X=LY.px; shadow(X+dx,LY.floor,0,LY.cupW*1.1,land); shadow(X-dx,LY.floor,-1,LY.cupW*1.3,land);
   spr('coquito',{x:X+dx,y:yI,z:0,w:LY.cupW,bottom:true});
   mug('coq',{x:X-dx,y:yI,z:split<1?-260*(1-split):0,ry:-.6+u*.15,pop:1});
-  if(u>.5) steam(X-dx,LY.floor+LY.mugS*1.55,0,u);
+  if(u>.5) steam(X-dx,LY.floor+LY.cupW*1.05,0,u);
   const pc=pairCenter(); const tornado=E.in(out);
-  orbiters(pc.x,pc.y,0,['coconut','cinnamon','bean','coconut','clove','cinnamon','bean','peel','coconut','cinnamon'],(LY.orbitR+dx*.6)*(1+tornado*3)*E.out(seg(u,.3,1.0)),u,1.1+tornado*6,.3);
+  orbiters(pc.x,pc.y,0,['coconut','ice','bean','coconut','clove','ice','bean','peel','coconut','cinnamon'],(LY.orbitR+dx*.6)*(1+tornado*3)*E.out(seg(u,.3,1.0)),u,1.1+tornado*6,.3);
   const n=slam(t,at(3,2)); nameTxt('Coquito<br>Latte',C.brown,n,t<at(5,2));
   chips(t,at(4,1),dx,'coq');
   bubble(t,at(4,3),at(5,2),'hot or iced? both.',LY.px,LY.floor+620);
@@ -188,7 +192,7 @@ function SH6(t){ // k6-k7 bay leaf: exploded view, hot mug drops, dive in
   [['bayleaf',230],['ingBay',260],['splashC',330]].forEach(([k,w],i)=>spr(k,{x:X+dx,y:LY.floor+260+Math.sin(u*2+i)*10,z:(1.5-i)*gap+40,w:w*(1-close*.9),a:1-close,rz:Math.sin(u*2+i)*.15}));
   shadow(X+dx,LY.floor,0,LY.cupW*1.1); spr('drBay',{x:X+dx,y:LY.floor,z:-gap*1.5*0,w:LY.cupW,bottom:true});
   const drop=seg(u,BAR+.1,BAR+.55); if(drop>0){const sqz=u>BAR+.55?sq(cl((u-BAR-.55)/.3))*(1-cl((u-BAR-.55)/.3)):0;
-    shadow(mx,LY.floor,0,LY.cupW*1.3,drop); const g=mug('bay',{x:mx,y:lerp(LY.floor+1200,LY.floor,E.in(drop)),ry:-.5}); g.scale.y*=1-sqz*.25; g.scale.x*=1+sqz*.15; steam(mx,LY.floor+LY.mugS*1.55,0,u)}
+    shadow(mx,LY.floor,0,LY.cupW*1.3,drop); const g=mug('bay',{x:mx,y:lerp(LY.floor+1200,LY.floor,E.in(drop)),ry:-.5}); g.scale.y*=1-sqz*.25; g.scale.x*=1+sqz*.15; steam(mx,LY.floor+LY.cupW*1.05,0,u)}
   orbiters(X,LY.floor+230,0,['bayleaf','bean','bayleaf','cinnamon','bayleaf','bean'],LY.orbitR+dx*.5,u,.9,.28,1);
   const n=slam(t,at(6,1)); nameTxt('Brown Sugar<br>Bay Leaf Latte',C.dark,n,t<at(7,3));
   chips(t,at(7,1),dx,'bay'); bubble(t,at(7,2),at(7,3)+.2,'bay leaf? trust us.',X,LY.floor+640);
@@ -208,7 +212,7 @@ function SH9(t){ // k9-k11 peppermint: rain, slam together
   const sep=impact?lerp(40,LY.pair,rest):lerp(VERT?620:950,40,E.in(seg(u,0,hit))*.85+seg(u,0,hit)*.15);
   const X=LY.px; shadow(X+sep,LY.floor,0,LY.cupW*1.1); spr('drMint',{x:X+sep,y:LY.floor,z:0,w:LY.cupW,bottom:true,rz:impact?0:-.25*(1-f)});
   shadow(X-sep,LY.floor,0,LY.cupW*1.3); mug('mint',{x:X-sep,ry:-.4+(impact?0:-(1-f)*2)});
-  if(u>hit+.2) steam(X-sep,LY.floor+LY.mugS*2.1,0,u);
+  if(u>hit+.2) steam(X-sep,LY.floor+LY.cupW*1.45,0,u);
   if(impact){for(let i=0;i<10;i++){const r=rng(950+i);const th=r()*Math.PI*2,d=E.expo(seg(u,hit,hit+.8))*lerp(400,1100,r());
     spr('choc',{x:X+Math.cos(th)*d,y:LY.floor+250+Math.sin(th)*d*.7,z:lerp(-200,700,r())*E.out(seg(u,hit,hit+.8)),w:lerp(100,170,r()),rz:th+u*3})}}
   flash(impact?1-seg(u,hit,hit+.12):1-seg(u,0,.12));
@@ -231,7 +235,7 @@ function SH12(t){ // k12-k13 sorrel gift pop, k14 spiral up
 }
 const SEVEN=[['coquito','i'],['coq','h'],['drBay','i'],['bay','h'],['drMint','i'],['mint','h'],['drSorrel','i']];
 function drink(d,x,y,z,s=1,o={}){ if(d[1]==='i'){shadow(x,y,z,LY.cupW*1.1*s,o.a??1);spr(d[0],{x,y,z,w:LY.cupW*s,bottom:true,a:o.a??1,yaw:o.yaw||0})}
-  else {shadow(x,y,z,LY.cupW*1.3*s,o.a??1);mug(d[0],{x,y,z,s:LY.mugS*s,ry:o.ry??-.5}); if(o.steam) steam(x,y+LY.mugS*1.55*s,z,T,s)} }
+  else {shadow(x,y,z,LY.cupW*1.3*s,o.a??1);mug(d[0],{x,y,z,s:LY.mugS*s,ry:o.ry??-.5}); if(o.steam) steam(x,y+LY.cupW*1.05*s,z,T,s)} }
 function SH15(t){ // k15-k16 turntable, freeze on the stop beat
   const stop=at(16,3); const tt=Math.min(t,stop); const u=tt-at(15); bg(C.dark);
   const punch=t>=stop?E.expo(seg(t,stop,stop+.15)):0;
@@ -257,21 +261,21 @@ function SH19(t){ // k19-k20 cube
   const fly=E.in(seg(u,2*BAR-.5,2*BAR));
   CUBE.scale.setScalar(LY.cube*E.back(seg(u,0,.35))); CUBE.rotation.set(.32,ry+.35,0); CUBE.position.set(0,40,fly*D*.95);
   setCam({a:Math.sin(u*.7)*.2,e:.12+Math.sin(u)*.05,d:D,ty:40,roll:Math.sin(u*.9)*.04});
-  orbiters(0,40,0,['cinnamon','mint','sorrel','bayleaf','coconut','choc','clove','bean','mint','sorrel'],LY.cube*.95,u,1.4,.5);
+  orbiters(0,40,0,['cinnamon','mint','ice','bayleaf','coconut','cream','clove','ice','mint','sorrel'],LY.cube*.95,u,1.4,.5);
 }
+window.CNT={hw:5200,hy:60,vw:4400,vy:60,floor:-112,vfloor:-205};
 function SH21(t){ // k21-k23 counter landing
   const u=t-at(21); bg(C.dark); setCam({a:lerp(-.04,.04,seg(u,0,3*BAR)),e:.02,d:D*lerp(1.02,.92,E.io(seg(u,0,3*BAR))),ty:0});
-  const cw=VERT?4600:5200; spr('counter',{x:0,y:VERT?120:60,z:-1500,w:cw,fixed:true,fog:false});
-  const floor=VERT?-205:-205; const xs=VERT?[-330,-110,110,330,-230,0,230]:[-630,-420,-210,0,210,420,630];
+  const cw=VERT?CNT.vw:CNT.hw; spr(VERT?'counterV':'counter',{x:0,y:VERT?CNT.vy:CNT.hy,z:-1500,w:cw,fixed:true,fog:false});
+  const floor=VERT?CNT.vfloor:CNT.floor; const xs=VERT?[-330,-110,110,330,-230,0,230]:[-630,-420,-210,0,210,420,630];
   SEVEN.forEach((d,i)=>{const t0=i*BEAT*.5+.1; const land=E.bounce(seg(u,t0,t0+.5)); if(u<t0) return;
-    const z=VERT&&i>=4?160:0, y=VERT&&i>=4?floor-150:floor;
-    drink(d,xs[i],lerp(floor+1500,y,land),z,VERT?.62:.62,{steam:true,ry:-.5})});
+    const z=VERT&&i>=4?150:0, y=VERT&&i>=4?floor-40:floor;
+    drink(d,xs[i],lerp(floor+1500,y,land),z,VERT?.6:.56,{steam:true,ry:-.5})});
   for(let i=0;i<16;i++){const r=rng(1100+i);const p=((u*.25+r())%1);spr(FLOATS[i%9]+(i%3?'':'_soft'),{x:lerp(-1400,1400,r()),y:lerp(900,-700,p),z:lerp(-300,600,r()),w:lerp(70,120,r()),rz:p*8,a:.9})}
   const k=E.expo(seg(t,at(21,2),at(21,2)+.35));
   txt('cpour','word','Now pouring',{x:VERT?W/2:120,y:VERT?H*.16:H-250,ax:VERT?.5:0,ay:0,color:C.cream,s:VERT?.7:.62,clip:lerp(100,0,k),a:t<at(23,3)?1:1-seg(t,at(23,3),at(24))});
   const k2=E.expo(seg(t,at(22),at(22)+.35));
   txt('cdate','chip','from 3 December',{x:VERT?W/2:128,y:VERT?H*.16+150:H-120,ax:VERT?.5:0,color:C.gold,s:1.4,clip:lerp(100,0,k2),a:t<at(23,3)?1:1-seg(t,at(23,3),at(24))});
-  txt('ph1','ph','PLACEHOLDER: Christmas counter (E1)',{x:W-30,y:30,ax:1,a:1});
 }
 function SH24(t){ // k24-k29 logo assembles in depth
   const u=t-at(24); bg(C.dark); const asm=E.io(seg(u,0,2*BAR)); const hit=at(29)-at(24);
@@ -306,7 +310,6 @@ window.renderAt=function(t){
   const sh=SHOTS.find(s=>t>=at(s[0])&&t<at(s[1]))||SHOTS[SHOTS.length-1]; sh[2](t);
   // whip pan into the sorrel chapter
   if(t>=at(12)-.18&&t<at(12)+.2){const k=t<at(12)?E.in(seg(t,at(12)-.18,at(12))):1-E.out(seg(t,at(12),at(12)+.2)); cam.rotateY((t<at(12)?-1:1)*k*.6); cam.updateMatrixWorld()}
-  if(t>=at(3)&&t<at(21)) txt('phd','ph','Placeholders: hot cups and 3 iced drinks',{x:W-24,y:24,ax:1,a:1});
   for(const id in nodes) if(!nodes[id]._seen) nodes[id].style.opacity=0;
   scene.background=new THREE.Color(BG); scene.fog.color.set(BG);
   document.getElementById('flash').style.opacity=FL;
