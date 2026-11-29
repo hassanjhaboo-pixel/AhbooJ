@@ -1,0 +1,281 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Kafneo Christmas v4b: Advent Wall</title>
+<style>
+@font-face{font-family:"Bagel Fat One";src:url(../../brand/assets/kafneo/fonts/bagel-fat-one.woff2)}
+@font-face{font-family:"Figtree";src:url(../../brand/assets/kafneo/fonts/figtree-var.woff2);font-weight:300 900}
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;overflow:hidden;width:1920px;height:1080px;background:#F3E4C8}
+canvas{position:absolute;inset:0}
+#ui{position:absolute;inset:0;pointer-events:none}
+.t{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
+.name{font:400 92px/0.95 "Bagel Fat One",sans-serif;text-align:right;background:#FAF6EE;padding:.2em .45em .26em;border-radius:.3em;box-shadow:0 14px 0 rgba(150,110,60,.25),0 24px 50px rgba(42,21,8,.25);text-shadow:0 6px 0 rgba(42,21,8,.18)}
+.word{font:400 200px/0.92 "Bagel Fat One",sans-serif;text-shadow:0 10px 0 rgba(42,21,8,.22)}
+.ban{font:400 150px/1 "Bagel Fat One",sans-serif;color:#FAF6EE;background:#B51F3B;padding:.12em .5em .2em;border-radius:.28em;box-shadow:0 18px 0 rgba(90,20,30,.35),0 30px 60px rgba(42,21,8,.35);text-align:center}
+.ban.g{background:#1E5A43;box-shadow:0 18px 0 rgba(10,40,28,.4),0 30px 60px rgba(42,21,8,.35)}
+.ban.s{font-size:58px;border-radius:.4em}
+.line{font:700 38px/1.1 Figtree,sans-serif;padding:.25em .6em;border-radius:.6em}
+.chip{font:800 28px/1 Figtree,sans-serif;letter-spacing:.06em;padding:.45em .85em;border-radius:999px;color:#FAF6EE}
+#flash{position:absolute;inset:0;background:#FFF4DC;opacity:0}
+</style></head>
+<body><div id="stage"><canvas id="c"></canvas><div id="ui"></div><div id="flash"></div></div>
+<script type="module">
+import * as THREE from './vendor/three.module.min.js';
+const W=1920,H=1080,FOV=35, D=(H/2)/Math.tan(FOV*Math.PI/360);
+const BPM=139.25, BEAT=60/BPM, BAR=4*BEAT, at=(k,b=0)=>(k*4+b)*BEAT, TOTAL=at(30);
+const C={red:'#B51F3B',pine:'#1E5A43',gold:'#E2AA52',cream:'#FAF6EE',brown:'#5C2E0F',dark:'#2A1508',wall:'#F3E4C8'};
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1); renderer.setSize(W,H,false); renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene(); scene.background=new THREE.Color(C.wall);
+const cam=new THREE.PerspectiveCamera(FOV,W/H,10,20000);
+scene.add(new THREE.HemisphereLight(0xfff6e6,0x8a6a4a,1.5)); const key=new THREE.DirectionalLight(0xffe2b8,1.6); key.position.set(-.6,.8,1.2); scene.add(key);
+// ---------- assets ----------
+const A='../../brand/assets/kafneo/';
+const SRC={cinnamon:'ingredients/float_cinnamon.png',bayleaf:'ingredients/float_bayleaf.png',mint:'ingredients/float_peppermint.png',sorrel:'ingredients/float_sorrel.png',
+ bean:'ingredients/float_bean.png',clove:'ingredients/float_clove.png',coconut:'ingredients/float_coconut.png',choc:'ingredients/float_chocolate.png',peel:'ingredients/float_orangepeel.png',
+ ice:'ingredients/float_ice.png',cream:'ingredients/float_cream.png',splashS:'ingredients/splash_sorrel.png',
+ baubles:'decor/dec_baubles.png',gift:'decor/dec_gift.png',pine:'decor/dec_pine.png',star:'decor/dec_star.png',tree:'decor/dec_tree.png',wreath:'decor/dec_wreath.png',poin:'decor/dec_poinsettia.png',
+ coquito:'drinks/coquito-latte.png',drBay:'drinks/iced_bayleaf.png',drMint:'drinks/iced_peppermint.png',drSorrel:'drinks/iced_sorrel.png',hotCoq:'drinks/hot_coquito.png',hotBay:'drinks/hot_bayleaf.png',hotMint:'drinks/hot_peppermint.png',
+ steamFx:'fx/fx_steam.png',logo:'logo/logo-on-light.png',lRays:'logo/logo_rays.png',
+ pXmas:'patterns/pat_xmas.jpg',pLeaves:'patterns/pat_leaves.jpg',pMint:'patterns/pat_peppermint.jpg',pSorrel:'patterns/pat_sorrel.jpg',counter:'scenes/counter_golden_xmas.jpg'};
+const IMG={},TEX={};
+const loadImg=(k,s)=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>{IMG[k]=i;res()};i.onerror=()=>rej(s);i.src=s});
+function texFrom(el){const t=new THREE.Texture(el);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;return t}
+function canvasTex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return texFrom(c)}
+function mkTex(k,w,h,fn){TEX[k]=canvasTex(w,h,fn);IMG[k]={width:w,height:h}}
+const FLOATS=['cinnamon','bayleaf','mint','sorrel','bean','clove','coconut','choc','peel'];
+// ---------- helpers ----------
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,seg=(t,a,b)=>cl((t-a)/(b-a)),sq=x=>Math.sin(cl(x)*Math.PI);
+const E={io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,out:t=>1-Math.pow(1-t,3),in:t=>t*t*t,expo:t=>t>=1?1:1-Math.pow(2,-10*t),
+ back:t=>{const c=1.9,d=c+1;return 1+d*Math.pow(t-1,3)+c*Math.pow(t-1,2)},
+ bounce:t=>{const n=7.5625,d=2.75;if(t<1/d)return n*t*t;if(t<2/d)return n*(t-=1.5/d)*t+.75;if(t<2.5/d)return n*(t-=2.25/d)*t+.9375;return n*(t-=2.625/d)*t+.984375},
+ elastic:t=>t<=0?0:t>=1?1:Math.pow(2,-10*t)*Math.sin((t*10-.75)*2.094)+1};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// ---------- sprites ----------
+const geoC=new THREE.PlaneGeometry(1,1), geoB=new THREE.PlaneGeometry(1,1).translate(0,.5,0);
+const pool={},used={};
+function spr(k,o){const key=k+(o.bottom?'|b':'')+(o.add?'|a':''); const arr=pool[key]||(pool[key]=[]); const i=used[key]||0; used[key]=i+1;
+  let m=arr[i]; if(!m){m=new THREE.Mesh(o.bottom?geoB:geoC,new THREE.MeshBasicMaterial({map:TEX[k],transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:o.add?THREE.AdditiveBlending:THREE.NormalBlending}));arr.push(m);scene.add(m)}
+  const im=IMG[k], w=o.w||200, h=w*im.height/im.width;
+  m.visible=(o.a??1)>.002; m.material.opacity=cl(o.a??1); m.material.color.set(o.tint||0xffffff); m.renderOrder=o.ro||0;
+  m.position.set(o.x||0,o.y||0,o.z||0);
+  if(o.fixed) m.rotation.set(o.rx||0,o.ry||0,o.rz||0); else {m.quaternion.copy(cam.quaternion); if(o.rz) m.rotateZ(o.rz)}
+  m.scale.set(w*(o.sx||1),h*(o.sy||1),1); return m}
+// ---------- wall geometry ----------
+const CW=300,CH=380,GAP=80;
+const cellX=c=>(c-1.5)*(CW+GAP), cellY=r=>(r===0?1:-1)*(CH+GAP)/2;
+// content: [kind, a, b]
+const DOORS=[
+ {c:0,r:0,n:1,col:C.red,pat:'pXmas',in:['pair','coquito','hotCoq']},
+ {c:1,r:0,n:2,col:C.pine,pat:'pLeaves',in:['decor','tree']},
+ {c:2,r:0,n:3,col:'#E9B95F',pat:'pSorrel',in:['logo'],dec:true},
+ {c:3,r:0,n:4,col:C.red,pat:'pSorrel',in:['single','drSorrel']},
+ {c:0,r:1,n:5,col:C.pine,pat:'pMint',in:['decor','gift']},
+ {c:1,r:1,n:6,col:C.red,pat:'pXmas',in:['pair','drBay','hotBay']},
+ {c:2,r:1,n:7,col:C.pine,pat:'pLeaves',in:['decor','baubles']},
+ {c:3,r:1,n:8,col:C.red,pat:'pMint',in:['pair','drMint','hotMint']}];
+const WALL=new THREE.Group(); scene.add(WALL);
+function build(){
+  // wall with holes, patterned with olive leaves on cream
+  const s=new THREE.Shape(); s.moveTo(-3200,-2000); s.lineTo(3200,-2000); s.lineTo(3200,2000); s.lineTo(-3200,2000); s.lineTo(-3200,-2000);
+  DOORS.forEach(d=>{const x=cellX(d.c),y=cellY(d.r),h=new THREE.Path(); h.moveTo(x-CW/2,y-CH/2); h.lineTo(x-CW/2,y+CH/2); h.lineTo(x+CW/2,y+CH/2); h.lineTo(x+CW/2,y-CH/2); h.lineTo(x-CW/2,y-CH/2); s.holes.push(h)});
+  const wt=canvasTex(1024,1024,(g,w,h)=>{g.fillStyle='#F6E9CF';g.fillRect(0,0,w,h);g.globalAlpha=.16;g.drawImage(IMG.pLeaves,0,0,w,h)}); wt.wrapS=wt.wrapT=THREE.RepeatWrapping; wt.repeat.set(1/520,1/520);
+  WALL.add(new THREE.Mesh(new THREE.ShapeGeometry(s),new THREE.MeshStandardMaterial({map:wt,roughness:.9})));
+  const goldM=new THREE.MeshStandardMaterial({color:0xD9A14A,roughness:.35,metalness:.55});
+  const nicheBack=canvasTex(512,640,(g,w,h)=>{const r=g.createRadialGradient(w/2,h*.55,10,w/2,h*.55,w*.8);r.addColorStop(0,'#FFF6DE');r.addColorStop(.55,'#FBD99A');r.addColorStop(1,'#D9934A');g.fillStyle=r;g.fillRect(0,0,w,h)});
+  const nicheSide=new THREE.MeshStandardMaterial({color:0xF2C27A,roughness:.8,side:THREE.BackSide});
+  DOORS.forEach((d,i)=>{const x=cellX(d.c),y=cellY(d.r);
+    // niche: inside-out box, front face culled
+    const nb=new THREE.Mesh(new THREE.BoxGeometry(CW,CH,260),[nicheSide,nicheSide,nicheSide,nicheSide,nicheSide,new THREE.MeshBasicMaterial({map:nicheBack,side:THREE.BackSide})]);
+    nb.position.set(x,y,-130); WALL.add(nb);
+    // gold trim frame
+    [[0,CH/2+8,CW+32,16],[0,-CH/2-8,CW+32,16],[-CW/2-8,0,16,CH],[CW/2+8,0,16,CH]].forEach(([dx,dy,w,h])=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,22),goldM);b.position.set(x+dx,y+dy,6);WALL.add(b)});
+    // door on a hinge at its left edge
+    const face=canvasTex(600,760,(g,w,h)=>{g.fillStyle=d.col;g.fillRect(0,0,w,h);g.save();g.beginPath();g.roundRect(46,46,w-92,h-92,26);g.clip();g.globalAlpha=d.dec?.22:.30;g.drawImage(IMG[d.pat],0,0,900,900);g.restore();
+      g.strokeStyle='#F2C46B';g.lineWidth=10;g.beginPath();g.roundRect(46,46,w-92,h-92,26);g.stroke();
+      g.textAlign='center';g.font='400 330px "Bagel Fat One"';g.fillStyle='rgba(42,21,8,.35)';g.fillText(d.n,w/2+8,h/2+130);g.fillStyle=d.dec?C.red:'#F7CF7A';g.fillText(d.n,w/2,h/2+120);
+      if(d.dec){g.font='400 86px "Bagel Fat One"';g.fillStyle=C.red;g.fillText('DEC',w/2,h/2+235)}});
+    const edge=new THREE.MeshStandardMaterial({color:new THREE.Color(d.col).multiplyScalar(.75),roughness:.6});
+    const door=new THREE.Mesh(new THREE.BoxGeometry(CW-6,CH-6,18),[edge,edge,edge,edge,new THREE.MeshStandardMaterial({map:face,roughness:.55}),edge]);
+    door.position.set((CW-6)/2,0,9);
+    const knob=new THREE.Mesh(new THREE.SphereGeometry(13,20,14),goldM); knob.position.set(CW-40,0,24); door.add(knob); knob.position.x-= (CW-6)/2;
+    const hinge=new THREE.Group(); hinge.position.set(x-CW/2+3,y,0); hinge.add(door); WALL.add(hinge); d.hinge=hinge; d.x=x; d.y=y;
+  });
+}
+// ---------- textures ----------
+function makeTextures(){
+  mkTex('glow',128,128,(g,w,h)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,236,190,1)');r.addColorStop(.25,'rgba(255,214,140,.75)');r.addColorStop(1,'rgba(255,190,100,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
+  mkTex('bokeh',128,128,(g,w,h)=>{const r=g.createRadialGradient(64,64,40,64,64,62);r.addColorStop(0,'rgba(255,255,255,.55)');r.addColorStop(.85,'rgba(255,255,255,.8)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.beginPath();g.arc(64,64,62,0,7);g.fill()});
+  mkTex('flake',32,32,(g,w,h)=>{const r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
+  [['cfR',C.red],['cfG','#E9B95F'],['cfP',C.pine],['cfC','#FFF8EA']].forEach(([k,c])=>mkTex(k,24,40,(g,w,h)=>{g.fillStyle=c;g.fillRect(0,0,w,h)}));
+  mkTex('shadow',256,128,(g,w,h)=>{const r=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);r.addColorStop(0,'rgba(90,40,10,.45)');r.addColorStop(1,'rgba(90,40,10,0)');g.setTransform(1,0,0,.5,0,h/4);g.fillStyle=r;g.fillRect(0,0,w,h*2)});
+}
+window.ready=(async()=>{await Promise.all([...Object.entries(SRC).map(([k,s])=>loadImg(k,A+s)),document.fonts.load('400 100px "Bagel Fat One"'),document.fonts.load('700 40px Figtree')]);
+  for(const k in IMG) TEX[k]=texFrom(IMG[k]); makeTextures(); build();})();
+// ---------- text ----------
+const ui=document.getElementById('ui'), nodes={};
+function txt(id,cls,html,o){let n=nodes[id];if(!n){n=document.createElement('div');n.className='t '+cls;ui.appendChild(n);nodes[id]=n}
+  if(n._h!==html){n.innerHTML=html;n._h=html} n.style.color=o.color||''; n.style.background=o.bg||''; n._seen=true; n.style.opacity=o.a??1;
+  const ax=o.ax??0, ay=o.ay??0; n.style.transformOrigin=`${ax*100}% ${ay*100}%`;
+  n.style.transform=`translate(${o.x}px,${o.y}px) translate(${-ax*100}%,${-ay*100}%) scale(${o.s??1}) rotate(${o.r||0}deg)`;}
+const V3=new THREE.Vector3(); const proj=(x,y,z)=>{V3.set(x,y,z).project(cam);return[(V3.x+1)/2*W,(1-V3.y)/2*H]};
+const slam=(t,t0)=>({s:lerp(1.5,1,E.expo(seg(t,t0,t0+.22))),a:t>=t0?1:0,r:lerp(-5,0,E.out(seg(t,t0,t0+.25)))});
+// ---------- camera ----------
+let T=0;
+function setCam(o){const a=o.a||0,e=o.e||0,d=o.d||D,tx=o.tx||0,ty=o.ty||0,tz=o.tz||0;
+  cam.position.set(tx+d*Math.sin(a)*Math.cos(e),ty+d*Math.sin(e),tz+d*Math.cos(a)*Math.cos(e)); cam.up.set(0,1,0); cam.lookAt(tx,ty,tz);
+  if(o.roll) cam.rotateZ(o.roll); if(o.shake){cam.position.x+=Math.sin(T*91)*o.shake*14;cam.position.y+=Math.cos(T*77)*o.shake*14}
+  cam.updateProjectionMatrix(); cam.updateMatrixWorld();}
+const lerpCam=(A,B,k)=>{const o={};for(const key of new Set([...Object.keys(A),...Object.keys(B)]))o[key]=lerp(A[key]||0,B[key]||0,k);return o};
+const WIDE={d:D*1.13,ty:0};
+const close=(i,d=760,dx=170)=>({tx:DOORS[i].x+dx,ty:DOORS[i].y-10,tz:-110,d});
+// ---------- door angles ----------
+const OPEN=1.85;
+const openAt=(t,t0,dur=.32)=>OPEN*E.back(seg(t,t0,t0+dur));
+function doorAngle(i,t){
+  const closeK=k=>1-E.io(seg(t,at(28,k),at(28,k)+.35)); // final ripple shut
+  const ripple=[0,1,3,4,5,6,7]; const ri=ripple.indexOf(i);
+  let a=0;
+  switch(i){
+    case 2: a=openAt(t,at(1)-.02,.28)*(1-E.io(seg(t,at(29,2),at(29,3.4)))); return a;
+    case 0: a=openAt(t,at(3,2)); break;
+    case 5: a=openAt(t,at(6,1)); break;
+    case 7: a=openAt(t,at(9)-.02,.2); break;
+    case 3: a=openAt(t,at(12,2)); break;
+    default: { // decor doors: flap on the word beats, then open in the cascade
+      const b=[1,4,6].indexOf(i); const flap=t>=at(8)&&t<at(9)?.9*sq(((t-at(8))/BEAT-b%4)/1)*(Math.floor((t-at(8))/BEAT)===b?1:0):0;
+      a=Math.max(flap,openAt(t,at(15,b+1)));}
+  }
+  return a*(ri>=0?closeK(ri*.5):1);
+}
+// ---------- contents ----------
+function shadow(x,y,z,w,a=1){spr('shadow',{x,y:y+2,z:z-20,w,a:.8*a,fixed:true,rx:-Math.PI/2+.2})}
+function steam(x,y,z,t,s=1){for(let i=0;i<2;i++){const p=((t*.4+i/2)%1);spr('steamFx',{x:x+Math.sin(t*1.2+i*2.5)*7*s-10*s,y:y-10*s+lerp(0,45,p)*s,z:z+4,w:lerp(60,95,p)*s,a:sq(p)*.8,bottom:true,sx:i?-1:1})}}
+function niche(i,t){const d=DOORS[i], fy=d.y-CH/2+28, z=-150, k=d.in;
+  spr('glow',{x:d.x,y:d.y,z:-255,w:CW*1.6,a:.5+.15*Math.sin(t*3+i),add:true,fixed:true});
+  if(k[0]==='pair'){shadow(d.x+62,fy,z,120);shadow(d.x-58,fy,z,170); spr(k[1],{x:d.x+62,y:fy,z,w:112,bottom:true}); spr(k[2],{x:d.x-58,y:fy,z:z+10,w:180,bottom:true}); steam(d.x-58,fy+105,z+10,t)}
+  else if(k[0]==='single'){shadow(d.x,fy,z,140); spr(k[1],{x:d.x,y:fy,z,w:150,bottom:true})}
+  else if(k[0]==='decor'){spr(k[1],{x:d.x,y:fy+(k[1]==='tree'?0:40),z,w:k[1]==='tree'?190:220,bottom:k[1]==='tree'})}
+  else if(k[0]==='logo'){const p=LOGOPULSE; spr('lRays',{x:d.x,y:d.y+10,z:-235,w:340*(1+p*.25),a:.9,rz:t*.25,fixed:true}); spr('logo',{x:d.x,y:d.y+10,z:-200,w:230*(1+p*.06),fixed:true})}
+}
+let LOGOPULSE=0;
+// ---------- ambient: garland lights, snow, bokeh ----------
+const R=rng(11);
+const SNOW=Array.from({length:150},()=>({x:lerp(-2000,2000,R()),y0:R(),z:lerp(-80,1100,R()),w:lerp(5,16,R()),sp:lerp(.06,.14,R()),sw:R()*6}));
+const BOK=Array.from({length:34},(_,i)=>({x:lerp(-2400,2400,R()),y:lerp(-1300,1300,R()),z:lerp(1300,2200,R()),w:lerp(60,160,R()),c:['#FFD98A','#FFF3D6','#F08A8A','#9FD3A8'][i%4],ph:R()*6}));
+function ambient(t,snowA=1){
+  // garland of fairy lights sagging across the wall top and between rows
+  for(let row=0;row<2;row++){const y0=row?18:CH+GAP/2+40; for(let i=0;i<46;i++){const u=i/45, x=lerp(-860,860,u), y=y0-Math.sin(u*Math.PI*4)*26-(row?0:30*Math.sin(u*Math.PI));
+    const tw=.55+.45*Math.sin(t*4+i*1.7); spr('glow',{x,y,z:26,w:38+tw*26,a:.65*tw+.25,add:true,fixed:true}); }}
+  for(let i=0;i<9;i++) spr('pine',{x:lerp(-860,860,i/8),y:CH+GAP/2+70,z:20,w:300,fixed:true,rz:(i%2?.15:-.15)});
+  SNOW.forEach(s=>{const y=lerp(1400,-1400,(s.y0+t*s.sp)%1); spr('flake',{x:s.x+Math.sin(t+s.sw)*30,y,z:s.z,w:s.w,a:.85*snowA})});
+  BOK.forEach(b=>spr('bokeh',{x:b.x,y:b.y,z:b.z,w:b.w,a:.22+.12*Math.sin(t*2+b.ph),tint:b.c,add:true}));
+}
+// burst of confetti from a point
+function confetti(t,t0,x,y,z,n=60,seed=1,spread=900){if(t<t0)return;const u=t-t0;const r=rng(seed);
+  for(let i=0;i<n;i++){const th=r()*Math.PI*2,ph=r()*1.2-.2,v=lerp(.4,1,r())*spread; const k=['cfR','cfG','cfP','cfC'][i%4];
+    spr(k,{x:x+Math.cos(th)*v*E.out(cl(u*1.3)),y:y+Math.sin(ph)*v*.8*E.out(cl(u*1.3))-u*u*260,z:z+Math.sin(th)*v*.6*E.out(cl(u*1.3))+u*120,w:lerp(10,22,r()),rz:u*lerp(-12,12,r()),a:1-seg(u,2.2,3)})}}
+// pieces bursting out of a door toward camera, then orbiting the pair
+function outburst(t,t0,i,list,seed){if(t<t0||t>at(28,2))return;const d=DOORS[i],u=t-t0,r=rng(seed),fade=1-seg(t,at(27,2),at(28,2));
+  list.forEach((k,j)=>{const th=r()*Math.PI*2,v=lerp(260,520,r()),out=E.expo(cl(u*1.6)); const orb=th+u*lerp(.6,1.2,r());
+    spr(k,{x:d.x+Math.cos(orb)*v*out,y:d.y-20+Math.sin(orb)*v*.55*out,z:-120+lerp(120,520,r())*out,w:lerp(60,96,r()),rz:u*lerp(-2,2,r())+th,a:fade})})}
+// ---------- names ----------
+function name(html,col,t,t0,t1,line){if(t<t0||t>t1)return; const k=slam(t,t0); const out=seg(t,t1-.18,t1);
+  txt('name','name',html,{x:W-110,y:H-150,ax:1,ay:1,color:col,s:k.s,r:k.r,a:1-out});
+  if(line&&t>t0+BEAT){const n=Math.floor((t-t0-BEAT)*22); txt('line','line',line.slice(0,n),{x:W-130,y:H-110,ax:1,ay:0,color:C.brown,bg:'#FAF6EE',a:1-out})}}
+function chips(t,t0,t1,i,hot=true){if(t<t0||t>t1)return;const d=DOORS[i],k=E.back(seg(t,t0,t0+.3)),fy=d.y-CH/2+10;
+  if(hot){const [hx,hy]=proj(d.x-58,fy,-150); txt('chH','chip','HOT',{x:hx,y:hy,ax:.5,bg:C.brown,s:k})}
+  const [ix,iy]=proj(d.x+(hot?62:0),fy,-150); txt('chI','chip','ICED',{x:ix,y:iy,ax:.5,bg:C.red,s:k})}
+let FL=0; const flash=v=>{FL=Math.max(FL,v)};
+// ---------- shots ----------
+function shotCam(t){
+  const s=[];
+  // [t0,t1,camA,camB,ease]
+  const D3=close(2,700,0), D3in={...close(2,220,0),tz:-200};
+  const K=[
+    [0,at(1),{...close(2,860,0),a:.12},close(2,700,0),E.io],
+    [at(1),at(1,2),close(2,700,0),close(2,640,0),E.out],
+    [at(1,2),at(3),close(2,640,0),{...WIDE,a:.22},E.io],
+    [at(3),at(3,2),{...WIDE,a:.22},close(0,820),E.io],
+    [at(3,2),at(6),close(0,820),{...close(0,560,150),a:-.16},E.io],
+    [at(6),at(6,1),{...close(0,560,150),a:-.16},close(5,760),E.in],
+    [at(6,1),at(8),close(5,760),{...close(5,540,150),a:.18},E.io],
+    [at(8),at(9),{...WIDE,a:-.12},{...WIDE,a:.12,d:D*1.05},(x)=>x],
+    [at(9),at(12),{...close(7,620,160),a:.05},{...close(7,520,160),a:-.2},E.io],
+    [at(12),at(12,2),close(7,620,160),close(3,780),E.io],
+    [at(12,2),at(14),close(3,780),{...close(3,560,150),a:.15},E.io],
+    [at(14),at(15),{...close(3,560,150),a:.15},{...WIDE,a:-.3},E.io],
+    [at(15),at(16,3),{...WIDE,a:-.3},{...WIDE,a:.25,d:D*1.02},E.io],
+    [at(16,3),at(17),{...WIDE,a:.25,d:D*.86},{...WIDE,a:.25,d:D*.86},x=>x],
+    [at(17),at(19),{...WIDE,a:.25,d:D*1.08},{...WIDE,a:-.08,d:D*1.0},E.out],
+    [at(19),at(21),{...WIDE,a:-.08},D3in,E.in],
+    [at(24),at(26),{...WIDE,a:.35,d:D*1.25},{...WIDE,a:0},E.io],
+    [at(26),at(29),{...WIDE,a:0},close(2,700,0),E.io],
+    [at(29),TOTAL+1,close(2,700,0),close(2,700,0),x=>x]];
+  const k=K.find(q=>t>=q[0]&&t<q[1]); if(!k) return null;
+  const o=lerpCam(k[2],k[3],k[4](seg(t,k[0],k[1])));
+  if(t>=at(1)&&t<at(1)+.35) o.shake=1-(t-at(1))/.35;
+  if(t>=at(9)&&t<at(9)+.3) o.shake=1.2*(1-(t-at(9))/.3);
+  if(t>=at(29)&&t<at(29)+.3) o.shake=1-(t-at(29))/.3;
+  return o;
+}
+function wallScene(t){
+  WALL.visible=true; scene.background.set(C.wall);
+  const o=shotCam(t); setCam(o);
+  DOORS.forEach((d,i)=>{d.hinge.rotation.y=-doorAngle(i,t); niche(i,t)});
+  ambient(t);
+  // chapter beats
+  if(t<at(1)){const n=Math.floor(seg(t,.3,at(1)-.2)*22); if(n) txt('k0','ban s','What’s behind door 3?'.slice(0,n),{x:W/2,y:H-80,ax:.5,ay:1,a:1})}
+  if(t>=at(1)&&t<at(3)){flash(1-seg(t,at(1),at(1)+.25)); const k=slam(t,at(1)); txt('title','ban','Christmas at Kafneo',{x:W/2,y:H-70,ax:.5,ay:1,s:k.s,r:k.r,a:1-seg(t,at(2,2),at(2,3.5))}); confetti(t,at(1),DOORS[2].x,DOORS[2].y,40,90,3,1100)}
+  // coquito
+  outburst(t,at(3,2),0,['coconut','cinnamon','ice','coconut','clove','ice','cinnamon','bean'],21);
+  name('Coquito<br>Latte',C.red,t,at(4),at(6),'coconut, cinnamon, Christmas.'); chips(t,at(4,1),at(6),0);
+  // bay leaf
+  outburst(t,at(6,1),5,['bayleaf','bean','bayleaf','cinnamon','bayleaf','ice','bean'],31);
+  name('Brown Sugar<br>Bay Leaf Latte',C.red,t,at(6,2),at(8),'brown sugar and bay leaf. trust it.'); chips(t,at(7),at(8),5);
+  // word ripple
+  if(t>=at(8)&&t<at(9)){const b=Math.min(3,Math.floor((t-at(8))/BEAT)); const w=['Four','new','Christmas','drinks.'][b]; const k=slam(t,at(8,b));
+    nodes.w8&&(nodes.w8.className='t ban'+(b%2?' g':'')); txt('w8','ban',w,{x:W/2,y:H-70,ax:.5,ay:1,s:k.s,r:k.r})}
+  // peppermint: candy avalanche out of door 8
+  if(t>=at(9)-.1&&t<at(12)){const d=DOORS[7],u=t-at(9),r=rng(77); for(let i=0;i<34;i++){const t0=r()*.5,p=cl((u-t0)/1.4); if(u<t0) continue;
+      spr(i%4?'mint':'choc',{x:d.x+lerp(-120,120,r())+lerp(-500,500,r())*p,y:d.y+lerp(-80,120,r())+300*p-900*p*p,z:-120+900*p,w:lerp(60,100,r()),rz:p*lerp(-9,9,r())})}}
+  confetti(t,at(9),DOORS[7].x,DOORS[7].y,0,40,9,700);
+  name('Peppermint<br>Mocha',C.red,t,at(10),at(12),'the classic, done right.'); chips(t,at(10,1),at(12),7);
+  // sorrel
+  if(t>=at(12,2)&&t<at(14)){const d=DOORS[3],u=t-at(12,2); spr('splashS',{x:d.x,y:d.y+30,z:-60+u*60,w:lerp(60,300,E.back(cl(u*2.4))),a:.95-seg(u,1.2,2.2)})}
+  outburst(t,at(12,3),3,['sorrel','clove','sorrel','peel','sorrel','ice','clove'],41);
+  name('Sorrel<br>Spritzer',C.red,t,at(13),at(14,2),'sorrel season, with fizz.'); chips(t,at(13,1),at(14,2),3,false);
+  // cascade and freeze
+  if(t>=at(16,3)&&t<at(17)) flash(.0);
+  if(t>=at(17)&&t<at(19)){flash(1-seg(t,at(17),at(17)+.15)); DOORS.forEach((d,i)=>confetti(t,at(17),d.x,d.y,-40,24,50+i,700));
+    const b=Math.min(3,Math.floor((t-at(17))/BEAT)); const w=['Every','door','opens','3 December.'][b]; const k=slam(t,at(17,b));
+    if(t<at(18,2)){nodes.w17&&(nodes.w17.className='t ban'+(b%2?' g':'')); txt('w17','ban',w,{x:W/2,y:H-70,ax:.5,ay:1,s:k.s,r:k.r,a:1-seg(t,at(18,1.6),at(18,2))})}}
+  if(t>=at(20,3)&&t<at(21)) flash(seg(t,at(20,3),at(21)));
+  // finale
+  if(t>=at(24)){const u=t-at(24); LOGOPULSE=Math.exp(-((u%BEAT)/BEAT)*5)*(t<at(29,2)?1:0)*(Math.floor(u/BEAT)%2?0.5:1);
+    if(t<at(27)){const k=E.expo(seg(t,at(24,2),at(24,2)+.4)); txt('np','ban','Now pouring',{x:W/2,y:H-150,ax:.5,ay:1,s:.8*lerp(1.3,1,k),a:k*(1-seg(t,at(26,3),at(27)))});
+      const k2=E.expo(seg(t,at(25),at(25)+.4)); txt('np2','line','hot and iced, from 3 December, at Kafneo',{x:W/2,y:H-128,ax:.5,color:C.brown,bg:'#FAF6EE',a:k2*(1-seg(t,at(26,3),at(27)))})}
+    if(t>=at(29)){flash(1-seg(t,at(29),at(29)+.14)); confetti(t,at(29),DOORS[2].x,DOORS[2].y,40,110,99,1300)}}
+  else LOGOPULSE=0;
+}
+const SEVEN=[['coquito',1],['hotCoq',0],['drBay',1],['hotBay',0],['drMint',1],['hotMint',0],['drSorrel',1]];
+function counterScene(t){
+  WALL.visible=false; scene.background.set(C.dark); const u=t-at(21);
+  setCam({a:lerp(-.04,.04,seg(u,0,3*BAR)),e:.02,d:D*lerp(1.02,.92,E.io(seg(u,0,3*BAR)))});
+  spr('counter',{x:0,y:60,z:-1500,w:5200,fixed:true});
+  const xs=[-630,-420,-210,0,210,420,630], floor=-112;
+  SEVEN.forEach(([k,iced],i)=>{const t0=i*BEAT*.5+.1, land=E.bounce(seg(u,t0,t0+.5)); if(u<t0) return; const y=lerp(floor+1500,floor,land), s=.56;
+    shadow(xs[i],floor,0,(iced?140:200)*s*2); spr(k,{x:xs[i],y,z:0,w:(iced?250:400)*s,bottom:true}); if(!iced) steam(xs[i],y+150,0,t,1.4)});
+  SNOW.forEach(s=>{const y=lerp(1400,-1400,(s.y0+t*s.sp)%1); spr('flake',{x:s.x,y,z:s.z-200,w:s.w*1.3,a:.8})});
+  flash(1-seg(u,0,.2));
+  const k=E.expo(seg(t,at(21,2),at(21,2)+.35)), out=1-seg(t,at(23,3),at(24));
+  txt('cp','word','Now pouring',{x:120,y:H-270,ax:0,color:C.cream,s:.55*lerp(1.2,1,k),a:k*out});
+  const k2=E.expo(seg(t,at(22),at(22)+.35)); txt('cd','line','from 3 December',{x:128,y:H-120,ax:0,color:'#F7CF7A',a:k2*out});
+}
+window.TOTAL=TOTAL;
+window.renderAt=function(t){
+  T=t; for(const k in used) used[k]=0; for(const k in pool) pool[k].forEach(m=>m.visible=false); for(const id in nodes) nodes[id]._seen=false; FL=0;
+  if(t>=at(21)&&t<at(24)) counterScene(t); else wallScene(t);
+  for(const id in nodes) if(!nodes[id]._seen) nodes[id].style.opacity=0;
+  document.getElementById('flash').style.opacity=FL; renderer.render(scene,cam);
+};
+</script></body></html>

@@ -26,14 +26,15 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 const page = await browser.newPage({ viewport: { width: W, height: H } });
 page.on('pageerror', e => console.error('page error:', e.message));
 page.on('console', m => { if (m.type() === 'error') console.error('console:', m.text()); });
-await page.goto(`http://127.0.0.1:${port}/projects/kafneo-xmas-the-ask/v2.html?fmt=${fmt}`);
+const PAGE = arg('page', 'v2');
+await page.goto(`http://127.0.0.1:${port}/projects/kafneo-xmas-the-ask/${PAGE}.html?fmt=${fmt}`);
 await page.evaluate(() => window.ready);
 const stage = page.locator('#stage');
 
 if (arg('stills')) {
   for (const t of arg('stills').split(',').map(Number)) {
     await page.evaluate(t => window.renderAt(t), t);
-    await stage.screenshot({ path: path.join(here, 'out', `v2${fmt}_${t.toFixed(2)}.jpg`), type: 'jpeg', quality: 85 });
+    await stage.screenshot({ path: path.join(here, 'out', `${PAGE}${fmt}_${t.toFixed(2)}.jpg`), type: 'jpeg', quality: 85 });
   }
   console.log('stills done');
 } else {
