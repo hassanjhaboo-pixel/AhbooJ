@@ -9,3 +9,9 @@ model = a[a.index('--model') + 1] if '--model' in a else 'birefnet-general'
 mx = int(a[a.index('--max') + 1]) if '--max' in a else 1400
 im = remove(Image.open(src).convert('RGB'), session=new_session(model), post_process_mask=True)
 im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox()); im.thumbnail((mx, mx)); im.save(out); print(out, im.size)
+# --despill: pull back green cast from a green-screen background (g capped at the mean of r and b, blended by how green the pixel leans)
+if '--despill' in a:
+    import numpy as np
+    x = np.array(Image.open(out).convert('RGBA')).astype(np.float32); r, g, b = x[..., 0], x[..., 1], x[..., 2]
+    lim = (r + b) / 2 + 6; x[..., 1] = np.where(g > lim, lim + (g - lim) * 0.15, g)
+    Image.fromarray(x.clip(0, 255).astype(np.uint8)).save(out); print(' despilled')

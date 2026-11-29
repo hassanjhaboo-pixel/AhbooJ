@@ -27,14 +27,14 @@ const page = await browser.newPage({ viewport: { width: W, height: H } });
 page.on('pageerror', e => console.error('page error:', e.message));
 page.on('console', m => { if (m.type() === 'error') console.error('console:', m.text()); });
 const PAGE = arg('page', 'v2');
-await page.goto(`http://127.0.0.1:${port}/projects/kafneo-xmas-the-ask/${PAGE}.html?fmt=${fmt}`);
+await page.goto(`http://127.0.0.1:${port}/projects/kafneo-xmas-the-ask/${PAGE}.html?fmt=${fmt}${arg('q','')?'&'+arg('q',''):''}`);
 await page.evaluate(() => window.ready);
 const stage = page.locator('#stage');
 
 if (arg('stills')) {
   for (const t of arg('stills').split(',').map(Number)) {
     await page.evaluate(t => window.renderAt(t), t);
-    await stage.screenshot({ path: path.join(here, 'out', `${PAGE}${fmt}_${t.toFixed(2)}.jpg`), type: 'jpeg', quality: 85 });
+    await stage.screenshot({ path: path.join(here, 'out', `${PAGE}${fmt}${arg('tag','')}_${t.toFixed(2)}.jpg`), type: 'jpeg', quality: 85 });
   }
   console.log('stills done');
 } else {
