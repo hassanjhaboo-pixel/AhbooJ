@@ -1,0 +1,254 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Kafneo Christmas: The Ask (mockup)</title>
+<style>
+@font-face{font-family:"Bricolage Grotesque";src:url(../../brand/assets/kafneo/fonts/bricolage-grotesque-latin-800-normal.woff2);font-weight:800}
+@font-face{font-family:"Bricolage Grotesque";src:url(../../brand/assets/kafneo/fonts/bricolage-grotesque-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:"Archivo";src:url(../../brand/assets/kafneo/fonts/archivo-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:"Archivo";src:url(../../brand/assets/kafneo/fonts/archivo-latin-500-normal.woff2);font-weight:500}
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:#2A1508}
+canvas{position:absolute;inset:0}
+#ui{position:absolute;inset:0;pointer-events:none}
+.pill{position:absolute;left:0;top:0;display:flex;align-items:center;gap:18px;background:#FAF6EE;color:#5C2E0F;
+  font:600 60px/1 Archivo,sans-serif;padding:26px 48px 26px 28px;border-radius:999px;white-space:nowrap;
+  box-shadow:0 18px 40px rgba(30,15,6,.35);transform-origin:50% 50%}
+.pill .ic{width:74px;height:74px;border-radius:50%;background:#5C2E0F;display:grid;place-items:center;flex:none}
+.pill .caret{display:inline-block;width:4px;height:62px;background:#8E1B2B;margin-left:6px;vertical-align:middle}
+.name{position:absolute;left:150px;font:800 112px/0.92 "Bricolage Grotesque",sans-serif;text-transform:uppercase;letter-spacing:-0.01em;transform-origin:0 100%;max-width:880px}
+.sub{position:absolute;left:156px;font:600 34px/1.2 Archivo,sans-serif;letter-spacing:.02em}
+.chip{position:absolute;font:600 30px/1 Archivo,sans-serif;background:#5C2E0F;color:#FAF6EE;padding:12px 20px;border-radius:12px;transform:translate(-50%,0)}
+.big{position:absolute;font:800 210px/0.9 "Bricolage Grotesque",sans-serif;color:#FAF6EE;white-space:nowrap}
+#flash{position:absolute;inset:0;background:#FAF6EE;opacity:0}
+#ring{position:absolute;inset:0}
+</style></head>
+<body><div id="stage"><canvas id="c" width="1920" height="1080"></canvas>
+<div id="ui">
+  <svg id="ring" width="1920" height="1080"><circle id="ringc" cx="960" cy="540" r="0" fill="none" stroke="#E2AA52" stroke-width="10" opacity="0"/></svg>
+  <div class="pill" id="pill"><div class="ic" id="pillic"></div><span id="pilltxt"></span><span class="caret" id="caret"></span></div>
+  <div class="name" id="name"></div><div class="sub" id="sub"></div>
+  <div id="chips"></div>
+  <div class="big" id="big"></div>
+  <div id="tag" style="position:absolute;right:40px;top:36px;font:600 26px Archivo;background:#2A1508;color:#FAF6EE;padding:10px 16px;border-radius:10px;opacity:0">PLACEHOLDER: Christmas counter (E1)</div>
+  <div id="flash"></div>
+</div></div>
+<script>
+// ---------- assets ----------
+const A='../../brand/assets/kafneo/';
+const SRC={
+ cinnamon:A+'ingredients/float_cinnamon.png', bayleaf:A+'ingredients/float_bayleaf.png', mint:A+'ingredients/float_peppermint.png',
+ sorrel:A+'ingredients/float_sorrel.png', bean:A+'ingredients/float_bean.png', clove:A+'ingredients/float_clove.png',
+ coconut:A+'ingredients/float_coconut.png', choc:A+'ingredients/float_chocolate.png', peel:A+'ingredients/float_orangepeel.png',
+ splashS:A+'ingredients/splash_sorrel.png', splashC:A+'ingredients/splash_coffee.png', ingCoq:A+'ingredients/ing_coquito.png',
+ ingBay:A+'ingredients/ing_bayleaf.png', ingMint:A+'ingredients/ing_peppermint.png', beans:A+'ingredients/ing_beans.png',
+ baubles:A+'decor/dec_baubles.png', gift:A+'decor/dec_gift.png', pine:A+'decor/dec_pine.png', bow:A+'decor/dec_bow_brown.png',
+ poin:A+'decor/dec_poinsettia.png', star:A+'decor/dec_star.png', tree:A+'decor/dec_tree.png', wreath:A+'decor/dec_wreath.png', parang:A+'decor/dec_parang.png',
+ coquito:A+'drinks/coquito-latte.png', drSorrel:'placeholders/ph_sorrel.png', drBay:'placeholders/ph_bayleaf.png', drMint:'placeholders/ph_peppermint.png',
+ counter:'placeholders/counter_e1.jpg',
+ lRays:A+'logo/logo_rays.png', lLeaves:A+'logo/logo_leaves.png', lLine:A+'logo/logo_line.png', lGlobe:A+'logo/logo_globe.png', lWord:A+'logo/logo_word.png', lCoffee:A+'logo/logo_coffee.png'
+};
+const IMG={};
+window.ready=Promise.all([...Object.entries(SRC).map(([k,s])=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>{IMG[k]=i;res()};i.onerror=()=>rej(s);i.src=s})),
+  document.fonts.load('800 100px "Bricolage Grotesque"'),document.fonts.load('600 40px Archivo')]).then(()=>document.fonts.ready);
+
+// ---------- helpers ----------
+const W=1920,H=1080,F=1484;
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const E={io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, out:t=>1-Math.pow(1-t,3), in:t=>t*t*t,
+  expo:t=>t>=1?1:1-Math.pow(2,-10*t), back:t=>{const c=1.70158,d=c+1;return 1+d*Math.pow(t-1,3)+c*Math.pow(t-1,2)},
+  bounce:t=>{const n=7.5625,d=2.75;if(t<1/d)return n*t*t;if(t<2/d)return n*(t-=1.5/d)*t+.75;if(t<2.5/d)return n*(t-=2.25/d)*t+.9375;return n*(t-=2.625/d)*t+.984375}};
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const FLOATS=['cinnamon','bayleaf','mint','sorrel','bean','clove','coconut','choc','peel'];
+const DECOR=['star','poin','pine','bow','baubles','tree'];
+
+// ---------- 3D renderer ----------
+const ctx=document.getElementById('c').getContext('2d');
+function draw(bg,cam,objs,o={}){
+  ctx.setTransform(1,0,0,1,0,0);ctx.filter='none';ctx.globalAlpha=1;ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  const cy=Math.cos(cam.yaw||0),sy=Math.sin(cam.yaw||0),cp=Math.cos(cam.pitch||0),sp=Math.sin(cam.pitch||0);
+  const fd=cam.focus||1500, roll=cam.roll||0, cr=Math.cos(roll), sr=Math.sin(roll);
+  const list=[];
+  for(const ob of objs){
+    const img=IMG[ob.img]; if(!img||!(ob.a>0)) continue;
+    let x=ob.x-cam.x, y=ob.y-cam.y, z=ob.z-cam.z;
+    let x1=x*cy-z*sy, z1=x*sy+z*cy; let y1=y*cp-z1*sp, z2=y*sp+z1*cp;
+    if(z2<80) continue;
+    let px=F*x1/z2, py=F*y1/z2; const rx=px*cr-py*sr, ry=px*sr+py*cr;
+    list.push({ob,img,sx:W/2+rx,sy:H/2+ry,s:F/z2,z:z2});
+  }
+  list.sort((a,b)=>b.z-a.z);
+  for(const d of list){
+    const {ob,img}=d; const w=ob.w*d.s, h=w*img.naturalHeight/img.naturalWidth;
+    if(w<2||d.sx+w<-200||d.sx-w>W+200||d.sy+h<-200||d.sy-h>H+200) continue;
+    let a=ob.a*cl((7000-d.z)/2500)*cl((d.z-80)/220);
+    const blur=ob.dof===0?0:Math.min(16,Math.abs(d.z-fd)/fd*9*(ob.dof||1))+(o.blur||0);
+    ctx.filter=blur>1.2?`blur(${(Math.round(blur*2)/2)}px)`:'none';
+    ctx.globalAlpha=cl(a);
+    ctx.setTransform(1,0,0,1,d.sx,d.sy); ctx.rotate((ob.rz||0)+roll);
+    const sq=Math.max(.06,Math.abs(Math.cos(ob.yaw||0)));
+    ctx.scale(sq*(ob.sx||1),(ob.sy||1));
+    ctx.drawImage(img,-w/2,-h*(ob.anchor==='bottom'?1:.5),w,h);
+  }
+  ctx.setTransform(1,0,0,1,0,0);ctx.filter='none';ctx.globalAlpha=1;
+}
+function orbit(a,R=1500,y=0,lookY=0){return{x:R*Math.sin(a),y:y,z:-R*Math.cos(a),yaw:-a,pitch:Math.atan2(y-lookY,R)*-1}}
+
+// ---------- shots ----------
+// burst pieces from the pill (shot 1) live on into shot 2
+const BURST=(()=>{const r=rng(7),out=[];const txt='christmas drink ideas...';
+  for(let i=0;i<txt.length;i++){const th=r()*Math.PI*2,ph=lerp(-.55,.6,r());const sp=lerp(700,1500,r());
+    out.push({t:0.25+i/11,img:FLOATS[i%FLOATS.length],dx:Math.cos(th)*Math.cos(ph),dy:Math.sin(th)*Math.cos(ph)*.8,dz:-Math.sin(ph)*1.4,sp,w:lerp(110,210,r()),spin:lerp(-3,3,r())})}
+  return out})();
+const FIELD=(()=>{const r=rng(21),out=[];for(let i=0;i<80;i++){let x,y;do{x=lerp(-1500,1500,r());y=lerp(-850,850,r())}while(Math.abs(x)<420&&Math.abs(y)<230);
+  const big=r()<.25;out.push({img:big?DECOR[i%DECOR.length]:FLOATS[i%FLOATS.length],x,y,z:lerp(300,5200,r()),w:big?lerp(260,420,r()):lerp(110,220,r()),rz:r()*6,spin:lerp(-.8,.8,r())})}return out})();
+
+function shot1_2(t){ // 0 - 6 : burst then fly-through
+  const cam={x:0,y:0,z:-1500,yaw:0,roll:0,focus:1500};
+  cam.z = t<3.2 ? lerp(-1500,-1380,E.io(seg(t,0,3.2))) : lerp(-1380,3000,E.io(seg(t,3.2,6.1)));
+  cam.roll = t<3.2 ? lerp(-.05,.03,seg(t,0,3.2)) : .03+Math.sin((t-3.2)*1.6)*.13;
+  cam.yaw = t<3.2?0:Math.sin((t-3.2)*1.1)*.10; cam.x=Math.sin(t*.7)*60; cam.focus=1400;
+  const objs=[];
+  for(const b of BURST){ if(t<b.t) continue; const k=t-b.t; const d=b.sp*(1-Math.exp(-k*1.6))/1.6*1.6;
+    objs.push({img:b.img,x:b.dx*d,y:b.dy*d,z:b.dz*d*.9,w:b.w*E.back(cl(k*4)),rz:b.spin*k,a:1})}
+  if(t>2.6) for(const f of FIELD) objs.push({img:f.img,x:f.x,y:f.y,z:f.z,w:f.w,rz:f.rz+f.spin*t,a:cl((t-2.6)/.6)});
+  return{bg:'#2A1508',cam,objs};
+}
+function shot3(t){ // 6 - 9 : gift pops, sorrel spritzer
+  const u=t-6, a=lerp(-.32,.18,E.io(seg(t,6,9)));
+  const cam=Object.assign(orbit(a,1500,-60,0),{roll:lerp(.04,-.03,seg(t,6,9)),focus:1500});
+  const objs=[];
+  const gi=E.back(seg(u,0,.6)), gout=seg(u,1.25,1.55);
+  objs.push({img:'gift',x:300,y:lerp(0,260,E.in(gout)),z:0,w:430*gi*(1+.12*Math.sin(seg(u,1.0,1.25)*Math.PI)),yaw:lerp(1.3,0,E.out(seg(u,0,.7))),rz:lerp(-.5,0,E.out(seg(u,0,.6))),a:1-gout});
+  const sp=seg(u,1.2,1.7); objs.push({img:'splashS',x:300,y:-40,z:40,w:620*E.back(sp),a:sp>0?1-seg(u,2.2,2.9)*.6:0,rz:-.1});
+  const dr=E.back(seg(u,1.3,1.95)); objs.push({img:'drSorrel',x:300,y:lerp(260,-10,dr),z:0,w:300*cl(dr*1.2),a:seg(u,1.3,1.4)});
+  for(let i=0;i<7;i++){const th=i/7*Math.PI*2+u*1.4, R=330*E.out(seg(u,1.5,2.1));
+    objs.push({img:i%3?'sorrel':'clove',x:300+Math.cos(th)*R,y:-20+Math.sin(th)*R*.25,z:Math.sin(th)*R,w:110,rz:th,a:seg(u,1.5,1.7)})}
+  const bump=seg(u,0,.9), hit=u>.9; const bx=hit?lerp(-70,-420,E.out(seg(u,.9,2.5))):lerp(-1300,-70,E.in(bump));
+  objs.push({img:'star',x:-700+bx*.0-0,y:-300,z:600,w:260,rz:u*.8,a:1});
+  objs.push({img:'poin',x:-700+(hit?-bx*.15:0),y:-360,z:-150,w:260,rz:-u*.5,a:1});
+  objs.push({img:'baubles',x:hit?lerp(-420,-640,E.out(seg(u,.9,2.5))):lerp(-1500,-420,E.in(bump)),y:-80,z:900,w:520,rz:hit?(u-.9)*.4:0,a:1});
+  objs.push({img:'pine',x:1050,y:-380,z:1200,w:520,rz:.3+u*.05,a:1});
+  objs.push({img:'bow',x:1250,y:430,z:1400,w:420,rz:-.2,a:1});
+  return{bg:'#FAF6EE',cam,objs};
+}
+function shot4(t){ // 9 - 12 : converge into coquito latte
+  const u=t-9; const cam={x:Math.sin(u)*40,y:0,z:lerp(-1650,-1350,E.io(seg(u,0,3))),yaw:0,roll:lerp(.05,-.03,seg(u,0,3)),focus:1500};
+  const objs=[]; const r=rng(44); const parts=['coconut','cinnamon','coconut','bean','cinnamon','bean','coconut','clove','bean','cinnamon','ingCoq'];
+  parts.forEach((p,i)=>{const th=i/parts.length*Math.PI*2+.3, R0=lerp(1300,1900,r()), z0=lerp(-700,1200,r());
+    const c=E.in(seg(u,.05+i*.03,1.0)); const after=seg(u,1.0,3); const R1=lerp(300,470,r());
+    let R=u<1?lerp(R0,40,c):lerp(40,R1,E.expo(cl(after*4))), z=u<1?lerp(z0,0,c):lerp(0,lerp(-260,260,r()),E.out(cl(after*3)));
+    const th2=th+(u>1?(u-1)*.5:0);
+    objs.push({img:p,x:300+Math.cos(th2)*R,y:Math.sin(th2)*R*.6,z,w:p==='ingCoq'?300:lerp(110,190,r()),rz:th*2+u*1.5,a:1})});
+  const ci=E.back(seg(u,1.0,1.45)); objs.push({img:'coquito',x:300,y:0,z:0,w:330*ci,a:u>1?1:0,dof:0});
+  return{bg:'#5C2E0F',cam,objs,ring:seg(u,1.0,1.6)};
+}
+function shot5(t){ // 12 - 15 : exploded stack, bay leaf latte
+  const u=t-12; const open=E.out(seg(u,.1,.8)), close=E.io(seg(u,1.9,2.5));
+  const a=lerp(.05,.85,open)-(.85-.05)*close*0+ (u>1.9?-lerp(0,.8,close):0);
+  const cam=Object.assign(orbit(a,1500,-80,0),{roll:lerp(-.03,.04,seg(u,0,3)),focus:1500});
+  cam.x+=300*Math.cos(a)*0; const gap=lerp(0,320,open)*(1-close);
+  const layers=[['bayleaf',230],['ingBay',280],['splashC',340],['drBay',300]];
+  const objs=layers.map(([img,w],i)=>({img,x:360,y:i===3?0:lerp(-40,-10,i/3),z:(i-1.5)*gap,w:i===3?w:w*(1-close*.85),a:i===3?1:1-close,rz:i===3?0:Math.sin(u*2+i)*.15,dof:0}));
+  for(let i=0;i<6;i++){const r=rng(90+i);objs.push({img:i%2?'bayleaf':'bean',x:lerp(-1300,1300,r()),y:lerp(-700,700,r()),z:lerp(600,2400,r()),w:lerp(120,200,r()),rz:u*lerp(-1,1,r()),a:1})}
+  return{bg:'#E2AA52',cam,objs};
+}
+function shot6(t){ // 15 - 18 : peppermint collisions
+  const u=t-15; const cam={x:0,y:-40,z:-1500,yaw:Math.sin(u*.9)*.06,roll:lerp(-.04,.03,seg(u,0,3)),focus:1500};
+  const objs=[];
+  for(let i=0;i<6;i++){const side=i%2?1:-1, k=Math.floor(i/2); const hitT=.55+k*.08; const roll=seg(u,0,hitT);
+    let x,y; if(u<hitT){x=side*lerp(1500,90+k*60,E.out(roll));y=300}else{const v=u-hitT;x=side*(90+k*60+v*lerp(300,620,k/2));y=300-(900*v-1300*v*v)}
+    objs.push({img:'mint',x:x+300,y,z:k*200-200,w:150,rz:-side*x/75,a:1})}
+  const dropT=seg(u,.9,1.35), land=u>1.35; const sq=land?Math.sin(cl((u-1.35)/.3)*Math.PI)*(1-cl((u-1.35)/.3)):0;
+  objs.push({img:'drMint',x:300,y:land?0:lerp(-1100,0,E.in(dropT)),z:0,w:300,sx:1+sq*.18,sy:1-sq*.2,a:u>.9?1:0,dof:0});
+  for(let i=0;i<7;i++){const r=rng(300+i);const th=r()*Math.PI*2, d=E.out(seg(u,1.35,2.2))*lerp(380,620,r());
+    objs.push({img:'choc',x:300+Math.cos(th)*d,y:Math.sin(th)*d*.7,z:lerp(-300,300,r()),w:lerp(90,150,r()),rz:th+u*2,a:u>1.35?1:0})}
+  return{bg:'#8E1B2B',cam,objs};
+}
+const DRINKS=['coquito','drBay','drMint','drSorrel'];
+window.DRINK_Y=205;
+function shot7(t){ // 18 - 21 : stacked, then fan out
+  const u=t-18; const fan=seg(u,.5,1.6); const a=lerp(.75,0,E.io(seg(u,0,1.5)));
+  const cam=Object.assign(orbit(a,1700,-60,0),{roll:Math.sin(u*1.2)*.02,focus:1700});
+  const objs=DRINKS.map((d,i)=>{const f=E.back(seg(u,.5+i*.12,1.3+i*.12));return{img:d,x:lerp(0,(i-1.5)*430,f),y:Math.sin(u*2+i)*8,z:lerp((i-1.5)*-260,0,f),w:270,yaw:lerp(.9,0,E.out(seg(u,.5+i*.12,1.4+i*.12))),a:1,dof:0}});
+  for(let i=0;i<5;i++){const r=rng(500+i);objs.push({img:DECOR[i],x:lerp(-1400,1400,r()),y:lerp(-650,650,r()),z:lerp(900,2600,r()),w:lerp(200,340,r()),rz:u*lerp(-.4,.4,r()),a:1})}
+  return{bg:'#FAF6EE',cam,objs};
+}
+function shot8(t){ // 21 - 24 : kinetic punchline, ornaments drifting behind
+  const u=t-21; const cam={x:0,y:0,z:-1500+u*60,yaw:Math.sin(u)*.05,roll:lerp(.03,-.03,seg(u,0,3)),focus:600};
+  const objs=[]; for(let i=0;i<10;i++){const r=rng(700+i);objs.push({img:i%3?FLOATS[i%9]:DECOR[i%6],x:lerp(-1500,1500,r()),y:lerp(-800,800,r())-u*lerp(30,90,r()),z:lerp(1200,3600,r()),w:lerp(180,320,r()),rz:u*lerp(-.6,.6,r()),a:1})}
+  return{bg:'#8E1B2B',cam,objs};
+}
+function shot9(t){ // 24 - 27 : drinks land on the counter
+  const u=t-24; const cam={x:0,y:0,z:lerp(-1500,-1380,E.io(seg(u,0,3))),yaw:lerp(-.02,.02,seg(u,0,3)),roll:0,focus:1700};
+  const objs=[{img:'counter',x:0,y:-40,z:1800,w:6200,a:1,dof:0}];
+  DRINKS.forEach((d,i)=>{const s=.35+i*.16, f=seg(u,s,s+.45);objs.push({img:d,x:(i-1.5)*330,y:lerp(-1400,DRINK_Y,E.bounce(f)),z:420,w:220,a:u>s?1:0,anchor:'bottom',dof:0})});
+  return{bg:'#2A1508',cam,objs};
+}
+function shot10(t){ // 27 - 30 : logo assembles in depth, globe becomes the pill
+  const u=t-27; const asm=E.io(seg(u,0,1.4)); const a=lerp(.7,0,asm);
+  const cam=Object.assign(orbit(a,1500,0,0),{roll:lerp(.06,0,asm),focus:1500});
+  const L=['lRays','lLeaves','lLine','lCoffee','lWord','lGlobe']; const spread=lerp(380,0,asm);
+  const zoom=E.in(seg(u,2.15,2.75));
+  const objs=L.map((k,i)=>({img:k,x:0,y:0,z:(i-2.5)*spread - (k==='lGlobe'?zoom*1480:0),w:620,a:k==='lGlobe'?1-seg(u,2.6,2.9):1-seg(u,2.3,2.6),dof:0}));
+  objs.push({img:'wreath',x:0,y:0,z:300,w:1450,rz:u*.15,a:E.out(seg(u,.3,1.0))*(1-seg(u,2.3,2.6))});
+  return{bg:'#2A1508',cam,objs};
+}
+const SHOTS=[[0,6,shot1_2],[6,9,shot3],[9,12,shot4],[12,15,shot5],[15,18,shot6],[18,21,shot7],[21,24,shot8],[24,27,shot9],[27,30,shot10]];
+const CUTS={6:'flash',9:'whip',12:'whip',15:'whip',18:'flash',21:'whip',24:'flash',27:'whip'};
+
+// ---------- 2D layer ----------
+const $=id=>document.getElementById(id);
+const ICON={plus:'<svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 4v22M4 15h22" stroke="#FAF6EE" stroke-width="5" stroke-linecap="round"/></svg>',
+ cup:'<svg width="34" height="34" viewBox="0 0 34 34"><path d="M5 11h20l-2.5 16a3 3 0 0 1-3 2.6h-9a3 3 0 0 1-3-2.6z" fill="#FAF6EE"/><path d="M25 14h2.5a3.5 3.5 0 0 1 0 7H24" stroke="#FAF6EE" stroke-width="3" fill="none"/><path d="M12 4c-2 2 2 3 0 5M18 4c-2 2 2 3 0 5" stroke="#E2AA52" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
+ star:'<svg width="34" height="34" viewBox="0 0 34 34"><path d="M17 2l4.4 9.6 10.4 1.1-7.8 7 2.2 10.3L17 24.8 7.8 30l2.2-10.3-7.8-7 10.4-1.1z" fill="#E2AA52"/><path d="M17 2v22.8M7.8 30L17 17l9.2 13" stroke="#5C2E0F" stroke-width="1.4" fill="none"/></svg>'};
+function typed(str,t,start,cps=13){return str.slice(0,Math.max(0,Math.floor((t-start)*cps)))}
+const OPIN=[[6.9,9,'sorrel, but fizzy.'],[10.3,12,'coquito in a latte? yes.'],[13.2,15,'bay leaf? trust us.'],[16.5,18,'the classic. obviously.'],[19.7,21,'which one first?'],[25.6,27,'see you there.']];
+const NAMES=[[7.7,9,'Sorrel\nSpritzer','#5C2E0F','Iced. Price TBC'],[10.4,12,'Coquito\nLatte','#FAF6EE','Hot or iced. Price TBC'],[13.0,15,'Brown Sugar\nBay Leaf Latte','#2A1508','Hot or iced. Price TBC'],[16.3,18,'Peppermint\nMocha','#FAF6EE','Hot or iced. Price TBC']];
+function ui(t,whipX){
+  const pill=$('pill'),txt=$('pilltxt'),car=$('caret'),ic=$('pillic');
+  let s='',x=960,y=540,sc=1,vis=1,icon='plus',caret=(Math.floor(t*2.2)%2===0);
+  if(t<3.2){s=typed('christmas drink ideas...',t,.25,11)}
+  else if(t<6){const back='christmas drink ideas...';s=t<3.6?back.slice(0,Math.max(0,back.length-Math.floor((t-3.2)*60))):typed('something with sorrel?',t,3.75,13)}
+  else if(t>=21&&t<24){vis=0}
+  else if(t>=27){vis=t>29.7?1:0; s=''; x=960;y=540; sc=E.back(seg(t,29.7,29.95))}
+  else {y=104;sc=.78; const o=OPIN.find(o=>t>=o[0]&&t<o[1]); s=o?typed(o[2],t,o[0],16):''; if(!o) vis=t%3<.0?0:1; if(!s) vis=0; icon='cup'}
+  txt.textContent=s; ic.innerHTML=ICON[icon]; car.style.opacity=caret?1:0;
+  pill.style.opacity=vis; const r=pill.getBoundingClientRect(); const pw=pill.offsetWidth,ph=pill.offsetHeight;
+  pill.style.transform=`translate(${x-pw/2+whipX}px,${y-ph/2}px) scale(${sc})`;
+  // names
+  const n=NAMES.find(n=>t>=n[0]&&t<n[1]); const nm=$('name'),sb=$('sub');
+  if(n){const k=seg(t,n[0],n[0]+.28);nm.innerHTML=n[2].replace('\n','<br>');nm.style.color=n[3];sb.textContent=n[4];sb.style.color=n[3];
+    nm.style.opacity=1;sb.style.opacity=seg(t,n[0]+.25,n[0]+.4);
+    nm.style.transform=`translate(${whipX+lerp(-60,0,E.expo(k))}px,0) scale(${lerp(1.25,1,E.expo(k))})`;nm.style.top=(1080-150-nm.offsetHeight)+'px';sb.style.top=(1080-125)+'px';sb.style.transform=`translateX(${whipX}px)`}
+  else{nm.style.opacity=0;sb.style.opacity=0}
+  // price chips under the fanned drinks
+  const ch=$('chips'); ch.innerHTML='';
+  if(t>=19.4&&t<21){['Coquito','Bay Leaf','Peppermint','Sorrel'].forEach((nme,i)=>{const d=document.createElement('div');d.className='chip';d.textContent=nme+' . TBC';
+    const k=E.back(seg(t,19.4+i*.1,19.75+i*.1));d.style.left=(960+(i-1.5)*430*F/1700+whipX)+'px';d.style.top=(800)+'px';d.style.opacity=k>0?1:0;d.style.transform=`translate(-50%,0) scale(${k})`;ch.appendChild(d)})}
+  // big type
+  const big=$('big');
+  if(t>=21.15&&t<24){const k=E.expo(seg(t,21.15,21.5));big.innerHTML='Christmas?';big.style.opacity=1;big.style.left=(170+whipX)+'px';big.style.top='300px';big.style.transform=`translateY(${lerp(80,0,k)}px) scale(${lerp(.85,1,k)})`;big.style.clipPath=`inset(0 0 ${lerp(100,0,k)}% 0)`;
+    pill.style.opacity=t>21.7?1:0; const pk=E.back(seg(t,21.7,21.95)); const icons=['plus','cup','star']; ic.innerHTML=ICON[icons[Math.floor((t-21.7)/.5)%3]]; txt.textContent='sorted.';
+    pill.style.transform=`translate(${1180+whipX}px,${590}px) scale(${1.45*pk})`;}
+  else if(t>=24.4&&t<27){const k=E.expo(seg(t,24.4,24.8));big.innerHTML='Now pouring<div style="font:600 64px/1.3 Archivo;margin-top:24px;color:#E2AA52">from 3 December</div>';big.style.fontSize='150px';big.style.left=(150+whipX)+'px';big.style.top='640px';big.style.opacity=1;big.style.transform=`translateY(${lerp(60,0,k)}px)`;big.style.clipPath=`inset(0 0 ${lerp(100,0,k)}% 0)`}
+  else {big.style.opacity=0;big.style.fontSize=''}
+  // shockwave ring (shot 4)
+  const rc=$('ringc'); const rk=seg(t,10,10.6); rc.setAttribute('r',lerp(40,620,E.out(rk))); rc.setAttribute('cx',960+300*F/1400+whipX); rc.setAttribute('opacity',rk>0&&rk<1?1-rk:0); rc.setAttribute('stroke-width',lerp(18,2,rk));
+}
+// ---------- frame ----------
+window.renderAt=function(t){
+  t=((t%30)+30)%30;
+  const sh=SHOTS.find(s=>t>=s[0]&&t<s[1])||SHOTS[0];
+  const fr=sh[2](t);
+  // whip pans: yaw kick around cuts
+  let whip=0,blur=0,flash=0;
+  for(const [c,kind] of Object.entries(CUTS)){const T=+c;
+    if(kind==='whip'){ if(t>=T-.2&&t<T){const k=E.in(seg(t,T-.2,T));whip=k*.55;blur=k*10} if(t>=T&&t<T+.25){const k=1-E.out(seg(t,T,T+.25));whip=-k*.55;blur=k*10} }
+    else { if(t>=T-.12&&t<T+.18) flash=t<T?seg(t,T-.12,T):1-seg(t,T,T+.18) } }
+  fr.cam.yaw=(fr.cam.yaw||0)+whip;
+  draw(fr.bg,fr.cam,fr.objs,{blur});
+  ui(t,-whip*F);
+  $('flash').style.opacity=flash; $('tag').style.opacity=(t>=24&&t<27)?1:0;
+  document.getElementById('stage').style.background=fr.bg;
+};
+</script></body></html>
