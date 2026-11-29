@@ -1,0 +1,108 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Kafneo Christmas Table Menu</title>
+<style>
+/* US Letter 8.5 x 11 in trim, 0.125 in bleed all round. Safe area 0.375 in inside trim. */
+@font-face{font-family:"Gloock";src:url(../../brand/assets/kafneo/fonts/gloock.woff2)}
+@font-face{font-family:"Figtree";src:url(../../brand/assets/kafneo/fonts/figtree-var.woff2);font-weight:300 900}
+@page{size:8.75in 11.25in;margin:0}
+:root{--pine:#1E5A43;--pine-d:#163F2F;--red:#B51F3B;--brown:#5C2E0F;--dark:#2A1508;--gold:#E2AA52;--gold-d:#B9832F;--cream:#FAF6EE;--ink:#3A2410;
+  --s1:.0625in;--s2:.125in;--s3:.1875in;--s4:.25in;--s6:.375in;--s8:.5in}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#888}
+.sheet{position:relative;width:8.75in;height:11.25in;overflow:hidden;background:#F4E9D4 url(../../brand/assets/kafneo/backgrounds/bg_menu_paper.jpg) center/cover;color:var(--ink);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* everything below is positioned from the TRIM edge: bleed is .125in */
+.trim{position:absolute;left:.125in;top:.125in;width:8.5in;height:11in}
+
+/* header: pine band that runs into the bleed */
+.head{position:absolute;left:-.125in;right:-.125in;top:-.125in;height:3.05in;background:var(--pine);overflow:hidden}
+.head:before{content:"";position:absolute;inset:0;background:url(../../brand/assets/kafneo/patterns/pat_leaves.jpg) 0 0/1.9in;opacity:.07;mix-blend-mode:screen}
+.lights{position:absolute;left:-.3in;width:9.4in;top:-2.4in;mix-blend-mode:screen;opacity:.95}
+.pine{position:absolute;width:2.1in;top:-.32in}
+.logo{position:absolute;left:.5in;top:.78in;width:1.32in}
+.ht{position:absolute;left:2.12in;top:.92in;right:.5in;color:var(--cream)}
+.ht h1{font:400 50pt/0.95 Gloock,serif;letter-spacing:-.005em}
+.ht p{font:500 12pt/1.35 Figtree,sans-serif;margin-top:var(--s3);color:#E9DFC8;max-width:4.6in}
+.ht p b{font-weight:800;color:var(--gold)}
+.head:after{content:"";position:absolute;left:0;right:0;bottom:0;height:.06in;background:var(--gold)}
+
+/* drinks */
+.list{position:absolute;left:.5in;right:.5in;top:3.22in;bottom:1.02in;display:grid;grid-template-rows:repeat(4,1fr)}
+.row{display:grid;grid-template-columns:2.55in 1fr;align-items:center;column-gap:var(--s4);border-bottom:1px solid rgba(92,46,15,.22)}
+.row:last-child{border-bottom:0}
+.row.flip{grid-template-columns:1fr 2.55in}
+.row.flip .pics{order:2}
+.pics{position:relative;height:1.72in}
+.pics img{position:absolute;bottom:.05in;filter:drop-shadow(0 .05in .05in rgba(60,25,5,.28))}
+.pics .hot{left:0;width:1.62in}
+.pics .iced{right:.12in;height:1.6in}
+.pics.solo .iced{left:50%;right:auto;transform:translateX(-50%);height:1.62in}
+.pics .orn{position:absolute;opacity:.95}
+.txt h2{font:400 22pt/1 Gloock,serif;color:var(--brown);letter-spacing:-.005em}
+.txt .d{font:450 10.5pt/1.42 Figtree,sans-serif;margin-top:var(--s1);color:var(--ink);max-width:3.9in}
+.price{display:flex;gap:var(--s4);margin-top:var(--s2);font:800 9pt/1 Figtree,sans-serif;letter-spacing:.09em;color:var(--brown)}
+.price span{display:flex;align-items:baseline;gap:.07in}
+.price .v{font:400 15pt/1 Gloock,serif;letter-spacing:0;color:var(--red)}
+.price .k.hot{color:var(--brown)} .price .k.iced{color:var(--pine)}
+.tbc{outline:1.2px dashed var(--red);outline-offset:2px}
+
+/* footer band */
+.foot{position:absolute;left:-.125in;right:-.125in;bottom:-.125in;height:1.0in;background:var(--red);color:var(--cream);overflow:hidden}
+.foot:before{content:"";position:absolute;left:0;right:0;top:0;height:.06in;background:var(--gold)}
+.foot .in{position:absolute;left:.625in;right:.625in;top:.17in;display:flex;justify-content:space-between;align-items:center}
+.foot .a{font:400 19pt/1 Gloock,serif}
+.foot .b{font:600 9.5pt/1.35 Figtree,sans-serif;text-align:right;color:#F6DCCB}
+
+/* proof guides, only with ?guides=1 */
+.guides .g{position:absolute;pointer-events:none}
+.g.trimline{left:.125in;top:.125in;width:8.5in;height:11in;outline:1px solid #00A3FF}
+.g.safe{left:.5in;top:.5in;width:7.75in;height:10.25in;outline:1px dashed #FF2BD6}
+</style></head>
+<body>
+<div class="sheet" id="sheet">
+ <div class="trim">
+  <div class="head">
+   <img class="pine" src="../../brand/assets/kafneo/decor/dec_pine.png" style="left:-.45in;transform:rotate(-8deg)">
+   <img class="pine" src="../../brand/assets/kafneo/decor/dec_pine.png" style="right:-.45in;transform:scaleX(-1) rotate(-8deg)">
+   <img class="lights" src="../../brand/assets/kafneo/fx/fx_fairylights.jpg" alt="">
+   <img class="logo" src="../../brand/assets/kafneo/logo/logo-cream.png" alt="Kafneo">
+   <div class="ht"><h1>Christmas<br>at Kafneo</h1><p id="intro"></p></div>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="foot"><div class="in"><div class="a" id="footA"></div><div class="b" id="footB"></div></div></div>
+ </div>
+</div>
+<script>
+// ---------- EDIT HERE: copy and prices. Anything still null prints with a dashed red box. ----------
+const MENU={
+ intro:'Four drinks for the season, <b>now pouring from 3 December</b>.',
+ footA:'Now pouring at Kafneo',
+ footB:'Prices in TTD',
+ currency:'$',
+ drinks:[
+  {name:'Coquito Latte',hot:'hot_coquito',iced:'coquito-latte',price:{hot:null,iced:null},
+   desc:'Espresso and milk with our coquito blend of coconut, cinnamon and nutmeg. Christmas, in a cup.'},
+  {name:'Brown Sugar Bay Leaf Latte',hot:'hot_bayleaf',iced:'iced_bayleaf',price:{hot:null,iced:null},
+   desc:'Espresso with brown sugar syrup steeped with bay leaf. Warm and toffee sweet, with a gentle herbal finish.'},
+  {name:'Peppermint Mocha',hot:'hot_peppermint',iced:'iced_peppermint',price:{hot:null,iced:null},
+   desc:'Espresso, rich chocolate and cool peppermint, finished with whipped cream and crushed candy cane.'},
+  {name:'Sorrel Spritzer',iced:'iced_sorrel',price:{iced:null},
+   desc:'Our sorrel, steeped with clove, cinnamon and orange peel, topped with sparkling water over ice. Coffee free.'}
+ ]};
+// ---------------------------------------------------------------------------------------------------
+const D='../../brand/assets/kafneo/drinks/';
+const q=new URLSearchParams(location.search);
+document.getElementById('intro').innerHTML=MENU.intro;
+document.getElementById('footA').textContent=MENU.footA;
+document.getElementById('footB').textContent=MENU.footB;
+const pr=v=>v==null?`<span class="v tbc">${MENU.currency}00</span>`:`<span class="v">${MENU.currency}${v}</span>`;
+document.getElementById('list').innerHTML=MENU.drinks.map((d,i)=>`
+ <div class="row${i%2?' flip':''}">
+  <div class="pics${d.hot?'':' solo'}">${d.hot?`<img class="hot" src="${D}${d.hot}.png">`:''}<img class="iced" src="${D}${d.iced}.png"></div>
+  <div class="txt"><h2>${d.name}</h2><p class="d">${d.desc}</p>
+   <div class="price">${d.hot?`<span><span class="k hot">HOT</span>${pr(d.price.hot)}</span>`:''}<span><span class="k iced">ICED</span>${pr(d.price.iced)}</span></div></div>
+ </div>`).join('');
+if(q.get('guides')){document.body.classList.add('guides');document.getElementById('sheet').insertAdjacentHTML('beforeend','<div class="g trimline"></div><div class="g safe"></div>')}
+window.ready=Promise.all([document.fonts.ready,...[...document.images].map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r}))]);
+</script>
+</body></html>
