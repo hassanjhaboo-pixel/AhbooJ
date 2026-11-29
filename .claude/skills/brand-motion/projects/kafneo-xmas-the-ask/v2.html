@@ -27,7 +27,7 @@ document.documentElement.style.setProperty('--ch',VERT?'30px':'30px');document.d
 const BPM=139.25, BEAT=60/BPM, BAR=4*BEAT; const at=(k,b=0)=>(k*4+b)*BEAT; const TOTAL=at(30);
 const C={dark:'#2A1508',brown:'#5C2E0F',gold:'#E2AA52',olive:'#8B8B5A',cream:'#FAF6EE',sorrel:'#8E1B2B',caramel:'#B07A45'};
 // layout per format
-const LY=VERT?{px:0,pair:200,cupW:250,mugS:118,floor:-140,ring:380,orbitR:330,nameY:250,row:[ [-330,-110,110,330],[-230,0,230] ],rowY:[150,-330],cube:520}
+const LY=VERT?{px:0,pair:235,cupW:320,mugS:150,floor:-170,ring:400,orbitR:420,nameY:250,row:[ [-330,-110,110,330],[-230,0,230] ],rowY:[150,-330],cube:520}
              :{px:380,pair:290,cupW:250,mugS:125,floor:-150,ring:620,orbitR:430,nameY:H-120,row:[[-780,-520,-260,0,260,520,780]],rowY:[-130],cube:500};
 // ---------- renderer ----------
 const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});
@@ -128,7 +128,7 @@ function txt(id,cls,html,o){let n=nodes[id];if(!n){n=document.createElement('div
 const V3=new THREE.Vector3();
 function proj(x,y,z){V3.set(x,y,z).project(cam);return[(V3.x+1)/2*W,(1-V3.y)/2*H]}
 // slam: scale from big + slight rotation, settles on the beat
-const slam=(t,t0)=>({s:lerp(1.6,1,E.expo(seg(t,t0,t0+.22))),a:t>=t0?1:0,r:lerp(-4,0,E.out(seg(t,t0,t0+.25)))});
+const slam=(t,t0)=>({s:lerp(VERT?1.22:1.6,1,E.expo(seg(t,t0,t0+.22))),a:t>=t0?1:0,r:lerp(-4,0,E.out(seg(t,t0,t0+.25)))});
 // ---------- camera ----------
 function setCam(o){ // orbit around target
   const a=o.a||0,e=o.e||0,d=o.d||D, tx=o.tx||0,ty=o.ty||0,tz=o.tz||0;
@@ -202,21 +202,21 @@ function SH8(t){ // k8 word bar on caramel
 function SH9(t){ // k9-k11 peppermint: rain, slam together
   const u=t-at(9); bg(C.sorrel); const hit=at(10)-at(9); const impact=u>=hit;
   setCam({a:Math.sin(u*.7)*.12,e:.06,d:D*.95,ty:60,shake:impact&&u<hit+.3?(1-(u-hit)/.3)*1.2:0,roll:Math.sin(u)*.03});
-  for(let i=0;i<14;i++){const r=rng(900+i);const t0=r()*1.2; const p=seg(u,t0,t0+1.1); if(p<=0)continue;
-    spr(i%3?'mint':'choc',{x:lerp(-1100,1100,r()),y:lerp(1300,-200-r()*500,E.in(p)),z:lerp(-900,500,r()),w:lerp(110,170,r()),rz:p*6*(r()-.5)})}
-  const f=E.in(seg(u,2*BEAT,hit)); const rest=E.elastic(seg(u,hit,hit+.9));
-  const sep=impact?lerp(40,LY.pair,rest):lerp(1500,40,f);
+  for(let i=0;i<18;i++){const r=rng(900+i);const t0=r()*.35; const p=seg(u,t0,t0+.9); if(p<=0)continue;
+    spr(i%3?'mint':'choc',{x:lerp(-1100,1100,r())*(VERT?.6:1),y:lerp(VERT?900:640,-700-r()*400,p*p*.6+p*.4),z:lerp(-900,500,r()),w:lerp(110,170,r()),rz:p*6*(r()-.5)})}
+  const f=E.in(seg(u,0,hit)); const rest=E.elastic(seg(u,hit,hit+.9));
+  const sep=impact?lerp(40,LY.pair,rest):lerp(VERT?620:950,40,E.in(seg(u,0,hit))*.85+seg(u,0,hit)*.15);
   const X=LY.px; shadow(X+sep,LY.floor,0,LY.cupW*1.1); spr('drMint',{x:X+sep,y:LY.floor,z:0,w:LY.cupW,bottom:true,rz:impact?0:-.25*(1-f)});
   shadow(X-sep,LY.floor,0,LY.cupW*1.3); mug('mint',{x:X-sep,ry:-.4+(impact?0:-(1-f)*2)});
   if(u>hit+.2) steam(X-sep,LY.floor+LY.mugS*2.1,0,u);
   if(impact){for(let i=0;i<10;i++){const r=rng(950+i);const th=r()*Math.PI*2,d=E.expo(seg(u,hit,hit+.8))*lerp(400,1100,r());
     spr('choc',{x:X+Math.cos(th)*d,y:LY.floor+250+Math.sin(th)*d*.7,z:lerp(-200,700,r())*E.out(seg(u,hit,hit+.8)),w:lerp(100,170,r()),rz:th+u*3})}}
-  flash(impact?1-seg(u,hit,hit+.12):0);
+  flash(impact?1-seg(u,hit,hit+.12):1-seg(u,0,.12));
   const n=slam(t,at(10,1)); nameTxt('Peppermint<br>Mocha',C.cream,n,t<at(11,3)); chips(t,at(10,2),LY.pair,'mint',C.dark);
   bubble(t,at(11),at(11,3),'the classic, but better.',X,LY.floor+640);
 }
 function SH12(t){ // k12-k13 sorrel gift pop, k14 spiral up
-  const u=t-at(12); bg(u<2*BAR?C.cream:mix(C.cream,C.dark,seg(u,2*BAR,2*BAR+BEAT*2)));
+  const u=t-at(12); bg(u<2*BAR?C.cream:C.dark); if(u>=2*BAR) flash(1-seg(u,2*BAR,2*BAR+.1));
   const up=E.in(seg(u,2*BAR,3*BAR));
   setCam({a:lerp(-.35,.2,seg(u,0,2*BAR)),e:lerp(.05,-.25,up),d:D*.95,ty:lerp(60,1400,up),roll:lerp(.03,-.2,up)});
   const gi=E.back(seg(u,0,.5)), pop=seg(u,2*BEAT,2*BEAT+.3);
@@ -276,9 +276,14 @@ function SH21(t){ // k21-k23 counter landing
 function SH24(t){ // k24-k29 logo assembles in depth
   const u=t-at(24); bg(C.dark); const asm=E.io(seg(u,0,2*BAR)); const hit=at(29)-at(24);
   setCam({a:lerp(.9,0,asm)+Math.sin(u*.5)*.04*asm,e:lerp(.25,0,asm),d:D*lerp(1.1,1,asm),roll:lerp(.15,0,asm),shake:u>=hit&&u<hit+.3?(1-(u-hit)/.3):0});
-  const L=['lRays','lLeaves','lLine','lCoffee','lWord','lGlobe']; const spread=lerp(420,0,asm); const lw=VERT?760:700;
+  const L=['lRays','lLeaves','lLine','lCoffee','lWord','lGlobe']; const spread=lerp(420,0,asm); const lw=VERT?540:500;
   const pulse=u>=hit?E.out(seg(u,hit,hit+.5)):0;
-  L.forEach((k,i)=>spr(k,{x:0,y:30,z:(i-2.5)*spread,w:lw*(k==='lRays'?1+pulse*.25+.04*sq((u%BEAT)/BEAT):1),fixed:true,ro:10+i,fog:false}));
+  const after=u>=2*BAR; const bp=after?Math.exp(-((u%BEAT)/BEAT)*5):0; const pop=after?(Math.floor(u/BEAT)%4===0?bp:bp*.4):0;
+  L.forEach((k,i)=>spr(k,{x:0,y:30,z:(i-2.5)*(spread+pop*70),w:lw*(1+pop*.05)*(k==='lRays'?1+pulse*.25+.06*bp:1),fixed:true,ro:10+i,fog:false}));
+  if(after){const ring=lw*1.15, s0=E.back(seg(u,2*BAR,2*BAR+.6));
+    SEVEN.forEach((d,i)=>{const th=i/7*Math.PI*2+(u-2*BAR)*.8; const x=Math.sin(th)*ring*s0, z=Math.cos(th)*ring*s0*.9, y=-lw*(VERT?1.15:.95)+Math.sin(th*2+u)*30;
+      if(d[1]==='i') spr(d[0],{x,y,z,w:LY.cupW*.55,bottom:true}); else mug(d[0],{x,y,z,s:LY.mugS*.55,ry:th-.5});});
+    setCam({a:Math.sin((u-2*BAR)*.45)*.28,e:.07+Math.sin(u*.7)*.03,d:D*1.02,ty:VERT?-120:-70,shake:u>=hit&&u<hit+.3?(1-(u-hit)/.3):0,roll:Math.sin(u*.6)*.03});}
   spr('wreath',{x:0,y:30,z:-120,w:lw*1.85,fixed:true,rz:u*.12,a:E.out(seg(u,.4,BAR*1.5)),ro:5,fog:false});
   orbiters(0,30,0,['cinnamon','mint','sorrel','bayleaf','coconut','clove','bean','peel'],lw*1.25,u,.7,.25,.8);
   flash(u>=hit?1-seg(u,hit,hit+.14):0);
