@@ -274,11 +274,11 @@ window.renderAt=function(t){
   if(st.cur==='bay'||st.turn?.to==='bay') steamOn('bay',2,t);
   if(st.cur==='mint'||st.turn?.to==='mint') steamOn('mint',2,t);
   if(st.cur==='w0') steamOn('w0',1,t);
-  burst(t,at(1)+.2,0,300,-100,1400); hit(t,at(1),.35);
+  burst(t,at(1)+.2,0,300,-100,1400); hit(t,at(1),.2);
   burst(t,at(3)+.4,0,250,-100); burst(t,at(6)+.4,0,250,-100);
   candyRain(t); burst(t,at(9)+.3,0,260,-80,1300); hit(t,at(9),.5);
   giftFX(t);
-  if(t>=at(16,3)&&t<at(17)) flash(.15);
+  
   burst(t,at(17)+.3,0,300,-100,1500); hit(t,at(17),.6); confetti(t,at(17)+.2,110,17);
   burst(t,at(21)+.45,0,320,-180,1200);
   if(t>=at(29)){const u=t-at(29); spr('sparkle',{x:lerp(80,560,E.io(seg(u,0,.9))),y:40,z:lerp(-300,300,E.io(seg(u,0,.9))),w:520,a:.9*(1-seg(u,.7,1.3)),add:true}); hit(t,at(29),.25)}
