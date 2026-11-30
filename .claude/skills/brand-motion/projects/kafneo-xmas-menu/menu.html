@@ -44,13 +44,19 @@ html,body{background:#888}
 .price span{display:flex;align-items:baseline;gap:.07in}
 .price .v{font:400 15pt/1 Gloock,serif;letter-spacing:0;color:var(--red)}
 .price .k.hot{color:var(--brown)} .price .k.iced{color:var(--pine)}
+.price .sz{font:700 8pt/1 Figtree,sans-serif;letter-spacing:.06em;color:#7A5A3E}
+.price .grp{gap:.12in}
+.price .dot{width:1px;align-self:stretch;background:rgba(92,46,15,.3)}
 .tbc{outline:1.2px dashed var(--red);outline-offset:2px}
 
 /* footer band */
 .foot{position:absolute;left:-.125in;right:-.125in;bottom:-.125in;height:1.0in;background:var(--red);color:var(--cream);overflow:hidden}
 .foot:before{content:"";position:absolute;left:0;right:0;top:0;height:.06in;background:var(--gold)}
 .foot .in{position:absolute;left:.625in;right:.625in;top:.17in;display:flex;justify-content:space-between;align-items:center}
-.foot .a{font:400 19pt/1 Gloock,serif}
+.foot .a{display:flex;gap:var(--s8);align-items:baseline}
+.foot .x{display:flex;align-items:baseline;gap:.1in;font:600 11pt/1 Figtree,sans-serif;color:#F6DCCB}
+.foot .x b{font:400 19pt/1 Gloock,serif;color:var(--cream)}
+.foot .x i{font:700 15pt/1 Figtree,sans-serif;font-style:normal;margin-right:.03in}
 .foot .b{font:600 9.5pt/1.35 Figtree,sans-serif;text-align:right;color:#F6DCCB}
 
 /* proof guides, only with ?guides=1 */
@@ -75,16 +81,16 @@ html,body{background:#888}
 <script>
 // ---------- EDIT HERE: copy and prices. Anything still null prints with a dashed red box. ----------
 const MENU={
- intro:'Four drinks for the season, <b>now pouring from 3 December</b>.',
- footA:'Now pouring at Kafneo',
+ intro:'Four drinks for the season.',
+ extras:[['Alternative milk','$5'],['Added syrup','$6']],
  footB:'Prices in TTD',
  currency:'$',
  drinks:[
-  {name:'Coquito Latte',hot:'hot_coquito',iced:'coquito-latte',price:{hot:null,iced:null},
+  {name:'Coquito Latte',hot:'hot_coquito',iced:'coquito-latte',price:{small:null,large:null,iced:null},
    desc:'Espresso and milk with our coquito blend of coconut, cinnamon and nutmeg. Christmas, in a cup.'},
-  {name:'Brown Sugar Bay Leaf Latte',hot:'hot_bayleaf',iced:'iced_bayleaf',price:{hot:null,iced:null},
+  {name:'Brown Sugar Bay Leaf Latte',hot:'hot_bayleaf',iced:'iced_bayleaf',price:{small:null,large:null,iced:null},
    desc:'Espresso with brown sugar syrup steeped with bay leaf. Warm and toffee sweet, with a gentle herbal finish.'},
-  {name:'Peppermint Mocha',hot:'hot_peppermint',iced:'iced_peppermint',price:{hot:null,iced:null},
+  {name:'Peppermint Mocha',hot:'hot_peppermint',iced:'iced_peppermint',price:{small:null,large:null,iced:null},
    desc:'Espresso, rich chocolate and cool peppermint, finished with whipped cream and crushed candy cane.'},
   {name:'Sorrel Spritzer',iced:'iced_sorrel',price:{iced:null},
    desc:'Our sorrel, steeped with clove, cinnamon and orange peel, topped with sparkling water over ice. Coffee free.'}
@@ -93,14 +99,14 @@ const MENU={
 const D='../../brand/assets/kafneo/drinks/';
 const q=new URLSearchParams(location.search);
 document.getElementById('intro').innerHTML=MENU.intro;
-document.getElementById('footA').textContent=MENU.footA;
+document.getElementById('footA').innerHTML=MENU.extras.map(([k,v])=>`<span class="x">${k}<b><i>+</i>${v}</b></span>`).join('');
 document.getElementById('footB').textContent=MENU.footB;
 const pr=v=>v==null?`<span class="v tbc">${MENU.currency}00</span>`:`<span class="v">${MENU.currency}${v}</span>`;
 document.getElementById('list').innerHTML=MENU.drinks.map((d,i)=>`
  <div class="row${i%2?' flip':''}">
   <div class="pics${d.hot?'':' solo'}">${d.hot?`<img class="hot" src="${D}${d.hot}.png">`:''}<img class="iced" src="${D}${d.iced}.png"></div>
   <div class="txt"><h2>${d.name}</h2><p class="d">${d.desc}</p>
-   <div class="price">${d.hot?`<span><span class="k hot">HOT</span>${pr(d.price.hot)}</span>`:''}<span><span class="k iced">ICED</span>${pr(d.price.iced)}</span></div></div>
+   <div class="price">${d.hot?`<span class="grp"><span class="k hot">HOT</span><span><span class="sz">SMALL</span>${pr(d.price.small)}</span><span><span class="sz">LARGE</span>${pr(d.price.large)}</span></span><span class="dot"></span>`:''}<span><span class="k iced">ICED</span>${pr(d.price.iced)}</span></div></div>
  </div>`).join('');
 if(q.get('guides')){document.body.classList.add('guides');document.getElementById('sheet').insertAdjacentHTML('beforeend','<div class="g trimline"></div><div class="g safe"></div>')}
 window.ready=Promise.all([document.fonts.ready,...[...document.images].map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r}))]);
