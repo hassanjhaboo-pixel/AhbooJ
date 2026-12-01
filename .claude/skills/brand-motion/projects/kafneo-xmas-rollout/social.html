@@ -1,0 +1,200 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Kafneo Christmas Social</title>
+<style>
+@font-face{font-family:"Fraunces";src:url(../../brand/assets/kafneo/fonts/fraunces-900-soft.woff2);font-weight:900}
+@font-face{font-family:"Figtree";src:url(../../brand/assets/kafneo/fonts/figtree-var.woff2);font-weight:300 900}
+html,body{margin:0;background:#000}
+canvas{display:block}
+</style></head>
+<body><canvas id="c" width="1080" height="1080"></canvas>
+<script>
+// Square social pieces drawn on one canvas. ?k=<kind>&d=<drink>; stills render their last frame, clips render over window.TOTAL.
+const S=1080, cv=document.getElementById('c'), g=cv.getContext('2d');
+const A='../../brand/assets/kafneo/', O='out/';
+const q=new URLSearchParams(location.search), kind=q.get('k')||'quote', did=q.get('d')||'coquito';
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,seg=(t,a,b)=>cl((t-a)/(b-a)),sq=x=>Math.sin(cl(x)*Math.PI);
+const E={out:t=>1-Math.pow(1-t,3),io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,back:t=>{const c=1.7,d=c+1;return 1+d*Math.pow(t-1,3)+c*Math.pow(t-1,2)},sine:t=>-(Math.cos(Math.PI*t)-1)/2};
+const DR={
+ coquito:{name:'Coquito Latte',hot:'drinks/hot_coquito.png',iced:'drinks/coquito-latte.png',pat:'patterns/pat_coquito.jpg',ink:'#5C2E0F',acc:'#E2AA52',paper:'#F4E7CF',
+   quote:'Christmas doesn\'t come in a bottle anymore.',order:['Coquito Latte (hot)','+ extra cinnamon','Mood: festive','Excuse to leave the house']},
+ bayleaf:{name:'Brown Sugar Bay Leaf Latte',short:'Bay Leaf Latte',hot:'drinks/hot_bayleaf.png',iced:'drinks/iced_bayleaf.png',pat:'patterns/pat_leaves.jpg',ink:'#2A1508',acc:'#8B8B5A',paper:'#F1E3C4',
+   quote:'Your grandmother\'s secret ingredient. In a latte.',order:['Bay Leaf Latte (iced)','+ brown sugar','Curiosity: satisfied','Second one, probably']},
+ dulce:{name:'Cinnamon Dulce Latte',hot:'drinks/hot_dulce.png',iced:'drinks/iced_dulce.png',pat:'patterns/pat_xmas.jpg',ink:'#FAF6EE',acc:'#E2AA52',paper:'#1F4F3C',
+   quote:'Dessert first. It\'s December.',order:['Cinnamon Dulce (hot)','+ caramel drizzle','Sweet tooth: fed','Regrets: none']},
+ peppermint:{name:'Peppermint Mocha',hot:'drinks/hot_peppermint.png',iced:'drinks/iced_peppermint.png',pat:'patterns/pat_peppermint.jpg',ink:'#FAF6EE',acc:'#E9B95F',paper:'#B51F3B',
+   quote:'Some classics don\'t need a remix.',order:['Peppermint Mocha (iced)','+ crushed candy cane','Tradition: kept','Holiday spirit: max']},
+ sorrel:{name:'Sorrel Spritzer',hot:null,iced:'drinks/iced_sorrel.png',pat:'patterns/pat_sorrel.jpg',ink:'#FAF6EE',acc:'#E2AA52',paper:'#7E1830',
+   quote:'Sorrel season is the best season.',order:['Sorrel Spritzer','+ extra fizz','Christmas: in a glass','Coffee: not today']}};
+const D=DR[did]||DR.coquito;
+const IM={}, load=(k,src)=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.onerror=()=>r();i.src=src});
+const need={logoC:A+'logo/logo-cream.png',logoL:A+'logo/logo-on-light.png',sparkle:A+'fx/fx_sparkle.jpg',flat:A+'backgrounds/bg_flatlay_4x5.jpg',paperBg:A+'backgrounds/bg_carousel_cream_4x5.jpg',
+  scene:A+'backgrounds/scene_lineup.jpg',lights:A+'backgrounds/bg_story_dark_9x16.jpg',coin:A+'logo/logo-on-light.png'};
+for(const [k,d] of Object.entries(DR)){need[k+'_iced']=A+d.iced; if(d.hot) need[k+'_hot']=A+d.hot; need[k+'_pat']=A+d.pat; need[k+'_post']=O+`kafneo-xmas-post-${k}.png`}
+need.lineup_post=O+'kafneo-xmas-post-lineup.png';
+window.ready=Promise.all([...Object.entries(need).map(([k,s])=>load(k,s)),document.fonts.load('900 100px Fraunces'),document.fonts.load('700 40px Figtree'),document.fonts.load('800 40px Figtree'),document.fonts.load('500 40px Figtree')]);
+// ---------- helpers ----------
+function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
+function text(t,x,y,font,col,align='left'){g.font=font;g.fillStyle=col;g.textAlign=align;g.textBaseline='alphabetic';g.fillText(t,x,y)}
+function wrap(t,x,y,font,col,maxW,lh,align='left'){g.font=font;const out=[];let line='';for(const w of t.split(' ')){const tt=line?line+' '+w:w;if(g.measureText(tt).width>maxW&&line){out.push(line);line=w}else line=tt}out.push(line);out.forEach((l,i)=>text(l,x,y+i*lh,font,col,align));return out.length}
+function cover(img,x,y,w,h,blur=0){const s=Math.max(w/img.width,h/img.height),iw=img.width*s,ih=img.height*s;g.save();if(blur)g.filter=`blur(${blur}px)`;g.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);g.restore()}
+function tile(img,size,alpha=1,tint=null){g.save();g.globalAlpha=alpha;for(let y=0;y<S;y+=size)for(let x=0;x<S;x+=size)g.drawImage(img,x,y,size,size);g.restore();if(tint){g.fillStyle=tint;g.fillRect(0,0,S,S)}}
+function cup(img,cx,floor,{w,h,a=1,shadow=true}={}){if(!img)return;const ww=w||h*img.width/img.height,hh=ww*img.height/img.width;g.save();g.globalAlpha=a;if(shadow){g.shadowColor='rgba(20,8,2,.38)';g.shadowBlur=46;g.shadowOffsetY=26}g.drawImage(img,cx-ww/2,floor-hh,ww,hh);g.restore();return{ww,hh}}
+function logo(light,x,y,w=84){const im=light?IM.logoL:IM.logoC;g.drawImage(im,x,y,w,w*im.height/im.width)}
+function grain(a=.05){const r=()=>Math.random();for(let i=0;i<9000;i++){g.fillStyle=`rgba(${r()<.5?'255,255,255':'0,0,0'},${a*r()})`;g.fillRect(r()*S,r()*S,2,2)}}
+// ---------- STILL: half a cup and a line ----------
+function quote(){const P=IM[did+'_pat'];
+  tile(P,540,1,null); g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,0,S,S);
+  // a solid card for the words, on the left half
+  g.fillStyle=D.paper;g.fillRect(0,0,S*.54,S);
+  g.fillStyle=D.acc;g.fillRect(S*.54-6,0,6,S);
+  const img=IM[did+'_iced']; const h=S*1.32; const w=h*img.width/img.height;
+  g.save();g.shadowColor='rgba(20,8,2,.45)';g.shadowBlur=60;g.shadowOffsetX=-18;g.drawImage(img,S*.56,S*1.06-h,w,h);g.restore();
+  const light=D.ink!=='#FAF6EE';
+  text('“',70,250,'900 220px Fraunces',D.acc);
+  let fs=76; g.font=`900 ${fs}px Fraunces`; while(fs>52&&Math.max(...D.quote.split(' ').map(w=>g.measureText(w).width))>460){fs-=2;g.font=`900 ${fs}px Fraunces`}
+  wrap(D.quote,74,330,`900 ${fs}px Fraunces`,D.ink,460,fs*1.05);
+  text((D.short||D.name).toUpperCase(),76,S-150,'800 22px Figtree',D.ink); g.globalAlpha=.8; text('at Kafneo',76,S-116,'600 24px Figtree',D.ink); g.globalAlpha=1;
+  logo(light,S*.54-74-56,64,74)}
+// ---------- STILL / CLIP: the itemised receipt ----------
+function receiptPaper(x,y,w,h){g.save();g.shadowColor='rgba(20,8,2,.45)';g.shadowBlur=40;g.shadowOffsetY=18;g.fillStyle='#FBF9F3';
+  g.beginPath();g.moveTo(x,y);g.lineTo(x+w,y);g.lineTo(x+w,y+h);const n=18;for(let i=n;i>=0;i--){g.lineTo(x+w*i/n,y+h+(i%2?10:0))}g.closePath();g.fill();g.restore()}
+function receipt(t=99){cover(IM.flat,0,0,S,S); g.fillStyle='rgba(20,10,4,.18)';g.fillRect(0,0,S,S);
+  const w=500,h=720,x=100,y0=150, p=E.out(seg(t,.2,1.4)), y=lerp(-h-40,y0,p);
+  g.save();g.translate(x+w/2,y+h/2);g.rotate(-.05);g.translate(-(x+w/2),-(y+h/2));
+  receiptPaper(x,y,w,h);
+  const mono='600 23px "DejaVu Sans Mono",monospace', ink='#2B2420'; let ly=y+70; const L=(s,a='center',f=mono,c=ink)=>{text(s,a==='center'?x+w/2:a==='left'?x+36:x+w-36,ly,f,c,a);ly+=40};
+  const show=k=>t>=1.2+k*.32;
+  L('KAFNEO COFFEE','center','800 30px "DejaVu Sans Mono",monospace'); L('christmas order','center',mono,'#7A6A5C'); ly+=6;
+  g.fillStyle='#2B2420';for(let i=0;i<34;i++)g.fillRect(x+36+i*12,ly-18,6,2); ly+=24;
+  D.order.forEach((o,i)=>{if(show(i)){if(o[0]==='+') text(o,x+90,ly,mono,'#7A6A5C'); else {text('1 x',x+36,ly,mono,ink);text(o,x+90,ly,mono,ink)}} ly+=44});
+  ly+=6; g.fillStyle='#2B2420';if(show(4))for(let i=0;i<34;i++)g.fillRect(x+36+i*12,ly-18,6,2); ly+=34;
+  if(show(4.5)){text('TOTAL',x+36,ly,'800 30px "DejaVu Sans Mono",monospace',ink);text('WORTH IT',x+w-36,ly,'800 30px "DejaVu Sans Mono",monospace','#B51F3B','right')} ly+=70;
+  if(show(5.2)){L('thank you.','center',mono,'#7A6A5C');L('come again (and again).','center',mono,'#7A6A5C')}
+  // barcode
+  if(show(5.6)){let bx=x+70;const r=(()=>{let s=7;return()=>{s=(s*9301+49297)%233280;return s/233280}})();while(bx<x+w-70){const bw=2+Math.floor(r()*5);g.fillStyle=ink;g.fillRect(bx,y+h-110,bw,64);bx+=bw+2+Math.floor(r()*4)}}
+  g.restore();
+  const c=E.back(seg(t,.6,1.3)); cup(IM[did+(D.hot?'_hot':'_iced')],S*.78,S*.9,D.hot?{w:440*c}:{h:560*c});
+  text('Itemised.',S-70,150,'900 92px Fraunces','#FAF6EE','right'); text('your Christmas order, explained.',S-70,200,'600 28px Figtree','#F2E3C6','right')}
+// ---------- STILL: ugly sweater knit ----------
+const SNOW=['0001000','0101010','0011100','1111111','0011100','0101010','0001000'];
+function knit(){const cw=30,ch=34, cols=Math.ceil(S/cw)+1, rows=Math.ceil(S/ch)+1, base='#A3172F', c2='#FAF1E0', c3='#1E5A43';
+  const colAt=(r,c)=>{const band=r%18;
+    if(band===0||band===17) return c3; if(band===1||band===16) return (c%2? c2:c3);
+    if(band>=4&&band<=10){const m=SNOW[band-4], mc=(c+((Math.floor(r/18))%2)*6)%12; return mc<7&&m[mc]==='1'?c2:base}
+    if(band===13) return (c%4<2)?c2:base; return base};
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const col=colAt(r,c), x=c*cw, y=r*ch;
+    g.fillStyle=col; const v=(dx,ang)=>{g.save();g.translate(x+cw/2+dx,y+ch/2);g.rotate(ang);rr(-7,-15,14,30,7);g.fill();g.restore()};
+    v(-6,-.5);v(6,.5);
+    g.fillStyle='rgba(0,0,0,.14)';g.fillRect(x+cw/2-1,y+4,2,ch-8)}
+  const gr=g.createRadialGradient(S/2,S*.55,100,S/2,S*.55,S*.75);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=gr;g.fillRect(0,0,S,S);
+  // a knitted name patch
+  g.fillStyle='#FAF1E0';rr(S/2-330,90,660,190,30);g.fill(); g.strokeStyle='#1E5A43';g.lineWidth=8;g.setLineDash([18,12]);rr(S/2-310,108,620,154,22);g.stroke();g.setLineDash([]);
+  text('Dress code:',S/2,170,'900 58px Fraunces','#A3172F','center'); text('festive.',S/2,238,'900 70px Fraunces','#1E5A43','center');
+  if(D.hot){cup(IM[did+'_hot'],S*.38,S*.92,{w:500});cup(IM[did+'_iced'],S*.7,S*.95,{h:520})}else cup(IM[did+'_iced'],S/2,S*.95,{h:600});
+  g.fillStyle='rgba(250,241,224,.95)';rr(S-330,S-92,280,52,26);g.fill();text(D.short||D.name,S-190,S-56,'800 24px Figtree','#A3172F','center')}
+// ---------- STILL / CLIP: the group chat ----------
+const CHAT=[['in','it\'s december'],['in','you know what that means'],['out','coquito latte?'],['in','already ordered yours'],['out','who are you and how do i keep you']];
+function chat(t=99){cover(IM.scene,0,0,S,S,14); g.fillStyle='rgba(30,14,6,.45)';g.fillRect(0,0,S,S);
+  const pw=640,px=S/2-pw/2; g.save();g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=50;g.fillStyle='#FBF8F2';rr(px,70,pw,S-140,48);g.fill();g.restore();
+  g.fillStyle='#F0E7D8';rr(px,70,pw,110,48);g.fill();g.fillRect(px,130,pw,50);
+  g.fillStyle='#B51F3B';g.beginPath();g.arc(px+70,125,30,0,7);g.fill();text('K',px+70,136,'900 32px Fraunces','#FAF6EE','center');
+  text('the coffee group',px+120,118,'800 28px Figtree','#2A1508');text('4 people',px+120,150,'500 22px Figtree','#7A6A5C');
+  let y=230;
+  CHAT.forEach(([side,msg],i)=>{const t0=.4+i*.85; if(t<t0) return;
+    const typing=t<t0+.45 && side==='in'; g.font='600 30px Figtree'; const tw=typing?70:g.measureText(msg).width, bw=tw+52, bh=64, out=side==='out';
+    const k=E.back(seg(t,typing?t0:t0+.0,t0+.25)), bx=out?px+pw-40-bw:px+40;
+    g.save();g.translate(bx+(out?bw:0),y+bh);g.scale(k,k);g.translate(-(bx+(out?bw:0)),-(y+bh));
+    g.fillStyle=out?'#B51F3B':'#ECE3D4';rr(bx,y,bw,bh,32);g.fill();
+    if(typing){for(let d=0;d<3;d++){g.fillStyle=`rgba(90,70,55,${.4+.5*sq(((t*3)-d*.25)%1)})`;g.beginPath();g.arc(bx+26+d*20,y+32,6,0,7);g.fill()}}
+    else text(msg,bx+26,y+42,'600 30px Figtree',out?'#FAF6EE':'#2A1508');
+    g.restore(); y+=bh+22});
+  const tc=.4+CHAT.length*.85; if(t>=tc){const k=E.back(seg(t,tc,tc+.45)); const cw=300,ch=300, cx=px+pw-40-cw, cy=y;
+    g.save();g.translate(cx+cw,cy);g.scale(k,k);g.translate(-(cx+cw),-cy);g.save();rr(cx,cy,cw,ch,28);g.clip();g.drawImage(IM.coquito_post,cx,cy,cw,ch);g.restore();g.restore()}}
+// ---------- CLIP: download with a cursor ----------
+const tmp=document.createElement('canvas'),tg=tmp.getContext('2d');
+function pixel(img,block){if(block<=1){g.imageSmoothingEnabled=true;g.drawImage(img,0,0,S,S);return}const n=Math.max(2,Math.round(S/block));tmp.width=n;tmp.height=n;tg.drawImage(img,0,0,n,n);g.imageSmoothingEnabled=false;g.drawImage(tmp,0,0,n,n,0,0,S,S);g.imageSmoothingEnabled=true}
+function cursor(x,y,press=0){g.save();g.translate(x,y);g.scale(1-press*.12,1-press*.12);g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=10;g.shadowOffsetY=4;
+  g.beginPath();g.moveTo(0,0);g.lineTo(0,52);g.lineTo(13,40);g.lineTo(23,62);g.lineTo(32,58);g.lineTo(22,37);g.lineTo(39,37);g.closePath();g.fillStyle='#FFFFFF';g.fill();g.shadowColor='transparent';g.lineWidth=3;g.strokeStyle='#1A1A1A';g.stroke();g.restore()}
+function download(t){const src=did==='lineup'?IM.lineup_post:IM[did+'_post'];
+  const bx=S/2,by=S/2+38, move=E.io(seg(t,.4,1.6)), press=sq(seg(t,1.75,2.05)), ld=seg(t,2.05,3.6), done=t>=3.6;
+  const steps=[60,60,40,26,16,10,6,3,1]; pixel(src,done?1:steps[Math.min(8,Math.floor(ld*8))]);
+  const fade=done?1-seg(t,3.6,3.9):1;
+  if(fade>0){g.save();g.globalAlpha=fade;g.fillStyle='rgba(20,10,4,.42)';g.fillRect(0,0,S,S);
+    const w=620,h=240,x=(S-w)/2,y=(S-h)/2; g.fillStyle='rgba(251,248,242,.98)';rr(x,y,w,h,34);g.fill();
+    const fname=did==='lineup'?'christmas-at-kafneo.jpg':({coquito:'coquito-latte',bayleaf:'bay-leaf-latte',dulce:'cinnamon-dulce',peppermint:'peppermint-mocha',sorrel:'sorrel-spritzer'}[did])+'.jpg';
+    text(fname,S/2,y+70,'700 30px Figtree','#2A1508','center');
+    if(t<2.05){const hover=move>.95?1:0; g.save();g.translate(bx,by);g.scale(1-press*.06,1-press*.06);g.fillStyle=hover?'#9A1530':'#B51F3B';rr(-220,-44,440,88,44);g.fill();text('Download HD   3.2 MB',0,11,'800 30px Figtree','#FAF6EE','center');g.restore()}
+    else{g.fillStyle='#E9DFC8';rr(x+60,y+132,w-120,22,11);g.fill();g.fillStyle='#B51F3B';rr(x+60,y+132,(w-120)*E.out(ld),22,11);g.fill();text(`${(3.2*E.out(ld)).toFixed(1)} of 3.2 MB`,S/2,y+198,'600 24px Figtree','#5C2E0F','center')}
+    g.restore()}
+  if(done){const u=t-3.6;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.75*(1-seg(u,.15,.9));const w=lerp(300,1500,E.out(seg(u,0,.6)));g.drawImage(IM.sparkle,S/2-w/2,S/2-w/2,w,w);g.restore()}
+  // the cursor glides in, clicks, then drifts away
+  const cx=lerp(S*.86,bx+40,move)+(t>2.2?E.io(seg(t,2.2,3))*120:0), cy=lerp(S*1.04,by+6,move)+(t>2.2?E.io(seg(t,2.2,3))*260:0);
+  if(t<3.2) cursor(cx,cy,press)}
+// ---------- CLIP: hot or iced, a drag slider ----------
+function slider(t){const keys=[[0,.5],[.6,.5],[1.5,.86],[2.3,.86],[3.2,.14],[4,.14],[4.8,.5],[9,.5]];
+  let pos=.5;for(let i=0;i<keys.length-1;i++){const [a,va]=keys[i],[b,vb]=keys[i+1];if(t>=a&&t<b){pos=lerp(va,vb,E.io(seg(t,a,b)));break}}
+  const X=pos*S;
+  // warm side
+  g.save();g.beginPath();g.rect(0,0,X,S);g.clip(); cover(IM.flat,0,0,S,S,10); g.fillStyle='rgba(120,55,15,.35)';g.fillRect(0,0,S,S);
+  cup(IM[did+'_hot'],S/2,S*.86,{w:640}); text('HOT',60,S-60,'800 34px Figtree','#FAF6EE'); g.restore();
+  // cool side
+  g.save();g.beginPath();g.rect(X,0,S-X,S);g.clip(); cover(IM.paperBg,0,0,S,S); g.fillStyle='rgba(170,205,215,.32)';g.fillRect(0,0,S,S);
+  cup(IM[did+'_iced'],S/2,S*.94,{h:640}); text('ICED',S-60,S-60,'800 34px Figtree','#2A1508','right'); g.restore();
+  // the handle
+  g.fillStyle='#FAF6EE';g.fillRect(X-3,0,6,S); g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=18;g.beginPath();g.arc(X,S/2,44,0,7);g.fillStyle='#FAF6EE';g.fill();g.restore();
+  g.fillStyle='#2A1508';[[-1],[1]].forEach(([s])=>{g.beginPath();g.moveTo(X+s*10,S/2-12);g.lineTo(X+s*26,S/2);g.lineTo(X+s*10,S/2+12);g.closePath();g.fill()});
+  g.save();g.shadowColor='rgba(20,8,2,.45)';g.shadowBlur=20;text('Hot or iced?',S/2,130,'900 96px Fraunces','#FAF6EE','center');g.restore();
+  text(D.short||D.name,S/2,182,'700 30px Figtree','#FAF6EE','center')}
+// ---------- CLIP: scratch card ----------
+const foil=document.createElement('canvas');foil.width=S;foil.height=S;const fg=foil.getContext('2d');let foilT=-1;
+function scratchPath(p){// a zigzag across the card
+  const pts=[];const n=Math.floor(p*14*24);for(let i=0;i<=n;i++){const s=i/24,row=Math.floor(s),f=s-row,dir=row%2?-1:1;pts.push([S/2+dir*(f-.5)*640,300+row*36+f*36])}return pts}
+function scratch(t){const post=IM[did+'_post'];
+  tile(IM[did+'_pat'],360,1,'rgba(0,0,0,.25)');
+  const cx=S/2-340,cy=250,cw=680,chh=680;
+  g.save();rr(cx,cy,cw,chh,30);g.clip();g.drawImage(post,cx,cy,cw,chh);g.restore();
+  // foil layer, scratched away along the path
+  fg.clearRect(0,0,S,S); fg.save(); fg.beginPath();fg.roundRect(cx,cy,cw,chh,30);fg.clip();
+  const gr=fg.createLinearGradient(cx,cy,cx+cw,cy+chh);gr.addColorStop(0,'#C9973F');gr.addColorStop(.5,'#F3D58A');gr.addColorStop(1,'#B9832F');fg.fillStyle=gr;fg.fillRect(cx,cy,cw,chh);
+  fg.fillStyle='rgba(90,55,15,.55)';fg.font='900 64px Fraunces';fg.textAlign='center';fg.fillText('scratch me',S/2,cy+chh/2+20);
+  const p=seg(t,1,4.2), pts=scratchPath(p); fg.globalCompositeOperation='destination-out';fg.lineWidth=78;fg.lineCap='round';fg.lineJoin='round';
+  if(pts.length>1){fg.beginPath();fg.moveTo(...pts[0]);pts.forEach(pt=>fg.lineTo(...pt));fg.stroke()}
+  if(t>4.2){fg.globalAlpha=seg(t,4.2,4.6);fg.fillRect(cx,cy,cw,chh)}
+  fg.restore(); g.drawImage(foil,0,0);
+  g.strokeStyle='#E2AA52';g.lineWidth=6;rr(cx,cy,cw,chh,30);g.stroke();
+  // the coin doing the scratching
+  if(t>.6&&t<4.4){const last=pts.length?pts[pts.length-1]:[S/2+340,330]; const ent=E.out(seg(t,.6,1)); const x=lerp(S+80,last[0],ent),y=lerp(S*.8,last[1],ent);
+    g.save();g.translate(x+40,y+40);g.rotate(t*2);g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=14;g.fillStyle='#D9B35E';g.beginPath();g.arc(0,0,50,0,7);g.fill();g.fillStyle='#B98E3A';g.beginPath();g.arc(0,0,38,0,7);g.fill();text('K',0,14,'900 40px Fraunces','#7A5A20','center');g.restore()}
+  g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=18;text('Scratch for your',S/2,120,'900 70px Fraunces','#FAF6EE','center');text('Christmas drink',S/2,196,'900 70px Fraunces','#FAF6EE','center');g.restore()}
+// ---------- CLIP: a fogged-up window, wiped clear ----------
+const fogC=document.createElement('canvas');fogC.width=S;fogC.height=S;const fog=fogC.getContext('2d');
+function wipePts(p){const pts=[];const n=Math.floor(p*180);for(let i=0;i<=n;i++){const s=i/180*3,row=Math.floor(s),f=s-row,dir=row%2?-1:1;pts.push([S/2+dir*(E.sine(f)-.5)*760,S*.36+row*170+Math.sin(f*Math.PI)*-40])}return pts}
+function fogwipe(t){const img=did==='lineup'?IM.lineup_post:IM[did+'_post'];
+  g.drawImage(img,0,0,S,S);
+  fog.clearRect(0,0,S,S); fog.save(); fog.filter='blur(22px)'; fog.drawImage(img,-30,-30,S+60,S+60); fog.filter='none';
+  fog.fillStyle='rgba(236,240,242,.62)';fog.fillRect(0,0,S,S);
+  let r=11;const rnd=()=>{r=(r*9301+49297)%233280;return r/233280};
+  for(let i=0;i<260;i++){const x=rnd()*S,y=rnd()*S,rad=2+rnd()*7;fog.fillStyle='rgba(255,255,255,.55)';fog.beginPath();fog.arc(x,y,rad,0,7);fog.fill();fog.fillStyle='rgba(90,110,120,.18)';fog.beginPath();fog.arc(x+1,y+2,rad*.7,0,7);fog.fill()}
+  fog.globalCompositeOperation='destination-out'; const pts=wipePts(seg(t,1.1,3.9));
+  fog.lineWidth=150;fog.lineCap='round';fog.lineJoin='round'; if(pts.length>1){fog.beginPath();fog.moveTo(...pts[0]);pts.forEach(pt=>fog.lineTo(...pt));fog.stroke()}
+  if(t>4.1){fog.globalAlpha=seg(t,4.1,4.6);fog.fillRect(0,0,S,S)}
+  fog.restore(); g.drawImage(fogC,0,0);
+  if(t<1.2){g.save();g.globalAlpha=1-seg(t,.9,1.2);text('it\'s cold outside.',S/2,S/2-10,'900 84px Fraunces','#2A1508','center');text('wipe the window',S/2,S/2+50,'700 34px Figtree','#3A2A20','center');g.restore()}
+  // a fingertip leading the wipe
+  if(t>1.1&&t<3.95){const last=pts[pts.length-1]||[S/2,S/2];g.save();g.globalAlpha=.85;g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(last[0],last[1],34,0,7);g.fill();g.restore()}}
+// ---------- CLIP: spinner and countdown, no music, a little slower ----------
+const ORDER=['coquito','bayleaf','dulce','peppermint','sorrel'];
+function spin(t){const target=ORDER.indexOf(did),CW=560,step=600;cover(IM.lights,0,0,S,S);g.fillStyle='rgba(20,10,4,.35)';g.fillRect(0,0,S,S);
+  text("Can't decide?",S/2,130,'900 92px Fraunces','#FAF6EE','center');
+  const total=(3*5+target)*step,p=E.out(seg(t,.4,3.6)),off=p*total;
+  for(let k=-2;k<=2;k++){const idx=Math.floor(off/step)+k,x=S/2+(idx*step-off),id=ORDER[((idx%5)+5)%5],near=1-cl(Math.abs(x-S/2)/step),sc=lerp(.82,1,near);
+    g.save();g.translate(x,S*.58);g.scale(sc,sc);g.globalAlpha=lerp(.55,1,near);g.drawImage(IM[id+'_post'],-CW/2,-CW/2,CW,CW);g.restore()}
+  g.strokeStyle='#E2AA52';g.lineWidth=8;rr(S/2-CW/2-14,S*.58-CW/2-14,CW+28,CW+28,26);g.stroke();
+  if(t>=3.6){g.save();g.globalAlpha=seg(t,3.6,3.9);text("we'll pick.",S/2,205,'700 40px Figtree','#E9C98F','center');g.restore()}else text('let us pick for you',S/2,205,'700 34px Figtree','rgba(250,246,238,.8)','center')}
+function five(t){const per=.72,i=Math.min(5,Math.floor(t/per)),u=(t-i*per)/per,id=i<5?ORDER[i]:'lineup',img=IM[id+'_post'];
+  const z=lerp(1.1,1,E.out(cl(u*1.5)));g.save();g.translate(S/2,S/2);g.scale(z,z);g.drawImage(img,-S/2,-S/2,S,S);g.restore();
+  if(u<.1&&i>0){g.fillStyle=`rgba(255,246,226,${.5*(1-u/.1)})`;g.fillRect(0,0,S,S)}
+  if(i<5){g.fillStyle='rgba(20,10,4,.5)';rr(S-170,S-104,120,58,29);g.fill();text(`${i+1} of 5`,S-110,S-64,'800 28px Figtree','#FAF6EE','center')}}
+const KINDS={fogwipe:[fogwipe,5.4],quote:[quote,0],knit:[knit,0],receipt:[receipt,6.5],chat:[chat,6.2],download:[download,5.2],slider:[slider,5.6],scratch:[scratch,5.6],spin:[spin,4.8],five:[five,4.6]};
+window.TOTAL=KINDS[kind][1]; window.renderAt=t=>{g.clearRect(0,0,S,S);KINDS[kind][0](t)};
+</script></body></html>
