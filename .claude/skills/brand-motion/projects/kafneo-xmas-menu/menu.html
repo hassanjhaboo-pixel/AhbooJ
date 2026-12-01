@@ -85,6 +85,7 @@ const MENU={
  extras:[['Alternative milk','$5'],['Added syrup','$6']],
  footB:'Prices in TTD',
  currency:'$',
+ showPrices:new URLSearchParams(location.search).get('prices')!=='0', // ?prices=0 prints the menu with serving options only
  drinks:[
   {name:'Coquito Latte',hot:'hot_coquito',iced:'coquito-latte',price:{small:null,large:null,iced:null},
    desc:'Our coquito meets espresso: coconut, cinnamon and nutmeg with sweet warm spice, a creamy body, and the coffee still coming through.'},
@@ -108,7 +109,7 @@ document.getElementById('list').innerHTML=MENU.drinks.map((d,i)=>`
  <div class="row${i%2?' flip':''}">
   <div class="pics${d.hot?'':' solo'}">${d.hot?`<img class="hot" src="${D}${d.hot}.png">`:''}<img class="iced" src="${D}${d.iced}.png"></div>
   <div class="txt"><h2>${d.name}</h2><p class="d">${d.desc}</p>
-   <div class="price">${d.hot?`<span class="grp"><span class="k hot">HOT</span><span><span class="sz">SMALL</span>${pr(d.price.small)}</span><span><span class="sz">LARGE</span>${pr(d.price.large)}</span></span><span class="dot"></span>`:''}<span><span class="k iced">ICED</span>${pr(d.price.iced)}</span></div></div>
+   <div class="price">${!MENU.showPrices?(d.hot?`<span class="grp"><span class="k hot">HOT</span><span class="sz">SMALL OR LARGE</span></span><span class="dot"></span>`:'')+`<span><span class="k iced">ICED</span></span>`:d.hot?`<span class="grp"><span class="k hot">HOT</span><span><span class="sz">SMALL</span>${pr(d.price.small)}</span><span><span class="sz">LARGE</span>${pr(d.price.large)}</span></span><span class="dot"></span>`:''}${MENU.showPrices?`<span><span class="k iced">ICED</span>${pr(d.price.iced)}</span>`:''}</div></div>
  </div>`).join('');
 if(q.get('guides')){document.body.classList.add('guides');document.getElementById('sheet').insertAdjacentHTML('beforeend','<div class="g trimline"></div><div class="g safe"></div>')}
 window.ready=Promise.all([document.fonts.ready,...[...document.images].map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r}))]);

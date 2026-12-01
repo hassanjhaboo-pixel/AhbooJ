@@ -24,8 +24,11 @@ const out = f => path.join(here, 'out', f);
 
 const page = await browser.newPage({ viewport: { width: 840, height: 1080 }, deviceScaleFactor: 2 });
 page.on('pageerror', e => console.error('page error:', e.message));
-await page.goto(url('')); await page.evaluate(() => window.ready);
-await page.pdf({ path: out('kafneo-xmas-table-menu_bleed.pdf'), width: '8.75in', height: '11.25in', printBackground: true, preferCSSPageSize: true });
+for (const [q, f] of [['?prices=0', 'kafneo-xmas-table-menu_FINAL_no-prices_bleed'], ['', 'kafneo-xmas-table-menu_bleed']]) {
+  await page.goto(url(q)); await page.evaluate(() => window.ready);
+  await page.pdf({ path: out(f + '.pdf'), width: '8.75in', height: '11.25in', printBackground: true, preferCSSPageSize: true });
+  await page.locator('#sheet').screenshot({ path: out(f + '.png') });
+}
 await page.locator('#sheet').screenshot({ path: out('menu_preview_bleed.png') });
 await page.goto(url('?guides=1')); await page.evaluate(() => window.ready);
 await page.locator('#sheet').screenshot({ path: out('menu_proof.png') });
