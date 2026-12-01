@@ -17,7 +17,13 @@ const server = http.createServer((req, res) => {
   if (!p.startsWith(root) || !fs.existsSync(p)) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(res);
 }).listen(0);
-const CLIPS = [['download&src=lineup', 'download-lineup'], ['download&src=dulce', 'download-dulce'], ['five', 'five-in-three'], ['hoticed', 'hot-or-iced']];
+const ALL = [
+  ...['lineup', 'dulce', 'coquito', 'peppermint', 'sorrel', 'bayleaf'].map(d => [`download&d=${d}`, `download-${d}`]),
+  ['five', 'five-in-three'],
+  ...['dulce', 'coquito', 'bayleaf', 'peppermint'].map(d => [`hoticed&d=${d}`, `hot-or-iced-${d}`]),
+  ...['coquito', 'bayleaf', 'dulce', 'peppermint', 'sorrel'].map(d => [`build&d=${d}`, `whats-in-it-${d}`]),
+  ...['sorrel', 'bayleaf', 'peppermint'].map(d => [`spin&d=${d}`, `cant-decide-${d}`])];
+const only = process.argv.slice(2); const CLIPS = only.length ? ALL.filter(c => only.includes(c[1])) : ALL;
 const song = path.join(root, 'projects/kafneo-xmas-the-ask/audio/song_cut.m4a');
 const DROP = 4 * 60 / 139.25; // bar 1 of the cut: the drop
 const browser = await chromium.launch();
@@ -28,13 +34,14 @@ for (const [q, name] of CLIPS) {
   await page.evaluate(() => window.ready);
   const silent = path.join(here, 'out', `_${name}.mp4`), out = path.join(here, 'out', `kafneo-xmas-clip-${name}.mp4`);
   const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', '30', '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '17', silent], { stdio: ['pipe', 'inherit', 'inherit'] });
-  for (let i = 0; i < 90; i++) {
+  const total = await page.evaluate(() => window.TOTAL), frames = Math.round(total * 30);
+  for (let i = 0; i < frames; i++) {
     await page.evaluate(t => window.renderAt(t), i / 30);
     const buf = await page.locator('#c').screenshot({ type: 'jpeg', quality: 93 });
     if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
   }
   ff.stdin.end(); await new Promise(r => ff.on('close', r));
-  execSync(`ffmpeg -y -v error -i "${silent}" -ss ${DROP} -t 3 -i "${song}" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -af "afade=t=out:st=2.6:d=0.4" -shortest "${out}"`);
+  execSync(`ffmpeg -y -v error -i "${silent}" -ss ${DROP} -t ${total} -i "${song}" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -af "afade=t=out:st=${total - 0.4}:d=0.4" -shortest "${out}"`);
   fs.unlinkSync(silent); console.log(out);
   await page.close();
 }

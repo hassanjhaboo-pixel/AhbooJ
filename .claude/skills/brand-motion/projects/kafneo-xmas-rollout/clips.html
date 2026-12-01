@@ -8,67 +8,110 @@ canvas{display:block}
 </style></head>
 <body><canvas id="c" width="1080" height="1080"></canvas>
 <script>
-// 3 second square clips. ?clip=download&src=lineup | ?clip=five | ?clip=hoticed
+// short square clips: ?clip=download&d=lineup | five | hoticed&d=dulce | build&d=coquito | spin&d=sorrel
 const S=1080, cv=document.getElementById('c'), g=cv.getContext('2d');
 const A='../../brand/assets/kafneo/', O='out/';
-const q=new URLSearchParams(location.search), clip=q.get('clip')||'download';
+const q=new URLSearchParams(location.search), clip=q.get('clip')||'download', did=q.get('d')||'lineup';
 const BEAT=60/139.25;
-const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,seg=(t,a,b)=>cl((t-a)/(b-a));
-const E={out:t=>1-Math.pow(1-t,3),io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,back:t=>{const c=1.7,d=c+1;return 1+d*Math.pow(t-1,3)+c*Math.pow(t-1,2)}};
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,seg=(t,a,b)=>cl((t-a)/(b-a)),sq=x=>Math.sin(cl(x)*Math.PI);
+const E={out:t=>1-Math.pow(1-t,3),io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,back:t=>{const c=1.7,d=c+1;return 1+d*Math.pow(t-1,3)+c*Math.pow(t-1,2)},
+  bounce:t=>{const n=7.5625,d=2.75;if(t<1/d)return n*t*t;if(t<2/d)return n*(t-=1.5/d)*t+.75;if(t<2.5/d)return n*(t-=2.25/d)*t+.9375;return n*(t-=2.625/d)*t+.984375}};
+// each drink: two stage colour sets (hot, then a lighter iced one), ink, logo, and what goes in it
+const DR={
+ coquito:{name:'Coquito Latte',hot:'drinks/hot_coquito.png',iced:'drinks/coquito-latte.png',st:['#F8EAD0','#FFFEF8','#E6C995'],st2:['#EDE3D3','#FFFFFF','#CDBFA8'],ink:'#5C2E0F',light:true,
+   ing:[['ingredients/f_coconut_half.png','coconut'],['ingredients/float_cinnamon.png','cinnamon'],['ingredients/f_nutmeg.png','nutmeg'],['ingredients/f_bean_scatter.png','espresso']]},
+ bayleaf:{name:'Brown Sugar Bay Leaf Latte',short:'Bay Leaf Latte',hot:'drinks/hot_bayleaf.png',iced:'drinks/iced_bayleaf.png',st:['#EAB55C','#FFF0CC','#C9883A'],st2:['#F2CF8E','#FFF8E6','#D9A55A'],ink:'#2A1508',light:true,
+   ing:[['ingredients/f_bay_sprig.png','bay leaf'],['ingredients/f_sugar_spoon.png','brown sugar'],['ingredients/f_sugar_cubes.png','more brown sugar'],['ingredients/f_bean_scatter.png','espresso']]},
+ dulce:{name:'Cinnamon Dulce Latte',hot:'drinks/hot_dulce.png',iced:'drinks/iced_dulce.png',st:['#1F4F3C','#5FA77A','#0E271D'],st2:['#2B6A50','#8CC9A4','#123A2B'],ink:'#FAF6EE',light:false,
+   ing:[['ingredients/f_caramel_spoon.png','caramel'],['ingredients/f_cinnamon_bundle.png','cinnamon'],['ingredients/f_cream_swirl.png','whipped cream'],['ingredients/f_bean_scatter.png','espresso']]},
+ peppermint:{name:'Peppermint Mocha',hot:'drinks/hot_peppermint.png',iced:'drinks/iced_peppermint.png',st:['#B51F3B','#EC6276','#7A1226'],st2:['#C9475E','#F4A0AE','#8E2A3C'],ink:'#FAF6EE',light:false,
+   ing:[['ingredients/f_choc_pieces.png','chocolate'],['ingredients/float_peppermint.png','peppermint'],['ingredients/f_candy_canes.png','candy cane'],['ingredients/f_bean_scatter.png','espresso']]},
+ sorrel:{name:'Sorrel Spritzer',hot:null,iced:'drinks/iced_sorrel.png',st:['#86182F','#C8425C','#4A0C1A'],ink:'#FAF6EE',light:false,
+   ing:[['ingredients/float_sorrel.png','sorrel'],['ingredients/float_clove.png','clove'],['ingredients/float_orangepeel.png','orange peel'],['fx/fx_fizz.jpg','fizz']]}};
 const IM={};
-const load=(k,src)=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.onerror=()=>r();i.src=src});
+const load=(k,src)=>new Promise(r=>{if(IM[k])return r();const i=new Image();i.onload=()=>{IM[k]=i;r()};i.onerror=()=>r();i.src=src});
 const POSTS=['coquito','bayleaf','dulce','peppermint','sorrel','lineup'];
-const need={};
+const need={logoC:A+'logo/logo-cream.png',logoL:A+'logo/logo-on-light.png',sparkle:A+'fx/fx_sparkle.jpg',dust:A+'fx/fx_cinnamon_dust.png',beans:A+'ingredients/f_bean_scatter.png'};
 POSTS.forEach(p=>need['post_'+p]=O+`kafneo-xmas-post-${p}.png`);
-Object.assign(need,{hotDul:A+'drinks/hot_dulce.png',icedDul:A+'drinks/iced_dulce.png',dust:A+'fx/fx_cinnamon_dust.png',caramel:A+'ingredients/splash_caramel.png',
-  cin:A+'ingredients/f_cinnamon_bundle.png',cream:A+'ingredients/f_cream_swirl.png',beans:A+'ingredients/f_bean_scatter.png',logo:A+'logo/logo-cream.png',sparkle:A+'fx/fx_sparkle.jpg'});
+for(const [k,d] of Object.entries(DR)){need[k+'_iced']=A+d.iced; if(d.hot) need[k+'_hot']=A+d.hot; d.ing.forEach(([s],i)=>need[k+'_ing'+i]=A+s)}
 window.ready=Promise.all([...Object.entries(need).map(([k,s])=>load(k,s)),document.fonts.load('900 100px Fraunces'),document.fonts.load('700 40px Figtree'),document.fonts.load('800 40px Figtree')]);
-// draw an image pixelated: shrink to a few pixels, then blow it back up with smoothing off
+// ---------- drawing helpers ----------
 const tmp=document.createElement('canvas'), tg=tmp.getContext('2d');
 function pixel(img,block){if(block<=1){g.imageSmoothingEnabled=true;g.drawImage(img,0,0,S,S);return}
   const n=Math.max(2,Math.round(S/block)); tmp.width=n;tmp.height=n; tg.imageSmoothingEnabled=true; tg.drawImage(img,0,0,n,n);
   g.imageSmoothingEnabled=false; g.drawImage(tmp,0,0,n,n,0,0,S,S); g.imageSmoothingEnabled=true}
 function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
 function text(t,x,y,font,col,align='center'){g.font=font;g.fillStyle=col;g.textAlign=align;g.textBaseline='alphabetic';g.fillText(t,x,y)}
-// ---- the download reveal: a low res image, a download button, a loading bar, then full HD
-function download(t){const src=IM['post_'+(q.get('src')||'lineup')];
-  const press=seg(t,.75,.95), load=seg(t,.95,2.05), done=t>=2.05;
-  const steps=[64,64,40,24,14,8,4,1]; const block=done?1:steps[Math.min(steps.length-1,Math.floor(load*(steps.length-1)))];
+function stageBg(st,cx=.55,cy=.5){const r=g.createRadialGradient(S*cx,S*cy,0,S*cx,S*cy,S*.82);r.addColorStop(0,st[1]);r.addColorStop(.55,st[0]);r.addColorStop(1,st[2]);g.fillStyle=r;g.fillRect(0,0,S,S)}
+function bokeh(seed,a){let s=seed;const r=()=>{s=(s*9301+49297)%233280;return s/233280};for(let i=0;i<14;i++){const x=r()*S,y=r()*S,rad=30+r()*70;const gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(255,240,205,${a})`);gr.addColorStop(1,'rgba(255,240,205,0)');g.fillStyle=gr;g.fillRect(x-rad,y-rad,rad*2,rad*2)}}
+function cupB(img,cx,floor,{w,h,a=1,rot=0}={}){if(!img)return;const ww=w||h*img.width/img.height, hh=ww*img.height/img.width;
+  g.save();g.globalAlpha=a;g.translate(cx,floor);g.rotate(rot);g.shadowColor='rgba(20,8,2,.35)';g.shadowBlur=40;g.shadowOffsetY=22;g.drawImage(img,-ww/2,-hh,ww,hh);g.restore()}
+function piece(img,x,y,w,rot=0,a=1,add=false){if(!img)return;const h=w*img.height/img.width;g.save();g.globalAlpha=a;if(add)g.globalCompositeOperation='lighter';g.translate(x,y);g.rotate(rot);g.drawImage(img,-w/2,-h/2,w,h);g.restore()}
+function logo(dark,x,y,w=84){const im=dark?IM.logoC:IM.logoL;const h=w*im.height/im.width;g.drawImage(im,x,y,w,h)}
+function wrap(t,x,y,font,col,maxW,lh){g.font=font;const words=t.split(' ');let line='',yy=y;for(const w of words){const test=line?line+' '+w:w;if(g.measureText(test).width>maxW&&line){text(line,x,yy,font,col);line=w;yy+=lh}else line=test}text(line,x,yy,font,col)}
+// ---------- 1. download reveal ----------
+function download(t){const src=IM['post_'+did];
+  const press=seg(t,.75,.95), ld=seg(t,.95,2.05), done=t>=2.05;
+  const steps=[64,64,40,24,14,8,4,1]; const block=done?1:steps[Math.min(steps.length-1,Math.floor(ld*(steps.length-1)))];
   pixel(src,block);
-  if(!done||t<2.35){const a=done?1-seg(t,2.05,2.35):1;
+  if(t<2.35){const a=done?1-seg(t,2.05,2.35):1;
     g.save();g.globalAlpha=a; g.fillStyle='rgba(20,10,4,.42)';g.fillRect(0,0,S,S);
     const w=600,h=230,x=(S-w)/2,y=(S-h)/2; g.fillStyle='rgba(250,246,238,.97)';rr(x,y,w,h,34);g.fill();
-    text('christmas-at-kafneo.jpg',S/2,y+66,'700 30px Figtree','#2A1508');
-    if(load<=0){const s=1-sq(press)*.06; g.save();g.translate(S/2,y+150);g.scale(s,s);
+    text(did==='lineup'?'christmas-at-kafneo.jpg':`${did}-latte.jpg`.replace('sorrel-latte','sorrel-spritzer').replace('peppermint-latte','peppermint-mocha'),S/2,y+66,'700 30px Figtree','#2A1508');
+    if(ld<=0){const s=1-sq(press)*.06; g.save();g.translate(S/2,y+150);g.scale(s,s);
       g.fillStyle='#B51F3B';rr(-210,-42,420,84,42);g.fill(); text('Download HD   3.2 MB',0,11,'800 30px Figtree','#FAF6EE');g.restore()}
-    else{g.fillStyle='#E9DFC8';rr(x+60,y+128,w-120,22,11);g.fill(); g.fillStyle='#B51F3B';rr(x+60,y+128,(w-120)*E.out(load),22,11);g.fill();
-      text(`${(3.2*load).toFixed(1)} of 3.2 MB`,S/2,y+192,'600 24px Figtree','#5C2E0F')}
+    else{g.fillStyle='#E9DFC8';rr(x+60,y+128,w-120,22,11);g.fill(); g.fillStyle='#B51F3B';rr(x+60,y+128,(w-120)*E.out(ld),22,11);g.fill();
+      text(`${(3.2*ld).toFixed(1)} of 3.2 MB`,S/2,y+192,'600 24px Figtree','#5C2E0F')}
     g.restore()}
-  if(done){const u=t-2.05; g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.8*(1-seg(u,.15,.8));const w=lerp(300,1500,E.out(seg(u,0,.5)));g.drawImage(IM.sparkle,S/2-w/2,S/2-w/2,w,w);g.restore()}
-}
-const sq=x=>Math.sin(cl(x)*Math.PI);
-// ---- five drinks in three seconds, one per beat, then the lineup
+  if(done){const u=t-2.05; g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.8*(1-seg(u,.15,.8));const w=lerp(300,1500,E.out(seg(u,0,.5)));g.drawImage(IM.sparkle,S/2-w/2,S/2-w/2,w,w);g.restore()}}
+// ---------- 2. five drinks in three seconds ----------
 function five(t){const b=t/BEAT, i=Math.min(5,Math.floor(b)), u=(b-Math.floor(b)); const img=IM['post_'+POSTS[i]];
   const z=i<5?lerp(1.12,1,E.out(cl(u*1.6))):lerp(1.06,1,E.out(seg(t,5*BEAT,5*BEAT+.6)));
   g.save();g.translate(S/2,S/2);g.scale(z,z);g.rotate(i<5?(1-E.out(cl(u*1.6)))*(i%2?.03:-.03):0);g.drawImage(img,-S/2,-S/2,S,S);g.restore();
   if(u<.12&&i>0){g.fillStyle=`rgba(255,246,226,${.55*(1-u/.12)})`;g.fillRect(0,0,S,S)}
-  // beat counter in the corner so the cut reads as a countdown of five
   if(i<5){g.fillStyle='rgba(20,10,4,.5)';rr(S-170,S-104,120,58,29);g.fill();text(`${i+1} of 5`,S-110,S-64,'800 28px Figtree','#FAF6EE')}}
-// ---- hot or iced: the hot cup, a cinnamon burst, the iced one
-function stageBg(c0,c1,c2){const r=g.createRadialGradient(S*.55,S*.5,0,S*.55,S*.5,S*.8);r.addColorStop(0,c1);r.addColorStop(.55,c0);r.addColorStop(1,c2);g.fillStyle=r;g.fillRect(0,0,S,S)}
-function cupH(img,cx,floor,w,a=1){const h=w*img.height/img.width;g.save();g.globalAlpha=a;g.shadowColor='rgba(20,8,2,.35)';g.shadowBlur=40;g.shadowOffsetY=22;g.drawImage(img,cx-w/2,floor-h,w,h);g.restore()}
-function hoticed(t){const wipe=E.io(seg(t,1.15,1.7));
-  stageBg('#1F4F3C','#5FA77A','#0E271D');
-  const fl=(k,x,y,w,r)=>{const im=IM[k];const h=w*im.height/im.width;g.save();g.translate(x,y);g.rotate(r);g.drawImage(im,-w/2,-h/2,w,h);g.restore()};
-  fl('caramel',S*.82,S*.42,360,-.3+t*.1); fl('cin',S*.16,S*.5,230,.4-t*.15); fl('beans',S*.1,S*.88,200,0);
-  const hs=E.back(seg(t,0,.45));
-  if(wipe<1) cupH(IM.hotDul,S*.5,S*.86,620*hs);
-  if(wipe>0){g.save();g.beginPath();g.arc(S/2,S*.6,wipe*S*.9,0,Math.PI*2);g.clip(); stageBg('#2B6A50','#8CC9A4','#123A2B');
-    fl('cream',S*.8,S*.3,240,.2); fl('caramel',S*.2,S*.4,300,.5); cupH(IM.icedDul,S*.5,S*.92,380*lerp(.85,1,wipe)); g.restore()}
-  if(t>=1.15&&t<2.4){const u=seg(t,1.15,2.4);const w=lerp(300,1500,E.out(u));g.save();g.globalAlpha=.9*(1-u);g.drawImage(IM.dust,S/2-w/2,S*.6-w/2,w,w);g.restore()}
-  const k1=E.back(seg(t,.1,.4)); g.save();g.globalAlpha=t<1.4?1:1-seg(t,1.4,1.6);g.translate(S/2,170);g.scale(k1,k1);text('Hot',0,0,'900 150px Fraunces','#FAF6EE');g.restore();
-  const k2=E.back(seg(t,1.55,1.85)); if(t>=1.55){g.save();g.translate(S/2,170);g.scale(k2,k2);text('or iced?',0,0,'900 150px Fraunces','#FAF6EE');g.restore()}
-  if(t>=2.15){const a=seg(t,2.15,2.4);g.save();g.globalAlpha=a;text('Cinnamon Dulce Latte. Your call.',S/2,265,'700 34px Figtree','#FAF6EE');g.restore()}
-  const lw=86,lh=lw*IM.logo.height/IM.logo.width; g.drawImage(IM.logo,S-lw-50,S-lh-40,lw,lh)}
-window.TOTAL=3; window.renderAt=t=>({download,five,hoticed})[clip](t);
+// ---------- 3. hot or iced ----------
+function hoticed(t){const d=DR[did], wipe=E.io(seg(t,1.15,1.7));
+  stageBg(d.st); bokeh(7,d.light?.35:.18);
+  const i0=IM[did+'_ing0'], i1=IM[did+'_ing1'];
+  piece(i0,S*.84,S*.42,300,-.3+t*.1); piece(i1,S*.15,S*.5,220,.4-t*.15); piece(IM.beans,S*.1,S*.9,190);
+  if(wipe<1) cupB(IM[did+'_hot'],S*.5,S*.88,{w:620*E.back(seg(t,0,.45))});
+  if(wipe>0){g.save();g.beginPath();g.arc(S/2,S*.6,wipe*S*.9,0,Math.PI*2);g.clip(); stageBg(d.st2); bokeh(9,.3);
+    piece(IM[did+'_ing2'],S*.8,S*.32,230,.2); piece(i0,S*.2,S*.42,260,.5); cupB(IM[did+'_iced'],S*.5,S*.93,{h:560*lerp(.88,1,wipe)}); g.restore()}
+  if(t>=1.15&&t<2.4){const u=seg(t,1.15,2.4);const w=lerp(300,1500,E.out(u));g.save();g.globalAlpha=.85*(1-u);g.drawImage(IM.dust,S/2-w/2,S*.6-w/2,w,w);g.restore()}
+  const k1=E.back(seg(t,.1,.4)); g.save();g.globalAlpha=t<1.4?1:1-seg(t,1.4,1.6);g.translate(S/2,170);g.scale(k1,k1);text('Hot',0,0,'900 150px Fraunces',d.ink);g.restore();
+  const k2=E.back(seg(t,1.55,1.85)); if(t>=1.55){g.save();g.translate(S/2,170);g.scale(k2,k2);text('or iced?',0,0,'900 150px Fraunces',d.ink);g.restore()}
+  if(t>=2.15){g.save();g.globalAlpha=seg(t,2.15,2.4);text(`${d.short||d.name}. Your call.`,S/2,262,'700 34px Figtree',d.ink);g.restore()}
+  logo(!d.light,S-136,S-150,86)}
+// ---------- 4. what's in it: the ingredients land one per beat, then the cup ----------
+const SLOTS=[[.2,.4,-.3],[.8,.36,.25],[.18,.78,.2],[.82,.8,-.2]];
+function build(t){const d=DR[did]; stageBg(d.st,.5,.56); bokeh(11,d.light?.35:.18);
+  const tt=t-.25;
+  wrap(`What's in a ${d.name}?`,S/2,120,'900 74px Fraunces',d.ink,900,78);
+  d.ing.forEach(([src,label],i)=>{const t0=i*BEAT*1.15+.35, p=E.back(seg(tt,t0,t0+.35)); if(tt<t0) return; const [x,y,r]=SLOTS[i];
+    const fromX=x<.5?-.3:1.3, img=IM[did+'_ing'+i], isFx=src.endsWith('.jpg');
+    const px=lerp(fromX,x,p)*S, py=y*S, w=(isFx?260:i===3?230:250)*(1+.08*sq(seg(tt,t0+.25,t0+.5)));
+    piece(img,px,py,w,r*(1-p)+r*.3,1,isFx);
+    if(p>.6){g.save();g.globalAlpha=seg(tt,t0+.2,t0+.4);g.font='800 30px Figtree';const tw=g.measureText(label).width;const ly=py+(i<2?150:-150);
+      g.fillStyle=d.light?'rgba(42,21,8,.85)':'rgba(250,246,238,.92)';rr(px-tw/2-22,ly-38,tw+44,56,28);g.fill();text(label,px,ly,'800 30px Figtree',d.light?'#FAF6EE':'#2A1508');g.restore()}});
+  const tc=4*BEAT*1.15+.35, land=E.bounce(seg(tt,tc,tc+.55));
+  if(tt>=tc){const floor=lerp(-200,S*.95,land); if(d.hot) cupB(IM[did+'_hot'],S*.42,floor,{w:430}); cupB(IM[did+'_iced'],d.hot?S*.66:S*.5,floor+(d.hot?10:0),{h:d.hot?430:520});
+    if(land>.98){const u=tt-tc-.55; g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.7*(1-seg(u,.1,.7));const w=lerp(200,1300,E.out(seg(u,0,.5)));g.drawImage(IM.sparkle,S/2-w/2,S*.62-w/2,w,w);g.restore()}}
+  logo(!d.light,S-136,S-150,86)}
+// ---------- 5. can't decide? the wheel picks for you ----------
+const ORDER=['coquito','bayleaf','dulce','peppermint','sorrel'];
+function spin(t){const target=ORDER.indexOf(did), CW=560, gap=40, step=CW+gap;
+  stageBg(['#1C4A37','#4C9A70','#0F2E22'],.5,.55); bokeh(13,.18);
+  text("Can't decide?",S/2,130,'900 92px Fraunces','#FAF6EE');
+  // decelerating scroll through the cards, landing dead centre on the target
+  const total=(3*ORDER.length+target)*step, p=E.out(seg(t,.3,2.7)), off=p*total;
+  for(let k=-2;k<=2;k++){const idx=Math.floor(off/step)+k, x=S/2+(idx*step-off), id=ORDER[((idx%5)+5)%5];
+    const near=1-cl(Math.abs(x-S/2)/step), sc=lerp(.82,1,near);
+    g.save();g.translate(x,S*.58);g.scale(sc,sc);g.globalAlpha=lerp(.55,1,near);g.drawImage(IM['post_'+id],-CW/2,-CW/2,CW,CW);g.restore()}
+  g.strokeStyle='#E2AA52';g.lineWidth=8;rr(S/2-CW/2-14,S*.58-CW/2-14,CW+28,CW+28,26);g.stroke();
+  if(t>=2.7){const u=seg(t,2.7,3.1); g.fillStyle=`rgba(255,246,226,${.5*(1-u)})`;g.fillRect(0,0,S,S);
+    g.save();g.globalAlpha=u;text("we'll pick.",S/2,230,'700 40px Figtree','#E9C98F');g.restore()}
+  else text('spin for your Christmas drink',S/2,205,'700 34px Figtree','rgba(250,246,238,.8)')}
+const DUR={download:3,five:3,hoticed:3,build:4.6,spin:3.6};
+window.TOTAL=DUR[clip]; window.renderAt=t=>({download,five,hoticed,build,spin})[clip](t);
 </script></body></html>
