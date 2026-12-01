@@ -14,6 +14,8 @@ def FG(s, w=700):
 CUP = {'coquito': 'coquito-latte', 'bayleaf': 'iced_bayleaf', 'dulce': 'iced_dulce', 'peppermint': 'iced_peppermint', 'sorrel': 'iced_sorrel',
        'coquitoH': 'hot_coquito', 'bayleafH': 'hot_bayleaf', 'dulceH': 'hot_dulce', 'peppermintH': 'hot_peppermint'}
 NAME = {'coquito': 'Coquito Latte', 'bayleaf': 'Brown Sugar Bay Leaf Latte', 'dulce': 'Cinnamon Dulce Latte', 'peppermint': 'Peppermint Mocha', 'sorrel': 'Sorrel Spritzer'}
+# half height of each cup's round base, as a share of the cup's height (measured from the cutouts)
+BASE = {'coquito': .023, 'bayleaf': .074, 'dulce': .079, 'peppermint': .071, 'sorrel': .088}
 def cup(k): return Image.open(os.path.join(K, 'drinks', CUP[k] + '.png')).convert('RGBA')
 def sky(name, focus=0.5, zoom=1.0, dx=0.0):
     im = Image.open(os.path.join(K, 'scenes/mirrors', f'sky_{name}.jpg')).convert('RGB')
@@ -23,24 +25,27 @@ def sky(name, focus=0.5, zoom=1.0, dx=0.0):
     im = im.crop((x, y, x + S, y + S))
     return ImageEnhance.Color(im).enhance(1.08)
 def avg(im): return im.resize((1, 1), Image.LANCZOS).getpixel((0, 0))
-def stand(layer, c, x, floor, h, tint):
+def stand(layer, c, x, floor, h, tint, bh=0):
     """paste cup c with its bottom centre at (x, floor), height h; its mirror image hangs below"""
     w = int(c.width * h / c.height); c = c.resize((w, h), Image.LANCZOS)
     ref = c.transpose(Image.FLIP_TOP_BOTTOM)
     r, g, b, a = ref.split(); rgb = Image.merge('RGB', (r, g, b))
-    rgb = Image.blend(ImageEnhance.Brightness(rgb).enhance(.86), Image.new('RGB', rgb.size, tint), .12)
-    fade = Image.linear_gradient('L').resize((w, h)).point(lambda v: int(255 - v * .35))
+    rgb = Image.blend(ImageEnhance.Brightness(rgb).enhance(.92), Image.new('RGB', rgb.size, tint), .10)
+    fade = Image.linear_gradient('L').resize((w, h)).point(lambda v: int(255 - v * .12))
     ref = Image.merge('RGBA', (*rgb.split(), ImageChops.multiply(a, fade)))
-    layer.alpha_composite(ref, (int(x - w / 2), int(floor)))
-    # a thin contact line where the base meets the glass
-    cl = Image.new('RGBA', layer.size, (0, 0, 0, 0)); ImageDraw.Draw(cl).ellipse((x - w * .4, floor - 5, x + w * .4, floor + 5), fill=(20, 12, 8, 90))
+    # a mirror flips the cup across the plane it stands on: in the photo that plane is the base ellipse,
+    # so the flip line is the ellipse's middle, bh above the lowest point, not the bottom edge of the cutout
+    b = bh * h
+    layer.alpha_composite(ref, (int(x - w / 2), int(floor - 2 * b)))
+    # a soft contact line along the base where it meets the glass
+    cl = Image.new('RGBA', layer.size, (0, 0, 0, 0)); ImageDraw.Draw(cl).ellipse((x - w * .42, floor - b - 4, x + w * .42, floor - b + 4), fill=(20, 12, 8, 70))
     layer.alpha_composite(cl.filter(ImageFilter.GaussianBlur(4)))
     sh = c.copy(); sr, sg, sb, sa = sh.split(); warm = Image.blend(Image.merge('RGB', (sr, sg, sb)), Image.new('RGB', sh.size, tint), .05)
     layer.alpha_composite(Image.merge('RGBA', (*warm.split(), sa)), (int(x - w / 2), int(floor - h)))
 def compose(skyim, cups, angle=-8, logo_light=False, name=None, line=None):
     base = skyim.convert('RGBA'); tint = avg(skyim)
     big = Image.new('RGBA', (S * 2, S * 2), (0, 0, 0, 0))
-    for k, x, floor, h in cups: stand(big, cup(k), x + S, floor + S, h, tint)
+    for k, x, floor, h in cups: stand(big, cup(k), x + S, floor + S, h, tint, BASE.get(k, 0))
     big = big.rotate(angle, resample=Image.BICUBIC, center=(S, S))
     base.alpha_composite(big.crop((S // 2, S // 2, S // 2 + S, S // 2 + S)))
     d = ImageDraw.Draw(base)
