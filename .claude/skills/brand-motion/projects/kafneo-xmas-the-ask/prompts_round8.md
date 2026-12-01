@@ -1,4 +1,4 @@
-# Kafneo Christmas: Gemini Prompt Pack, Round 8 (Cinnamon Dulce Latte, stronger Bay Leaf, Version A v6)
+# Kafneo Christmas: Gemini Prompt Pack, Round 8 (Cinnamon Dulce Latte, stronger Bay Leaf, Version A v6, full list)
 
 Run top to bottom. Prompts 1 and 2 need **coquito-latte-REAL.png** from 02 Raw Generations attached; nothing else needs an attachment. Save each output to 02 Raw Generations under the name given. The backgrounds are chosen so each piece cuts out cleanly: green behind warm or brown subjects, blue behind green leaves, white behind the cinnamon dust.
 
@@ -55,6 +55,38 @@ An old wooden spoon heaped with dark moist brown sugar, a few crystals spilling 
 **12. Brown sugar syrup splash**, save as `splash_brownsugar`.
 
 A crown shaped splash of glossy dark brown sugar syrup frozen mid air, with droplets flying outward and amber light glowing through the thin edges, sharp focus. Photorealistic commercial photography. Soft directional window light from the left, warm colour temperature. Colour palette of deep warm brown, gold, muted olive, cream and deep sorrel red. No text, no letters, no numbers, no logos, no people, no hands. Isolated on a plain, flat, evenly lit solid mid green background (#3FA34D), no shadow on the background, the whole object in frame with generous space around it, nothing touching the edges. Square 1:1.
+
+## Part 4: Coquito, replacing the ice cube and the toasted coconut chip
+
+**13. Fresh coconut, halved**, save as `f_coconut_half`.
+
+A fresh brown coconut cracked cleanly in half, the two halves floating slightly apart, bright white flesh and a thin brown shell, a few drops of coconut water in mid air, sharp focus. Photorealistic commercial photography. Soft directional window light from the left, warm colour temperature. Colour palette of deep warm brown, gold, muted olive, cream and deep sorrel red. No text, no letters, no numbers, no logos, no people, no hands. Isolated on a plain, flat, evenly lit solid mid green background (#3FA34D), no shadow on the background, the whole object in frame with generous space around it, nothing touching the edges. Square 1:1.
+
+**14. Coconut curls**, save as `f_coconut_curls`.
+
+A loose cluster of fresh white coconut shavings in long thin curls, floating in mid air, soft and bright, sharp focus. Photorealistic commercial photography. Soft directional window light from the left, warm colour temperature. Colour palette of deep warm brown, gold, muted olive, cream and deep sorrel red. No text, no letters, no numbers, no logos, no people, no hands. Isolated on a plain, flat, evenly lit solid mid green background (#3FA34D), no shadow on the background, the whole object in frame with generous space around it, nothing touching the edges. Square 1:1.
+
+**15. Nutmeg**, save as `f_nutmeg`.
+
+Two whole nutmegs floating in mid air, one cracked open to show the marbled brown and cream inside, a fine puff of freshly grated nutmeg beside them, sharp focus. Photorealistic commercial photography. Soft directional window light from the left, warm colour temperature. Colour palette of deep warm brown, gold, muted olive, cream and deep sorrel red. No text, no letters, no numbers, no logos, no people, no hands. Isolated on a plain, flat, evenly lit solid mid green background (#3FA34D), no shadow on the background, the whole object in frame with generous space around it, nothing touching the edges. Square 1:1.
+
+## Part 5: Peppermint Mocha, replacing the chocolate slabs
+
+**16. Candy canes**, save as `f_candy_canes`.
+
+Two classic red and white striped candy canes crossed over each other at an angle, glossy, floating in mid air, sharp focus. Photorealistic commercial photography. Soft directional window light from the left, warm colour temperature. Colour palette of deep warm brown, gold, muted olive, cream and deep sorrel red. No text, no letters, no numbers, no logos, no people, no hands. Isolated on a plain, flat, evenly lit solid mid green background (#3FA34D), no shadow on the background, the whole object in frame with generous space around it, nothing touching the edges. Square 1:1.
+
+**17. Chocolate pieces**, save as `f_choc_pieces`.
+
+Four pieces of a dark chocolate bar snapped apart with clean sharp edges, the square segments clearly visible, a glossy surface, floating at different angles in mid air, sharp focus. Photorealistic commercial photography. Soft directional window light from the left, warm colour temperature. Colour palette of deep warm brown, gold, muted olive, cream and deep sorrel red. No text, no letters, no numbers, no logos, no people, no hands. Isolated on a plain, flat, evenly lit solid mid green background (#3FA34D), no shadow on the background, the whole object in frame with generous space around it, nothing touching the edges. Square 1:1.
+
+**18. Chocolate curls**, save as `f_choc_curls`.
+
+A loose cluster of glossy dark chocolate curls and fine shavings floating in mid air, sharp focus. Photorealistic commercial photography. Soft directional window light from the left, warm colour temperature. Colour palette of deep warm brown, gold, muted olive, cream and deep sorrel red. No text, no letters, no numbers, no logos, no people, no hands. Isolated on a plain, flat, evenly lit solid mid green background (#3FA34D), no shadow on the background, the whole object in frame with generous space around it, nothing touching the edges. Square 1:1.
+
+**19. Peppermint shards**, save as `f_mint_shards`.
+
+A scatter of crushed red and white peppermint candy shards and a few whole round peppermint swirls, frozen mid air as if just smashed, sharp focus. Photorealistic commercial photography. Soft directional window light from the left, warm colour temperature. Colour palette of deep warm brown, gold, muted olive, cream and deep sorrel red. No text, no letters, no numbers, no logos, no people, no hands. Isolated on a plain, flat, evenly lit solid mid green background (#3FA34D), no shadow on the background, the whole object in frame with generous space around it, nothing touching the edges. Square 1:1.
 
 ## Keep or bin
 
