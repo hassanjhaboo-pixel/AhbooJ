@@ -69,7 +69,7 @@ function five(t){const b=t/BEAT, i=Math.min(5,Math.floor(b)), u=(b-Math.floor(b)
   const z=i<5?lerp(1.12,1,E.out(cl(u*1.6))):lerp(1.06,1,E.out(seg(t,5*BEAT,5*BEAT+.6)));
   g.save();g.translate(S/2,S/2);g.scale(z,z);g.rotate(i<5?(1-E.out(cl(u*1.6)))*(i%2?.03:-.03):0);g.drawImage(img,-S/2,-S/2,S,S);g.restore();
   if(u<.12&&i>0){g.fillStyle=`rgba(255,246,226,${.55*(1-u/.12)})`;g.fillRect(0,0,S,S)}
-  if(i<5){g.fillStyle='rgba(20,10,4,.5)';rr(S-170,S-104,120,58,29);g.fill();text(`${i+1} of 5`,S-110,S-64,'800 28px Figtree','#FAF6EE')}}
+  if(i<5){g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=12;text(`${i+1} of 5`,S-60,S-56,'800 34px Figtree','#FAF6EE','right');g.restore()}}
 // ---------- 3. hot or iced ----------
 function hoticed(t){const d=DR[did], wipe=E.io(seg(t,1.15,1.7));
   stageBg(d.st); bokeh(7,d.light?.35:.18);

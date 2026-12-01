@@ -91,7 +91,7 @@ function knit(){const cw=30,ch=34, cols=Math.ceil(S/cw)+1, rows=Math.ceil(S/ch)+
   g.fillStyle='#FAF1E0';rr(S/2-330,90,660,190,30);g.fill(); g.strokeStyle='#1E5A43';g.lineWidth=8;g.setLineDash([18,12]);rr(S/2-310,108,620,154,22);g.stroke();g.setLineDash([]);
   text('Dress code:',S/2,170,'900 58px Fraunces','#A3172F','center'); text('festive.',S/2,238,'900 70px Fraunces','#1E5A43','center');
   if(D.hot){cup(IM[did+'_hot'],S*.38,S*.92,{w:500});cup(IM[did+'_iced'],S*.7,S*.95,{h:520})}else cup(IM[did+'_iced'],S/2,S*.95,{h:600});
-  g.fillStyle='rgba(250,241,224,.95)';rr(S-330,S-92,280,52,26);g.fill();text(D.short||D.name,S-190,S-56,'800 24px Figtree','#A3172F','center')}
+  g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=14;text(D.short||D.name,S-56,S-50,'900 40px Fraunces','#FAF1E0','right');g.restore()}
 // ---------- STILL / CLIP: the group chat, on a phone ----------
 const CHAT=[['in','Tasha','it\'s december'],['in','Marc','you know what that means'],['out','','coquito latte?'],['in','Tasha','already ordered yours'],['out','','who are you and how do i keep you']];
 function phoneUI(t){
@@ -215,7 +215,7 @@ function spin(t){const target=ORDER.indexOf(did),CW=560,step=600;cover(IM.lights
 function five(t){const per=.72,i=Math.min(5,Math.floor(t/per)),u=(t-i*per)/per,id=i<5?ORDER[i]:'lineup',img=IM[id+'_post'];
   const z=lerp(1.1,1,E.out(cl(u*1.5)));g.save();g.translate(S/2,S/2);g.scale(z,z);g.drawImage(img,-S/2,-S/2,S,S);g.restore();
   if(u<.1&&i>0){g.fillStyle=`rgba(255,246,226,${.5*(1-u/.1)})`;g.fillRect(0,0,S,S)}
-  if(i<5){g.fillStyle='rgba(20,10,4,.5)';rr(S-170,S-104,120,58,29);g.fill();text(`${i+1} of 5`,S-110,S-64,'800 28px Figtree','#FAF6EE','center')}}
+  if(i<5){g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=12;text(`${i+1} of 5`,S-60,S-56,'800 34px Figtree','#FAF6EE','right');g.restore()}}
 const KINDS={fogwipe:[fogwipe,5.4],quote:[quote,0],knit:[knit,0],receipt:[receipt,6.5],chat:[chat,6.2],download:[download,5.2],slider:[slider,5.6],scratch:[scratch,5.6],spin:[spin,4.8],five:[five,4.6]};
 window.TOTAL=KINDS[kind][1]; window.renderAt=t=>{g.clearRect(0,0,S,S);KINDS[kind][0](t)};
 </script></body></html>

@@ -62,8 +62,8 @@ function text(par,d,css,sz){const b=el('div','ab',Object.assign({color:d.ink,zIn
   b.appendChild(el('h2','name',{},d.name)); b.appendChild(el('p','line',{marginTop:sz.l*.55+'px',opacity:.92},d.line));
   if(sz.desc) b.appendChild(el('p','desc',{marginTop:sz.l*.7+'px',maxWidth:sz.desc+'px',opacity:.9},d.desc));
   if(sz.chips){const c=el('div','',{marginTop:sz.l*.9+'px',display:'flex',gap:'12px'});c.style.setProperty('--c',sz.chips+'px');
-    if(d.hot) c.appendChild(el('span','chip',{background:d.dark?'rgba(42,21,8,.55)':'#5C2E0F'},'HOT'));
-    c.appendChild(el('span','chip',{background:d.dark?'rgba(42,21,8,.55)':'#B51F3B'},'ICED')); b.appendChild(c)}
+    // plain spaced caps, no boxes
+    c.appendChild(el('span','',{font:`800 ${sz.chips+2}px/1 Figtree,sans-serif`,letterSpacing:'.16em',color:d.ink,opacity:.9},d.hot?'HOT &nbsp;/&nbsp; ICED':'ICED ONLY')); b.appendChild(c)}
   par.appendChild(b); return b}
 function logo(par,dark,css){return img(par,dark?'logoC':'logoL',Object.assign({zIndex:9},css),'ab')}
 function size(W,H){stage.style.width=W+'px';stage.style.height=H+'px'}
@@ -206,7 +206,9 @@ function funHotIced(){const W=1080,H=1080,d=D[0];size(W,H);
   const bd=el('div','ab',{left:W/2-78+'px',top:H*.44+'px',width:'156px',height:'156px',borderRadius:'50%',background:'#2A1508',border:'6px solid #E2AA52',zIndex:9,display:'flex',alignItems:'center',justifyContent:'center',color:'#FAF6EE',font:'900 64px/1 Fraunces,serif'},'or'); stage.appendChild(bd);
   stage.appendChild(el('div','ab',{left:0,width:W/2+'px',top:'54px',textAlign:'center',color:'#FAF6EE',font:'900 96px/1 Fraunces,serif',zIndex:8},'Hot'));
   stage.appendChild(el('div','ab',{left:W/2+'px',width:W/2+'px',top:'54px',textAlign:'center',color:'#1B3F4C',font:'900 96px/1 Fraunces,serif',zIndex:8},'Iced'));
-  const ft=el('div','ab',{left:W/2-260+'px',width:'520px',bottom:'34px',textAlign:'center',zIndex:9,padding:'14px 0',borderRadius:'999px',background:'rgba(250,246,238,.94)',color:'#2A1508',font:'800 26px/1 Figtree,sans-serif'},'Coquito Latte. Comment your side.'); stage.appendChild(ft);}
+  // the sign-off splits across the two worlds, plain type on each side
+  stage.appendChild(el('div','ab',{left:0,width:W/2+'px',bottom:'46px',textAlign:'center',zIndex:9,color:'#FAF6EE',font:'900 40px/1 Fraunces,serif'},'Coquito Latte.'));
+  stage.appendChild(el('div','ab',{left:W/2+'px',width:W/2+'px',bottom:'50px',textAlign:'center',zIndex:9,color:'#1B3F4C',font:'800 30px/1 Figtree,sans-serif'},'comment your side'));}
 function funTag(){const W=1080,H=1080;size(W,H);stageBg(stage,['#B51F3B','#EC6276','#7A1226'],W,H,.5,.62);bokeh(stage,W,H,true,85);
   fl(stage,'poin',W,H,.08,.12,.16,-12); fl(stage,'star',W,H,.92,.12,.12,14); fl(stage,'canes',W,H,.95,.9,.22,-10,{front:true,blur:4});
   big(stage,'Tag the one<br>who owes you<br>a Christmas drink.',{left:0,right:0,top:'90px',textAlign:'center',color:'#FAF6EE'},92);
