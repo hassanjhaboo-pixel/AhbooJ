@@ -28,7 +28,8 @@ for (const v of views) {
   await page.goto(`http://127.0.0.1:${server.address().port}/projects/kafneo-xmas-rollout/rollout.html?v=${v}`);
   await page.evaluate(() => window.ready);
   const [kind, i] = v.split('-');
-  const label = kind === 'carousel' || kind === 'board' ? kind : `${kind}-${NAMES[+i]}`;
+  const FUN = ['which-one', 'this-or-that', 'bay-leaf-hook', 'hot-or-iced', 'tag'];
+  const label = kind === 'carousel' || kind === 'board' ? kind : kind === 'fun' ? `hook-${FUN[+i]}` : `${kind}-${NAMES[+i]}`;
   const out = path.join(here, 'out', `kafneo-xmas-${label}.png`);
   await page.locator('#stage').screenshot({ path: out });
   console.log(out);

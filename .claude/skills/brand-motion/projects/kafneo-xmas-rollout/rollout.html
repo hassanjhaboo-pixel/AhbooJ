@@ -150,8 +150,61 @@ function carousel(){const SW=1080,H=1350,N=7,W=SW*N;size(W,H);
   const e=el('div','ab',{left:x0+'px',width:SW+'px',top:'250px',textAlign:'center',color:'#5C2E0F',zIndex:8}); e.style.setProperty('--n','124px');e.style.setProperty('--l','38px');
   e.appendChild(el('h2','name',{},'Hot or iced.<br>Your call.')); e.appendChild(el('p','line',{marginTop:'26px'},'Christmas at Kafneo')); stage.appendChild(e);
   logo(stage,false,{width:'120px',left:x0+SW/2-60+'px',top:'60px'});}
+// ---------- hook posts, 1080 x 1080 ----------
+function big(par,html,css,n,l,sub){const b=el('div','ab',Object.assign({zIndex:8},css));b.style.setProperty('--n',n+'px');b.style.setProperty('--l',(l||30)+'px');
+  b.appendChild(el('h2','name',{},html)); if(sub) b.appendChild(el('p','line',{marginTop:(l||30)*.6+'px'},sub)); par.appendChild(b); return b}
+function cupAt(par,k,x,floor,h,z=4){par.appendChild(el('div','sh',{left:x-h*.2+'px',top:floor-h*.03+'px',width:h*.4+'px',height:h*.06+'px',zIndex:z-1}));
+  return img(par,k,{height:h+'px',left:x+'px',top:floor-h+'px',transform:'translateX(-50%)',zIndex:z},'cup')}
+function hotAt(par,k,x,floor,w,z=4){par.appendChild(el('div','sh',{left:x-w*.42+'px',top:floor-w*.06+'px',width:w*.84+'px',height:w*.13+'px',zIndex:z-1}));
+  return img(par,k,{width:w+'px',left:x-w/2+'px',top:floor-w*.74+'px',zIndex:z},'cup')}
+const PERS=['the host','the curious one','the sweet tooth','the traditionalist','the life of the lime'];
+function funWhich(){const W=1080,H=1080;size(W,H);stageBg(stage,PINE,W,H,.5,.62);bokeh(stage,W,H,true,81);
+  fl(stage,'pine',W,H,.04,.03,.24,160); fl(stage,'pine',W,H,.96,.03,.24,200);
+  big(stage,'Which one<br>are you?',{left:0,right:0,top:'86px',textAlign:'center',color:'#FAF6EE'},120,32,'tag your people.');
+  const xs=[.12,.31,.5,.69,.88];
+  D.forEach((d,j)=>{const x=W*xs[j]; cupAt(stage,d.iced,x,H*.84,H*.32);
+    const t=el('div','ab',{left:x-110+'px',width:'220px',top:H*.86+'px',textAlign:'center',color:'#FAF6EE',zIndex:8});
+    t.appendChild(el('div','',{font:'900 26px/1 Fraunces,serif'},['Coquito','Bay Leaf','Dulce','Peppermint','Sorrel'][j]));
+    t.appendChild(el('div','',{font:'600 19px/1.2 Figtree,sans-serif',marginTop:'7px',color:'#E9C98F'},PERS[j])); stage.appendChild(t)});
+  logo(stage,true,{width:'70px',left:W/2-35+'px',bottom:'22px',top:'auto'})}
+function funThisThat(){const W=1080,H=1080;size(W,H);
+  const L=D[3],R=D[2];
+  const a=el('div','ab',{left:0,top:0,width:W+'px',height:H+'px',clipPath:'polygon(0 0,62% 0,38% 100%,0 100%)',zIndex:0}); stageBg(a,L.st,W,H,.25,.5); stage.appendChild(a);
+  const b=el('div','ab',{left:0,top:0,width:W+'px',height:H+'px',clipPath:'polygon(62% 0,100% 0,100% 100%,38% 100%)',zIndex:0}); stageBg(b,R.st,W,H,.75,.5); stage.appendChild(b);
+  stage.appendChild(el('div','ab',{left:0,top:0,width:W+'px',height:H+'px',background:'linear-gradient(112deg,transparent 49.6%,#E2AA52 49.6%,#E2AA52 50.4%,transparent 50.4%)',zIndex:1}));
+  bokeh(stage,W,H,true,82,8);
+  fl(stage,'canes',W,H,.1,.26,.16,-18); fl(stage,'chocP',W,H,.1,.5,.12,10);
+  fl(stage,'cinBundle',W,H,.9,.24,.16,20); fl(stage,'caramelSpoon',W,H,.92,.52,.14,-20);
+  hotAt(stage,L.hot,W*.25,H*.8,W*.42); hotAt(stage,R.hot,W*.75,H*.8,W*.42);
+  big(stage,'This',{left:'70px',top:'70px',color:'#FAF6EE'},120);
+  big(stage,'or that?',{right:'70px',top:'70px',color:'#FAF6EE',textAlign:'right'},120);
+  const n1=el('div','ab',{left:W*.25-160+'px',width:'320px',top:H*.885+'px',textAlign:'center',color:'#FAF6EE',font:'900 34px/1.05 Fraunces,serif',zIndex:8},'1. Peppermint<br>Mocha'); stage.appendChild(n1);
+  const n2=el('div','ab',{left:W*.75-160+'px',width:'320px',top:H*.885+'px',textAlign:'center',color:'#FAF6EE',font:'900 34px/1.05 Fraunces,serif',zIndex:8},'2. Cinnamon<br>Dulce'); stage.appendChild(n2);}
+function funBay(){const W=1080,H=1080,d=D[1];size(W,H);stageBg(stage,d.st,W,H,.62,.55);bokeh(stage,W,H,false,83);
+  fl(stage,'baySprig',W,H,.86,.56,.4,-22); fl(stage,'sugarCube',W,H,.1,.62,.16,15); fl(stage,'bayScat',W,H,.96,.92,.36,10,{front:true,blur:5}); fl(stage,'beans',W,H,.07,.9,.17,0,{front:true});
+  cupAt(stage,d.iced,W*.6,H*.93,H*.56); hotAt(stage,d.hot,W*.3,H*.93,W*.44,5);
+  big(stage,'Bay leaf.<br>In your latte.',{left:'76px',top:'70px',color:'#2A1508'},104,34,'hear us out.');
+  const s=el('div','ab',{left:'76px',top:'400px',color:'#2A1508',font:'700 22px/1.3 Figtree,sans-serif',zIndex:8,opacity:.85},'Brown Sugar Bay Leaf Latte'); stage.appendChild(s);
+  logo(stage,false,{width:'96px',right:'60px',top:'58px'})}
+function funHotIced(){const W=1080,H=1080,d=D[0];size(W,H);
+  const a=el('div','ab',{left:0,top:0,width:W/2+'px',height:H+'px',zIndex:0}); stageBg(a,['#C98A4B','#F2C688','#8E5A2C'],W/2,H,.5,.5); stage.appendChild(a);
+  const b=el('div','ab',{left:W/2+'px',top:0,width:W/2+'px',height:H+'px',zIndex:0}); stageBg(b,['#DCEBEE','#FFFFFF','#A9C9D0'],W/2,H,.5,.5); stage.appendChild(b);
+  stage.appendChild(el('div','ab',{left:W/2-1+'px',top:0,width:'2px',height:H+'px',background:'#FAF6EE',zIndex:1}));
+  bokeh(stage,W,H,false,84,10);
+  fl(stage,'cinnamon',W,H,.12,.36,.14,-30); fl(stage,'nutmeg',W,H,.38,.32,.12,20); fl(stage,'coconutC',W,H,.88,.36,.16,10);
+  hotAt(stage,d.hot,W*.25,H*.82,W*.44); cupAt(stage,d.iced,W*.75,H*.85,H*.5);
+  big(stage,'Hot',{left:0,width:W/2+'px',top:'70px',textAlign:'center',color:'#2A1508'},130);
+  big(stage,'or iced?',{left:W/2+'px',width:W/2+'px',top:'70px',textAlign:'center',color:'#2A1508'},130);
+  stage.appendChild(el('div','ab',{left:0,right:0,top:'230px',textAlign:'center',color:'#2A1508',font:'700 32px/1.2 Figtree,sans-serif',zIndex:8},'you can only pick one.'));
+  stage.appendChild(el('div','ab',{left:0,right:0,bottom:'40px',textAlign:'center',color:'#2A1508',font:'900 34px/1 Fraunces,serif',zIndex:8},'Coquito Latte'));}
+function funTag(){const W=1080,H=1080;size(W,H);stageBg(stage,['#B51F3B','#EC6276','#7A1226'],W,H,.5,.62);bokeh(stage,W,H,true,85);
+  fl(stage,'poin',W,H,.08,.12,.16,-12); fl(stage,'star',W,H,.92,.12,.12,14); fl(stage,'canes',W,H,.95,.9,.22,-10,{front:true,blur:4});
+  big(stage,'Tag the one<br>who owes you<br>a Christmas drink.',{left:0,right:0,top:'90px',textAlign:'center',color:'#FAF6EE'},92);
+  const xs=[.14,.32,.5,.68,.86];
+  D.forEach((d,j)=>cupAt(stage,d.iced,W*xs[j],H*.93,H*.36));
+  logo(stage,true,{width:'78px',left:W/2-39+'px',top:'410px'})}
 const q=new URLSearchParams(location.search), v=q.get('v')||'post-0';
 const [kind,idx]=v.split('-'); const n=+idx;
-({post:()=>n>=5?postLineup():post(D[n],n),feature:()=>n>=5?featureLineup():feature(D[n],n),board,carousel})[kind]();
+({post:()=>n>=5?postLineup():post(D[n],n),feature:()=>n>=5?featureLineup():feature(D[n],n),board,carousel,fun:()=>[funWhich,funThisThat,funBay,funHotIced,funTag][n]()})[kind]();
 window.ready=Promise.all([document.fonts.load('900 100px Fraunces'),document.fonts.load('600 30px Figtree'),...[...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))]);
 </script></body></html>
