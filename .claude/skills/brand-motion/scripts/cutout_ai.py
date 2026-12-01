@@ -15,3 +15,9 @@ if '--despill' in a:
     x = np.array(Image.open(out).convert('RGBA')).astype(np.float32); r, g, b = x[..., 0], x[..., 1], x[..., 2]
     lim = (r + b) / 2 + 6; x[..., 1] = np.where(g > lim, lim + (g - lim) * 0.15, g)
     Image.fromarray(x.clip(0, 255).astype(np.uint8)).save(out); print(' despilled')
+# --despill-blue: the same for a blue-screen background (b capped at the mean of r and g)
+if '--despill-blue' in a:
+    import numpy as np
+    x = np.array(Image.open(out).convert('RGBA')).astype(np.float32); r, g, b = x[..., 0], x[..., 1], x[..., 2]
+    lim = (r + g) / 2 + 6; x[..., 2] = np.where(b > lim, lim + (b - lim) * 0.15, b)
+    Image.fromarray(x.clip(0, 255).astype(np.uint8)).save(out); print(' blue despilled')
