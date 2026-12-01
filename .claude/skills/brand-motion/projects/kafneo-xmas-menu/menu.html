@@ -15,31 +15,31 @@ html,body{background:#888}
 .trim{position:absolute;left:.125in;top:.125in;width:8.5in;height:11in}
 
 /* header: pine band that runs into the bleed */
-.head{position:absolute;left:-.125in;right:-.125in;top:-.125in;height:3.05in;background:var(--pine);overflow:hidden}
+.head{position:absolute;left:-.125in;right:-.125in;top:-.125in;height:2.55in;background:var(--pine);overflow:hidden}
 .head:before{content:"";position:absolute;inset:0;background:url(../../brand/assets/kafneo/patterns/pat_leaves.jpg) 0 0/1.9in;opacity:.07;mix-blend-mode:screen}
-.lights{position:absolute;left:-.3in;width:9.4in;top:-2.4in;mix-blend-mode:screen;opacity:.95}
-.pine{position:absolute;width:2.1in;top:-.32in}
-.logo{position:absolute;left:.5in;top:.78in;width:1.32in}
-.ht{position:absolute;left:2.12in;top:.92in;right:.5in;color:var(--cream)}
-.ht h1{font:400 50pt/0.95 Gloock,serif;letter-spacing:-.005em}
+.lights{position:absolute;left:-.3in;width:9.4in;top:-2.55in;mix-blend-mode:screen;opacity:.95}
+.pine{position:absolute;width:1.8in;top:-.34in}
+.logo{position:absolute;left:.55in;top:.62in;width:1.12in}
+.ht{position:absolute;left:1.98in;top:.74in;right:.5in;color:var(--cream)}
+.ht h1{font:400 44pt/0.95 Gloock,serif;letter-spacing:-.005em}
 .ht p{font:500 12pt/1.35 Figtree,sans-serif;margin-top:var(--s3);color:#E9DFC8;max-width:4.6in}
 .ht p b{font-weight:800;color:var(--gold)}
 .head:after{content:"";position:absolute;left:0;right:0;bottom:0;height:.06in;background:var(--gold)}
 
 /* drinks */
-.list{position:absolute;left:.5in;right:.5in;top:3.22in;bottom:1.02in;display:grid;grid-template-rows:repeat(4,1fr)}
+.list{position:absolute;left:.5in;right:.5in;top:2.58in;bottom:.98in;display:grid;grid-template-rows:repeat(5,1fr)}
 .row{display:grid;grid-template-columns:2.55in 1fr;align-items:center;column-gap:var(--s4);border-bottom:1px solid rgba(92,46,15,.22)}
 .row:last-child{border-bottom:0}
 .row.flip{grid-template-columns:1fr 2.55in}
 .row.flip .pics{order:2}
-.pics{position:relative;height:1.72in}
+.pics{position:relative;height:1.38in}
 .pics img{position:absolute;bottom:.05in;filter:drop-shadow(0 .05in .05in rgba(60,25,5,.28))}
-.pics .hot{left:0;width:1.62in}
-.pics .iced{right:.12in;height:1.6in}
-.pics.solo .iced{left:50%;right:auto;transform:translateX(-50%);height:1.62in}
+.pics .hot{left:.12in;width:1.34in}
+.pics .iced{right:.2in;height:1.3in}
+.pics.solo .iced{left:50%;right:auto;transform:translateX(-50%);height:1.32in}
 .pics .orn{position:absolute;opacity:.95}
-.txt h2{font:400 22pt/1 Gloock,serif;color:var(--brown);letter-spacing:-.005em}
-.txt .d{font:450 10.5pt/1.42 Figtree,sans-serif;margin-top:var(--s1);color:var(--ink);max-width:3.9in}
+.txt h2{font:400 20pt/1 Gloock,serif;color:var(--brown);letter-spacing:-.005em}
+.txt .d{font:450 10pt/1.38 Figtree,sans-serif;margin-top:var(--s1);color:var(--ink);max-width:3.9in}
 .price{display:flex;gap:var(--s4);margin-top:var(--s2);font:800 9pt/1 Figtree,sans-serif;letter-spacing:.09em;color:var(--brown)}
 .price span{display:flex;align-items:baseline;gap:.07in}
 .price .v{font:400 15pt/1 Gloock,serif;letter-spacing:0;color:var(--red)}
@@ -81,7 +81,7 @@ html,body{background:#888}
 <script>
 // ---------- EDIT HERE: copy and prices. Anything still null prints with a dashed red box. ----------
 const MENU={
- intro:'Four drinks for the season.',
+ intro:'Five drinks for the season.',
  extras:[['Alternative milk','$5'],['Added syrup','$6']],
  footB:'Prices in TTD',
  currency:'$',
@@ -90,6 +90,8 @@ const MENU={
    desc:'Espresso and milk with our coquito blend of coconut, cinnamon and nutmeg. Christmas, in a cup.'},
   {name:'Brown Sugar Bay Leaf Latte',hot:'hot_bayleaf',iced:'iced_bayleaf',price:{small:null,large:null,iced:null},
    desc:'Espresso with brown sugar syrup steeped with bay leaf. Warm and toffee sweet, with a gentle herbal finish.'},
+  {name:'Cinnamon Dulce Latte',hot:'hot_dulce',iced:'iced_dulce',price:{small:null,large:null,iced:null},
+   desc:'Espresso and milk swirled with caramel, topped with whipped cream, a caramel drizzle and a dusting of cinnamon.'},
   {name:'Peppermint Mocha',hot:'hot_peppermint',iced:'iced_peppermint',price:{small:null,large:null,iced:null},
    desc:'Espresso, rich chocolate and cool peppermint, finished with whipped cream and crushed candy cane.'},
   {name:'Sorrel Spritzer',iced:'iced_sorrel',price:{iced:null},
