@@ -43,9 +43,18 @@ Files: the Reel is in `kafneo-xmas-the-ask/out`, the carousel and the `hook-` st
 - clip-cant-decide-peppermint
 - the single drink posts
 
-## Coming
+## Mirror and sky posts
 
-The mirror and sky posts go in once the Round 9 images come back. Swap them in for any still above.
+These are ready in `out/social`. Swap them in for any still above, or post them as an extra set:
+
+- mirror-coquito, mirror-bayleaf, mirror-dulce, mirror-peppermint, mirror-sorrel (stills)
+- mirror-pair-dulce-peppermint, mirror-pair-coquito-sorrel, mirror-pair-bayleaf-dulce (stills)
+- clip-mirror-dulce, clip-mirror-peppermint, clip-mirror-pair-coquito-sorrel (6 second drifting-sky clips)
+
+Caption ideas:
+- "We're not saying it's heaven in a cup..."
+- "Christmas, sky high."
+- "Look up. Then look down."
 
 ## Retired
 
