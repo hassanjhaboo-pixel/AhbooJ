@@ -1,0 +1,414 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Kafneo Christmas v6a</title>
+<style>
+@font-face{font-family:"Fraunces";src:url(../../brand/assets/kafneo/fonts/fraunces-900-soft.woff2);font-weight:900}
+@font-face{font-family:"Figtree";src:url(../../brand/assets/kafneo/fonts/figtree-var.woff2);font-weight:300 900}
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;overflow:hidden;background:#2A1508}
+canvas{position:absolute;inset:0}
+#ui{position:absolute;inset:0;pointer-events:none}
+.t{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
+.name{font:900 var(--nm)/0.92 "Fraunces",serif;letter-spacing:-.01em}
+.word{font:900 var(--wd)/0.92 "Fraunces",serif;letter-spacing:-.015em}
+.chip{font:800 var(--ch)/1 Figtree,sans-serif;letter-spacing:.06em;padding:.45em .85em;border-radius:999px}
+.line{font:600 var(--bb)/1.15 Figtree,sans-serif;letter-spacing:.005em}
+.bub{font:700 var(--bb)/1 Figtree,sans-serif;background:#FAF6EE;color:#5C2E0F;padding:.55em .9em;border-radius:1.2em;box-shadow:0 14px 30px rgba(30,15,6,.3)}
+.ph{font:600 22px/1 Archivo;background:#2A1508;color:#FAF6EE;padding:8px 12px;border-radius:8px}
+#flash{position:absolute;inset:0;background:#FAF6EE;opacity:0}
+</style></head>
+<body><div id="stage"><canvas id="c"></canvas><div id="ui"></div><div id="flash"></div></div>
+<script type="module">
+import * as THREE from './vendor/three.module.min.js';
+const Q=new URLSearchParams(location.search); const VERT=Q.get('fmt')==='v';
+const W=VERT?1080:1920, H=VERT?1920:1080, FOV=VERT?50:35;
+const D=(H/2)/Math.tan(FOV*Math.PI/360);
+const stage=document.getElementById('stage'); stage.style.width=W+'px'; stage.style.height=H+'px';
+document.documentElement.style.setProperty('--nm',VERT?'96px':'112px');document.documentElement.style.setProperty('--wd',VERT?'150px':'190px');
+document.documentElement.style.setProperty('--ch',VERT?'30px':'30px');document.documentElement.style.setProperty('--bb',VERT?'40px':'40px');
+const BPM=139.25, BEAT=60/BPM, BAR=4*BEAT; const at=(k,b=0)=>(k*4+b)*BEAT; const TOTAL=at(30);
+const C={dark:'#2A1508',brown:'#5C2E0F',gold:'#E2AA52',olive:'#8B8B5A',cream:'#FAF6EE',sorrel:'#8E1B2B',caramel:'#B07A45',dulce:'#1F4F3C'};
+// layout per format
+const LY=VERT?{px:0,pair:235,cupW:320,mugS:150,floor:-170,ring:400,orbitR:420,nameY:250,row:[ [-330,-110,110,330],[-230,0,230] ],rowY:[150,-330],cube:520}
+             :{px:380,pair:290,cupW:250,mugS:125,floor:-150,ring:620,orbitR:430,nameY:H-120,row:[[-800,-600,-400,-200,0,200,400,600,800]],rowY:[-130],cube:500};
+// ---------- renderer ----------
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,alpha:true,preserveDrawingBuffer:true}); renderer.setClearColor(0x000000,0);
+renderer.setPixelRatio(1); renderer.setSize(W,H,false); renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene(); scene.fog=new THREE.Fog(C.dark,2600,7000);
+const cam=new THREE.PerspectiveCamera(FOV,W/H,10,20000);
+scene.add(new THREE.HemisphereLight(0xfff1dc,0x3a2010,1.25)); const key=new THREE.DirectionalLight(0xffe0b0,2.2); key.position.set(-1,1.2,1.4); scene.add(key);
+const rim=new THREE.DirectionalLight(0xffffff,.6); rim.position.set(1,.4,-1); scene.add(rim);
+// ---------- assets ----------
+const A='../../brand/assets/kafneo/';
+const SRC={cinnamon:'ingredients/float_cinnamon.png',bayleaf:'ingredients/float_bayleaf.png',mint:'ingredients/float_peppermint.png',sorrel:'ingredients/float_sorrel.png',
+ bean:'ingredients/float_bean.png',clove:'ingredients/float_clove.png',coconut:'ingredients/float_coconut.png',choc:'ingredients/float_chocolate.png',peel:'ingredients/float_orangepeel.png',
+ splashS:'ingredients/splash_sorrel.png',splashC:'ingredients/splash_coffee.png',ingCoq:'ingredients/ing_coquito.png',ingBay:'ingredients/ing_bayleaf.png',ingMint:'ingredients/ing_peppermint.png',
+ baubles:'decor/dec_baubles.png',gift:'decor/dec_gift.png',pine:'decor/dec_pine.png',bow:'decor/dec_bow_brown.png',poin:'decor/dec_poinsettia.png',star:'decor/dec_star.png',
+ tree:'decor/dec_tree.png',giftOpen:'decor/dec_gift_open.png',giftLid:'decor/dec_gift_lid.png',ribbon:'decor/dec_ribbon.png',tissue:'decor/dec_tissue.png',sparkle:'fx/fx_sparkle.jpg',fizz:'fx/fx_fizz.jpg',wreath:'decor/dec_wreath.png',coquito:'drinks/coquito-latte.png',
+ lRays:'logo/logo_rays.png',lLeaves:'logo/logo_leaves.png',lLine:'logo/logo_line.png',lGlobe:'logo/logo_globe.png',lWord:'logo/logo_word.png',lCoffee:'logo/logo_coffee.png',
+ pXmas:'patterns/pat_xmas.jpg',pFacets:'patterns/pat_facets_dark.jpg',pMint:'patterns/pat_peppermint.jpg',pCoq:'patterns/pat_coquito.jpg',pLeaves:'patterns/pat_leaves.jpg',counter:'scenes/counter_golden_xmas.jpg',counterV:'scenes/counter_golden_xmas_vertical.jpg',
+ drBay:'drinks/iced_bayleaf.png',drMint:'drinks/iced_peppermint.png',drSorrel:'drinks/iced_sorrel.png',hotCoq:'drinks/hot_coquito.png',hotBay:'drinks/hot_bayleaf.png',hotMint:'drinks/hot_peppermint.png',
+ steamFx:'fx/fx_steam.png',ice:'ingredients/float_ice.png',cream:'ingredients/float_cream.png',
+ coconutH:'ingredients/f_coconut_half.png',coconutC:'ingredients/f_coconut_curls.png',nutmeg:'ingredients/f_nutmeg.png',canes:'ingredients/f_candy_canes.png',chocP:'ingredients/f_choc_pieces.png',chocC:'ingredients/f_choc_curls.png',
+ shards:'ingredients/f_mint_shards.png',sugarSpoon:'ingredients/f_sugar_spoon.png',sugarCube:'ingredients/f_sugar_cubes.png',splashBS:'ingredients/splash_brownsugar.png',baySprig:'ingredients/f_bay_sprig.png',bayScat:'ingredients/f_bay_scatter.png',
+ cinBundle:'ingredients/f_cinnamon_bundle.png',beans:'ingredients/f_bean_scatter.png',caramel:'ingredients/splash_caramel.png',caramel2:'ingredients/splash_caramel2.png',caramelSpoon:'ingredients/f_caramel_spoon.png',creamSw:'ingredients/f_cream_swirl.png',
+ dust:'fx/fx_cinnamon_dust.png',hotDul:'drinks/hot_dulce.png',drDul:'drinks/iced_dulce.png',topCoq:'drinks/top_coquito.png',topBay:'drinks/top_bayleaf.png'};
+const LOCAL={};
+const IMG={},TEX={};
+function loadImg(k,src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{IMG[k]=i;res()};i.onerror=()=>rej(src);i.src=src})}
+function texFrom(el){const t=new THREE.Texture(el);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;return t}
+function canvasTex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return texFrom(c)}
+const FLOATS=['cinnamon','bayleaf','mint','sorrel','bean','clove','coconutC','chocP','peel','canes','sugarCube','nutmeg','beans','cinBundle'];
+// visual size balance: each image is framed differently, so normalise how big it reads
+const SZ={bean:.7,clove:.6,beans:1.5,cinBundle:1.1,canes:1.15,coconutC:1.1,sugarCube:1.05,nutmeg:.9,chocP:1.05,mint:.9,coconutH:1.15,bayScat:1.3,creamSw:.9,caramelSpoon:1.1};
+const DECOR=['star','poin','pine','bow','baubles','tree'];
+window.ready=(async()=>{
+  await Promise.all([...Object.entries(SRC).map(([k,s])=>loadImg(k,A+s)),...Object.entries(LOCAL).map(([k,s])=>loadImg(k,s)),
+    document.fonts.load('900 100px Fraunces'),document.fonts.load('700 40px Figtree')]);
+  for(const k in IMG) TEX[k]=texFrom(IMG[k]);
+  for(const k of FLOATS){const i=IMG[k];TEX[k+'_soft']=canvasTex(i.width>>1,i.height>>1,(g,w,h)=>{g.filter='blur(9px)';g.drawImage(i,0,0,w,h)});IMG[k+'_soft']=i}
+  TEX.shadow=canvasTex(256,128,(g,w,h)=>{const r=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);r.addColorStop(0,'rgba(30,15,6,.55)');r.addColorStop(1,'rgba(30,15,6,0)');g.setTransform(1,0,0,.5,0,h/4);g.fillStyle=r;g.fillRect(0,0,w,h*2)});IMG.shadow={width:256,height:128};
+  TEX.steam=canvasTex(256,512,(g,w,h)=>{g.filter='blur(18px)';for(let i=0;i<9;i++){g.fillStyle=`rgba(255,250,240,${.10+.05*(i%3)})`;g.beginPath();g.ellipse(w/2+Math.sin(i*1.7)*40,h-60-i*48,50-i*2,70,0,0,7);g.fill()}});IMG.steam={width:256,height:512};
+  TEX.dot=canvasTex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(226,170,82,1)');r.addColorStop(1,'rgba(226,170,82,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});IMG.dot={width:64,height:64};
+  TEX.bokeh=canvasTex(128,128,(g,w,h)=>{const r=g.createRadialGradient(64,64,36,64,64,62);r.addColorStop(0,'rgba(255,255,255,.5)');r.addColorStop(.85,'rgba(255,255,255,.85)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.beginPath();g.arc(64,64,62,0,7);g.fill()});IMG.bokeh={width:128,height:128};
+  TEX.flake=canvasTex(32,32,(g,w,h)=>{const r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});IMG.flake={width:32,height:32};
+  buildMugs(); buildCube(); buildCards(); buildLogo(); buildCounter();
+})();
+// ---------- helpers ----------
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,seg=(t,a,b)=>cl((t-a)/(b-a));
+const E={io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,out:t=>1-Math.pow(1-t,3),in:t=>t*t*t,expo:t=>t>=1?1:1-Math.pow(2,-10*t),
+ back:t=>{const c=1.9,d=c+1;return 1+d*Math.pow(t-1,3)+c*Math.pow(t-1,2)},
+ bounce:t=>{const n=7.5625,d=2.75;if(t<1/d)return n*t*t;if(t<2/d)return n*(t-=1.5/d)*t+.75;if(t<2.5/d)return n*(t-=2.25/d)*t+.9375;return n*(t-=2.625/d)*t+.984375},
+ elastic:t=>t<=0?0:t>=1?1:Math.pow(2,-10*t)*Math.sin((t*10-.75)*2.094)+1};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const sq=x=>Math.sin(x*Math.PI); // 0..1..0
+// ---------- sprite pool ----------
+const geoC=new THREE.PlaneGeometry(1,1), geoB=new THREE.PlaneGeometry(1,1).translate(0,.5,0);
+const pool={},used={};
+// additive that leaves the canvas alpha alone, so black-background glows add light over the CSS stage
+function addMat(m,add){if(add){m.blending=THREE.CustomBlending;m.blendEquation=THREE.AddEquation;m.blendSrc=THREE.SrcAlphaFactor;m.blendDst=THREE.OneFactor;m.blendSrcAlpha=THREE.ZeroFactor;m.blendDstAlpha=THREE.OneFactor}return m}
+function spr(k,o){const key=k+(o.bottom?'|b':'')+(o.add?'|a':''); const arr=pool[key]||(pool[key]=[]); const i=used[key]||0; used[key]=i+1;
+  let m=arr[i]; if(!m){m=new THREE.Mesh(o.bottom?geoB:geoC,addMat(new THREE.MeshBasicMaterial({map:TEX[k],transparent:true,depthWrite:false,side:THREE.DoubleSide}),o.add));arr.push(m);scene.add(m)}
+  const im=IMG[k]; const w=(o.w||200)*(o.fixed||o.bottom?1:(SZ[k.replace('_soft','')]||1)), h=w*im.height/im.width;
+  m.visible=(o.a??1)>0.002; m.material.opacity=cl(o.a??1); m.material.fog=o.fog!==false; m.renderOrder=o.ro||0; m.material.color.set(o.tint||0xffffff);
+  m.position.set(o.x||0,o.y||0,o.z||0);
+  if(o.fixed){m.rotation.set(o.rx||0,o.ry||0,o.rz||0)} else {m.quaternion.copy(cam.quaternion); if(o.yaw) m.rotateY(o.yaw); if(o.rz) m.rotateZ(o.rz)}
+  m.scale.set(w*(o.sx||1),h*(o.sy||1),1); return m}
+// ---------- 3D builds ----------
+const MUG={};
+function buildMugs(){
+  const cer=new THREE.MeshStandardMaterial({color:0xF3EBDD,roughness:.32,metalness:0,side:THREE.DoubleSide});
+  const mk=(name,liq,art,cream)=>{const g=new THREE.Group();
+    const body=new THREE.Mesh(new THREE.CylinderGeometry(1,.78,1.5,64,1,true),cer);g.add(body);
+    const bot=new THREE.Mesh(new THREE.CircleGeometry(.78,48),cer);bot.rotation.x=Math.PI/2;bot.position.y=-.75;g.add(bot);
+    const rimG=new THREE.Mesh(new THREE.TorusGeometry(1,.035,10,64),cer);rimG.rotation.x=Math.PI/2;rimG.position.y=.75;g.add(rimG);
+    const top=new THREE.Mesh(new THREE.CircleGeometry(.97,64),new THREE.MeshStandardMaterial({map:canvasTex(512,512,(c,w,h)=>{c.fillStyle=liq;c.fillRect(0,0,w,h);art(c,w,h)}),roughness:.5}));
+    top.rotation.x=-Math.PI/2;top.position.y=.6;g.add(top);
+    const hd=new THREE.Mesh(new THREE.TorusGeometry(.42,.11,16,48,Math.PI*1.25),cer);hd.position.set(.97,.02,0);hd.rotation.z=-Math.PI*.625;g.add(hd);
+    const sau=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.35,.12,64),cer);sau.position.y=-.82;g.add(sau);
+    if(cream){const cm=new THREE.MeshStandardMaterial({color:0xFFFDF8,roughness:.8,map:canvasTex(256,256,(c,w,h)=>{c.fillStyle='#fffdf8';c.fillRect(0,0,w,h);for(let i=0;i<70;i++){c.fillStyle=i%3?'#b3122e':'#4a2a18';c.fillRect(Math.random()*w,Math.random()*h,5,5)}})});
+      for(let i=0;i<3;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.85-i*.24,32,16,0,Math.PI*2,0,Math.PI/2),cm);s.position.y=.6+i*.3;s.scale.y=.75;g.add(s)}}
+    const lab=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.32),new THREE.MeshBasicMaterial({map:canvasTex(512,86,(c,w,h)=>{c.fillStyle='#2A1508';c.beginPath();c.roundRect(0,0,w,h,18);c.fill();c.fillStyle='#FAF6EE';c.font='600 46px Archivo';c.textAlign='center';c.fillText('PLACEHOLDER HOT',w/2,58)}),transparent:true}));
+    
+    g.visible=false;scene.add(g);MUG[name]=g;};
+  const art=(c,w,h,col)=>{c.fillStyle=col;for(let i=0;i<5;i++){c.beginPath();c.ellipse(w/2,h*.36+i*42,150-i*24,46-i*4,0,0,7);c.fill();c.fillStyle=i%2?col:'rgba(0,0,0,.08)'}c.fillStyle=col;c.beginPath();c.ellipse(w/2,h*.62,30,120,0,0,7);c.fill()};
+  mk('coq','#C9A27A',(c,w,h)=>{art(c,w,h,'#F4EBDC');c.fillStyle='rgba(120,60,20,.55)';for(let i=0;i<120;i++)c.fillRect(Math.random()*w,Math.random()*h,4,4)});
+  mk('bay','#9A5A2A',(c,w,h)=>{art(c,w,h,'#E8C9A0');c.fillStyle='rgba(90,40,10,.7)';for(let i=0;i<160;i++)c.fillRect(Math.random()*w,Math.random()*h,5,3)});
+  mk('mint','#4A2416',(c,w,h)=>{},true);
+}
+const HOT={coq:'hotCoq',bay:'hotBay',mint:'hotMint',dul:'hotDul'};
+function mug(name,o){const sc=(o.s||LY.mugS)/LY.mugS*(o.pop??1); return spr(HOT[name],{x:o.x||0,y:o.y??LY.floor,z:o.z||0,w:LY.cupW*1.6*sc,bottom:true});}
+function mug3d(name,o){const g=MUG[name];g.visible=true;const s=o.s||LY.mugS;g.scale.setScalar(s*(o.pop??1));g.position.set(o.x||0,(o.y??LY.floor)+.88*s*(o.pop??1),o.z||0);
+  g.rotation.set(o.rx||.18,o.ry??-.5,o.rz||0);return g}
+let CUBE;
+function buildCube(){
+  const faces=[['Now\npouring','pXmas','#FAF6EE'],['From\n3 Dec','pLeaves','#B51F3B'],['Hot\n& iced','pMint','#FAF6EE'],['At\nKafneo','pLeaves','#B51F3B']];
+  const mat=f=>new THREE.MeshBasicMaterial({map:canvasTex(1024,1024,(c,w,h)=>{c.drawImage(IMG[f[1]],0,0,w,h);c.fillStyle=f[1]==='pLeaves'?'rgba(255,250,240,.45)':'rgba(42,21,8,.30)';c.fillRect(0,0,w,h);c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=24;
+    c.fillStyle=f[2];c.font='900 180px Fraunces';c.textAlign='center';const L=f[0].split('\n');L.forEach((l,i)=>c.fillText(l,w/2,h/2+(i-(L.length-1)/2)*180+66))})});
+  const plain=new THREE.MeshStandardMaterial({color:0xE2AA52,roughness:.4,metalness:.4});
+  // box face order: +x,-x,+y,-y,+z,-z. Turning the cube by -90deg about y brings +x to the front, then -z, then -x.
+  CUBE=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),[mat(faces[1]),mat(faces[3]),plain,plain,mat(faces[0]),mat(faces[2])]);
+  CUBE.material[5].map.center.set(.5,.5);CUBE.visible=false;scene.add(CUBE);
+}
+let LOGO=[];
+function buildLogo(){} // logo uses fixed sprites
+let COUNTER;
+function buildCounter(){}
+// ---------- DOM text layer ----------
+const ui=document.getElementById('ui'); const nodes={};
+function txt(id,cls,html,o){let n=nodes[id];if(!n){n=document.createElement('div');n.className='t '+cls;ui.appendChild(n);nodes[id]=n}
+  if(n._h!==html){n.innerHTML=html;n._h=html} n.style.color=o.color||''; if(o.bg) n.style.background=o.bg;
+  const ax=o.ax??0, ay=o.ay??0; n.style.opacity=o.a??1; n._seen=true;
+  n.style.transform=`translate(${o.x}px,${o.y}px) translate(${-ax*100}%,${-ay*100}%) scale(${o.s??1}) rotate(${o.r||0}deg)`; n.style.transformOrigin=`${ax*100}% ${ay*100}%`;
+  if(o.clip!==undefined) n.style.clipPath=`inset(0 0 ${o.clip}% 0)`; else if(o.clipR!==undefined) n.style.clipPath=`inset(-10% ${o.clipR}% -10% 0)`; else n.style.clipPath='';}
+const V3=new THREE.Vector3();
+function proj(x,y,z){V3.set(x,y,z).project(cam);return[(V3.x+1)/2*W,(1-V3.y)/2*H]}
+// slam: scale from big + slight rotation, settles on the beat
+const slam=(t,t0)=>({s:lerp(VERT?1.22:1.6,1,E.expo(seg(t,t0,t0+.22))),a:t>=t0?1:0,r:lerp(-4,0,E.out(seg(t,t0,t0+.25)))});
+// ---------- camera ----------
+function setCam(o){ // orbit around target
+  const a=o.a||0,e=o.e||0,d=o.d||D, tx=o.tx||0,ty=o.ty||0,tz=o.tz||0;
+  cam.position.set(tx+d*Math.sin(a)*Math.cos(e),ty+d*Math.sin(e),tz+d*Math.cos(a)*Math.cos(e));
+  cam.up.set(0,1,0); cam.lookAt(tx,ty,tz); if(o.roll) cam.rotateZ(o.roll);
+  if(o.shake){const s=o.shake;cam.position.x+=Math.sin(T*91)*s*20;cam.position.y+=Math.cos(T*77)*s*20;cam.rotateZ(Math.sin(T*53)*s*.02)}
+  cam.fov=o.fov||FOV; cam.updateProjectionMatrix(); cam.updateMatrixWorld();}
+// ---------- shared generators ----------
+const R7=rng(7);
+const SWIRL=Array.from({length:70},(_,i)=>({img:i%7===0?DECOR[i%6]:FLOATS[i%FLOATS.length],ph:R7()*Math.PI*2,r:lerp(250,1500,R7()),z:lerp(-1800,600,R7()),w:i%7===0?lerp(200,300,R7()):lerp(90,170,R7()),sp:lerp(.6,1.4,R7()),rz:R7()*6}));
+const FIELD=Array.from({length:60},(_,i)=>({img:FLOATS[i%FLOATS.length],x:lerp(-1800,1800,R7()),y:lerp(-1100,1100,R7()),z:lerp(-6000,-200,R7()),w:lerp(100,200,R7()),rz:R7()*6,sp:lerp(-1,1,R7())}));
+function orbiters(cx,cy,cz,list,R,t,speed=1,tilt=.32,grow=1){list.forEach((k,i)=>{const th=i/list.length*Math.PI*2+t*speed;const rr=R*(1+.12*Math.sin(t*2+i));
+  spr(k,{x:cx+Math.cos(th)*rr,y:cy+Math.sin(th)*rr*tilt+Math.sin(t*3+i)*12,z:cz+Math.sin(th)*rr,w:(i%3?120:150)*grow,rz:th*1.5+t*2})})}
+function shadow(x,y,z,w,a=1){spr('shadow',{x,y:y+2,z:z-30,w,a:.9*a,fixed:true,rx:-Math.PI/2+.25})}
+function steam(x,y,z,t,s=1){for(let i=0;i<2;i++){const p=((t*.4+i/2)%1);spr('steamFx',{x:x+Math.sin(t*1.2+i*2.5)*14*s-20*s,y:y-20*s+lerp(0,90,p)*s,z:z+8,w:lerp(120,190,p)*s,a:sq(p)*.8,bottom:true,sx:i?-1:1})}}
+// ---------- shots ----------
+let T=0;
+function SH0(t){ // k0 swirl in (0 - 1 bar)
+  const u=seg(t,0,at(1)); setCam({e:0,d:D*lerp(1.05,.9,E.in(u)),roll:lerp(0,.5,E.in(u))}); bg(C.dark);
+  SWIRL.forEach(p=>{const k=E.in(u); const r=p.r*(1-k*.97); const th=p.ph+u*p.sp*5+k*4; spr(r<500?p.img:(p.img.length&&FLOATS.includes(p.img)?p.img:p.img),{x:Math.cos(th)*r,y:Math.sin(th)*r,z:p.z*(1-k),w:p.w*(1-k*.6),rz:p.rz+th})});
+  if(u>.85) spr('dot',{x:0,y:0,z:50,w:lerp(0,420,seg(u,.85,1)),a:1});
+}
+function SH1(t){ // k1-k2 smash out
+  const u=t-at(1); bg(C.dark); setCam({d:D*lerp(.9,.55,E.io(seg(u,0,2*BAR))),roll:lerp(.4,-.1,E.out(seg(u,0,.6))),shake:u<.35?1-u/.35:0});
+  SWIRL.forEach(p=>{const d=E.expo(seg(u,0,1.2))*lerp(900,3200,(p.r-250)/1250); const th=p.ph; const dz=lerp(-1,1.2,(p.z+1800)/2400);
+    spr(dz>.6?p.img+(FLOATS.includes(p.img)?'_soft':''):p.img,{x:Math.cos(th)*d*.9,y:Math.sin(th)*d*.6,z:dz*d*.9,w:p.w*1.2,rz:p.rz+u*p.sp*3})});
+  FIELD.forEach(f=>spr(f.img,{x:f.x,y:f.y,z:f.z+u*1500,w:f.w,rz:f.rz+u*f.sp,a:seg(u,.3,.9)}));
+  // coconut into the lens at the end
+  const c=seg(u,2*BAR-.45,2*BAR); if(c>0) spr('coconutH',{x:lerp(500,0,c),y:lerp(-300,0,c),z:lerp(-1500,cam.position.z-260,E.in(c)),w:400,rz:c*3});
+  const k=slam(t,at(1)); txt('w1','word',VERT?'Christmas<br>is<br>pouring':'Christmas<br>is pouring',{x:W/2,y:H/2,ax:.5,ay:.5,color:C.cream,s:k.s,r:k.r,a:t<at(2,2)?1:1-seg(t,at(2,2),at(2,3))});
+}
+function pairCenter(){return{x:LY.px,y:LY.floor+200}}
+// overhead latte: the photo's foam, rebuilt as a top view, crossfades in as the camera tips straight down
+const TOPS={coq:{k:'topCoq',rim:236},bay:{k:'topBay',rim:229}};
+function diveCam(dive,mx,name,base){const tp=TOPS[name]; const ty=LY.floor+tp.rim;
+  setCam({a:lerp(base.a||0,0,dive),e:lerp(base.e||.08,1.55,E.io(dive)),d:lerp(base.d||D,330,E.in(dive)),tx:lerp(0,mx,dive),ty:lerp(base.ty||60,ty,dive),roll:lerp(base.roll||0,0,dive)});
+  return ty}
+function topView(name,mx,ty,k){if(k<=0) return; spr(TOPS[name].k,{x:mx,y:ty,z:0,w:LY.cupW*1.6*.855,a:k,fixed:true,rx:-Math.PI/2,ro:3,fog:false})}
+// one big piece that crosses right in front of the lens: the in-your-face moment of a scene
+function lensPass(t,t0,dur,k,o={}){const p=seg(t,t0,t0+dur); if(p<=0||p>=1) return;
+  spr(k+(o.soft&&TEX[k+'_soft']?'_soft':''),{x:lerp(o.x0??-1300,o.x1??1300,E.io(p)),y:lerp(o.y0??-80,o.y1??120,p),z:o.z??520,w:o.w??520,rz:p*(o.spin??2)})}
+function SH3(t){ // k3-k4 coquito: land, split, overhead dive into the latte
+  const u=t-at(3); bg(C.cream);
+  const split=E.back(seg(u,BAR*.5,BAR*.5+.5)), dive=E.in(seg(u,2*BAR-1.6*BEAT,2*BAR));
+  const dx=LY.pair*split, X=LY.px, mx=X-dx, land=E.bounce(seg(u,0,.55));
+  const base={a:lerp(.75,0,E.io(seg(u,0,BAR*.75)))+Math.sin(u*.8)*.05,e:.08,d:D*lerp(1.0,.92,seg(u,0,2*BAR)),ty:60,roll:Math.sin(u*.9)*.02};
+  let ty=0; if(dive>0) ty=diveCam(dive,mx,'coq',base); else setCam(base);
+  const yI=lerp(900,LY.floor,land), tk=seg(dive,.45,.8);
+  shadow(X+dx,LY.floor,0,LY.cupW*1.1,land*(1-tk)); shadow(mx,LY.floor,-1,LY.cupW*1.3,land*(1-tk));
+  spr('coquito',{x:X+dx,y:yI,z:0,w:LY.cupW,bottom:true,a:1-tk});
+  const g=mug('coq',{x:mx,y:yI,z:split<1?-260*(1-split):0}); g.material.opacity=1-tk; if(tk>=1) g.visible=false;
+  topView('coq',mx,ty,tk);
+  if(u>.5&&tk<.5) steam(mx,LY.floor+LY.cupW*1.05,0,u);
+  const pc=pairCenter();
+  orbiters(pc.x,pc.y,0,['coconutH','cinnamon','beans','coconutC','nutmeg','cinnamon','beans','coconutC'],(LY.orbitR+dx*.6)*E.out(seg(u,.3,1.0))*(1+dive*1.5),u,1.1,.3,1);
+  lensPass(t,at(3,2.2),1.1,'coconutC',{soft:true,w:620,z:560,x0:-1500,x1:1400,y0:-200,y1:60});
+  rays(pc.x,LY.floor+240,t,.35*(1-dive));
+  const n=slam(t,at(3,1.5)); nameTxt('Coquito<br>Latte',C.brown,n,t<at(4,2)&&dive<.3);
+  if(dive<.3){chips(t,at(3,3),dx,'coq'); bubble(t,at(3,2.5),at(4,2),'coconut, cinnamon, Christmas.')}
+}
+function SH6(t){ // k5-k6 bay leaf: exploded view, hot cup drops, overhead dive
+  const u=t-at(5); bg(C.gold);
+  const open=E.out(seg(u,0,.7)), close=E.io(seg(u,BAR-.2,BAR+.45)), dive=E.in(seg(u,2*BAR-1.6*BEAT,2*BAR));
+  const dx=LY.pair, X=LY.px, mx=X-dx;
+  const base={a:lerp(.9,.05,E.io(seg(u,.1,BAR+.4))),e:.1,d:D*.95,ty:60,roll:Math.sin(u)*.02};
+  let ty=0; if(dive>0) ty=diveCam(dive,mx,'bay',base); else setCam(base);
+  const tk=seg(dive,.45,.8);
+  const gap=lerp(0,340,open)*(1-close);
+  [['baySprig',230],['sugarSpoon',240],['splashBS',300]].forEach(([k,w],i)=>spr(k,{x:X+dx+(i-1)*60,y:LY.floor+380+Math.sin(u*2+i)*10,z:(1.5-i)*gap+40,w:w*(1-close*.9),a:1-close,rz:Math.sin(u*2+i)*.15-.2}));
+  shadow(X+dx,LY.floor,0,LY.cupW*1.1,1-tk); spr('drBay',{x:X+dx,y:LY.floor,z:0,w:LY.cupW,bottom:true,a:1-tk});
+  const drop=seg(u,BAR+.1,BAR+.55); if(drop>0){const sqz=u>BAR+.55?sq(cl((u-BAR-.55)/.3))*(1-cl((u-BAR-.55)/.3)):0;
+    shadow(mx,LY.floor,0,LY.cupW*1.3,drop*(1-tk)); const g=mug('bay',{x:mx,y:lerp(LY.floor+1200,LY.floor,E.in(drop))}); g.scale.y*=1-sqz*.25; g.scale.x*=1+sqz*.15; g.material.opacity=1-tk;
+    if(tk<.5) steam(mx,LY.floor+LY.cupW*1.05,0,u)}
+  topView('bay',mx,ty,tk);
+  orbiters(X,LY.floor+230,0,['bayScat','sugarCube','beans','bayleaf','sugarCube','cinnamon','beans'],(LY.orbitR+dx*.5)*(1+dive*1.5),u,.9,.28,1);
+  lensPass(t,at(5,3),1.0,'sugarCube',{w:560,z:540,x0:1500,x1:-1400,spin:-2});
+  rays(X,LY.floor+240,t,.4*(1-dive));
+  const n=slam(t,at(5,1)); nameTxt('Brown Sugar<br>Bay Leaf Latte',C.dark,n,t<at(6,2)&&dive<.3);
+  if(dive<.3){chips(t,at(6,.5),dx,'bay'); bubble(t,at(5,2.5),at(6,2),'brown sugar and bay leaf. trust it.')}
+}
+function SH7(t){ // k7-k8 cinnamon dulce: caramel unfurls, the pair arrives, cinnamon bursts on the downbeat
+  const u=t-at(7); bg(C.dulce);
+  setCam({a:lerp(-.55,.08,E.io(seg(u,0,BAR*1.2)))+Math.sin(u*.7)*.04,e:.1,d:D*lerp(1.02,.9,seg(u,0,2*BAR)),ty:60,roll:Math.sin(u*.8)*.02,shake:t>=at(8)&&t<at(8)+.3?(1-(t-at(8))/.3)*.9:0});
+  const X=LY.px, dx=LY.pair*E.back(seg(u,BEAT*1.5,BEAT*1.5+.5)), mx=X-dx;
+  const un=E.back(seg(u,0,.7)); spr('caramel',{x:X+30,y:LY.floor+330,z:-320,w:880*un,rz:-.25+Math.sin(u*.9)*.08,a:un});
+  const land=E.bounce(seg(u,.15,.7)); shadow(mx,LY.floor,0,LY.cupW*1.3,land); mug('dul',{x:mx,y:lerp(LY.floor+1300,LY.floor,land)});
+  if(u>.8) steam(mx+20,LY.floor+LY.cupW*1.2,0,u,.8);
+  const sl=E.out(seg(u,BEAT*1.5,BEAT*1.5+.55)); shadow(X+dx,LY.floor,0,LY.cupW*1.1,sl); spr('drDul',{x:lerp(X+1200,X+dx,sl),y:LY.floor,z:0,w:LY.cupW,bottom:true,rz:(1-sl)*-.3});
+  orbiters(X,LY.floor+240,0,['cinBundle','beans','creamSw','cinnamon','caramelSpoon','beans','cinnamon'],(LY.orbitR+dx*.5)*E.out(seg(u,.3,1)),u,1,.3,.95);
+  const bt=at(8); if(t>=bt){const p=seg(t,bt,bt+1.4); spr('dust',{x:X,y:LY.floor+300,z:-140,w:lerp(300,1800,E.out(p)),a:.9*(1-E.in(p)),rz:p*.3})}
+  lensPass(t,at(8,1.5),1.2,'caramel2',{w:760,z:520,x0:-1500,x1:1400,y0:-260,y1:-120,spin:.8});
+  rays(X,LY.floor+240,t,.35);
+  const n=slam(t,at(7,1.5)); nameTxt('Cinnamon<br>Dulce Latte',C.cream,n,t<at(8,3.5));
+  chips(t,at(7,3),dx,'dul',C.dark); bubble(t,at(7,2.5),at(8,3.5),'caramel, cinnamon, whipped cream.');
+}
+function SH9(t){ // k9-k11 peppermint: rain, slam together
+  const u=t-at(9); bg(C.sorrel); const hit=at(10)-at(9); const impact=u>=hit;
+  setCam({a:Math.sin(u*.7)*.12,e:.06,d:D*.95,ty:60,shake:impact&&u<hit+.3?(1-(u-hit)/.3)*1.2:0,roll:Math.sin(u)*.03});
+  for(let i=0;i<18;i++){const r=rng(900+i);const t0=r()*.35; const p=seg(u,t0,t0+.9); if(p<=0)continue;
+    spr(i%5===0?'canes':i%3?'mint':'chocP',{x:lerp(-1100,1100,r())*(VERT?.6:1),y:lerp(VERT?900:640,-700-r()*400,p*p*.6+p*.4),z:lerp(-900,500,r()),w:lerp(110,170,r()),rz:p*6*(r()-.5)})}
+  const f=E.in(seg(u,0,hit)); const rest=E.elastic(seg(u,hit,hit+.9));
+  const sep=impact?lerp(40,LY.pair,rest):lerp(VERT?620:950,40,E.in(seg(u,0,hit))*.85+seg(u,0,hit)*.15);
+  const X=LY.px; shadow(X+sep,LY.floor,0,LY.cupW*1.1); spr('drMint',{x:X+sep,y:LY.floor,z:0,w:LY.cupW,bottom:true,rz:impact?0:-.25*(1-f)});
+  shadow(X-sep,LY.floor,0,LY.cupW*1.3); mug('mint',{x:X-sep,ry:-.4+(impact?0:-(1-f)*2)});
+  if(u>hit+.2) steam(X-sep,LY.floor+LY.cupW*1.45,0,u);
+  if(impact){for(let i=0;i<10;i++){const r=rng(950+i);const th=r()*Math.PI*2,d=E.expo(seg(u,hit,hit+.8))*lerp(400,1100,r());
+    spr(i%2?'chocP':'chocC',{x:X+Math.cos(th)*d,y:LY.floor+250+Math.sin(th)*d*.7,z:lerp(-200,700,r())*E.out(seg(u,hit,hit+.8)),w:lerp(100,170,r()),rz:th+u*3})}}
+  if(impact){const p=seg(u,hit,hit+1.1); spr('shards',{x:X,y:LY.floor+300,z:-160,w:lerp(300,1500,E.out(p)),a:1-E.in(p),rz:p*.4})}
+  flash(impact?1-seg(u,hit,hit+.12):1-seg(u,0,.12));
+  rays(X,LY.floor+240,t,.45);
+  const n=slam(t,at(10,1)); nameTxt('Peppermint<br>Mocha',C.cream,n,t<at(11,3)); chips(t,at(10,2),LY.pair,'mint',C.dark);
+  bubble(t,at(10,2.5),at(11,3),'the classic, done right.',X,LY.floor+640);
+}
+function SH12(t){ // k12-k13 sorrel gift pop, k14 spiral up
+  const u=t-at(12); bg(u<2*BAR?C.cream:C.dark); if(u>=2*BAR) flash(1-seg(u,2*BAR,2*BAR+.1));
+  const up=E.in(seg(u,2*BAR,3*BAR));
+  setCam({a:lerp(-.35,.2,seg(u,0,2*BAR)),e:lerp(.05,-.25,up),d:D*.95,ty:lerp(60,1400,up),roll:lerp(.03,-.2,up)});
+  // the gift lands, the ribbon unties, the lid pops, tissue bursts, the sorrel rises out of the glow
+  const X=LY.px, gw=430, gi=E.back(seg(u,0,.5)), lidT=2*BEAT, ribT=1.5*BEAT, riseT=2.5*BEAT;
+  const gy=lerp(LY.floor+900,LY.floor,E.bounce(seg(u,0,.55)));
+  if(u<lidT){ shadow(X,LY.floor,0,gw*.9,gi); spr('gift',{x:X,y:gy,z:0,w:gw*gi,bottom:true,yaw:lerp(3.5,0,E.out(seg(u,0,.7))),rz:u>ribT?Math.sin((u-ribT)*45)*.03:0}); }
+  else { const v=u-lidT, sink=E.in(seg(u,BAR+2*BEAT,2*BAR));
+    shadow(X,LY.floor,0,gw*.9); spr('giftOpen',{x:X,y:LY.floor-sink*60,z:0,w:gw*.95,bottom:true,a:1-sink});
+    spr('bokeh',{x:X,y:LY.floor+260,z:-20,w:lerp(900,520,seg(v,0,1)),a:.75*(1-sink),add:true,tint:'#FFD98A',fog:false});
+    spr('giftLid',{x:X+v*520,y:LY.floor+330+v*900-v*v*520,z:v*900,w:gw*.85,rz:-v*2.4,a:1-seg(v,1.1,1.5)});
+    const r=rng(61); for(let j=0;j<4;j++){const e=E.out(cl(v*1.6)); spr('tissue',{x:X+lerp(-520,520,r())*e,y:LY.floor+260+lerp(220,560,r())*e-v*v*180,z:lerp(120,600,r())*e,w:lerp(220,300,r()),rz:v*lerp(-3,3,r()),a:1-seg(v,.8,1.4)})}
+    spr('sparkle',{x:X,y:LY.floor+330,z:40,w:lerp(250,1700,E.out(seg(v,0,.6))),a:.85*(1-seg(v,.25,1.1)),add:true,rz:v*.3,fog:false}); }
+  if(u>=ribT){const v=u-ribT; spr('ribbon',{x:X-60-v*520,y:LY.floor+470+v*700-v*v*300,z:v*800,w:gw*.75,rz:v*3,a:1-seg(v,1.2,1.7)})}
+  const rise=E.back(seg(u,riseT,riseT+.6));
+  if(u>=riseT){ spr('fizz',{x:X,y:LY.floor+120,z:-10,w:LY.cupW*1.5,bottom:true,a:.8*(1-seg(u,2*BAR-BEAT,2*BAR)),add:true,fog:false});
+    shadow(X,LY.floor,0,LY.cupW*1.1,rise); spr('drSorrel',{x:X,y:lerp(LY.floor+120,LY.floor+40,rise)-E.io(seg(u,BAR+2*BEAT,2*BAR))*40,z:30,w:LY.cupW*1.1*lerp(.4,1,rise),bottom:true}); }
+  orbiters(LY.px,LY.floor+260+up*800,0,['sorrel','clove','sorrel','peel','sorrel','clove','sorrel','cinnamon'],(LY.orbitR)*E.out(seg(u,3*BEAT,BAR+BEAT))*(1+up*1.5),u,1.2+up*4,.35);
+  [['star',-700,420,600],['poin',-850,-80,-300],['baubles',800,450,500],['pine',900,-120,900],['bow',-500,820,1000]].forEach(([k,x,y,z],i)=>spr(k,{x:x*(VERT?.6:1),y:y+(VERT?300:0),z,w:300,rz:Math.sin(u+i)*.4+u*.2}));
+  if(up<.2) rays(LY.px,LY.floor+240,t,.35);
+  const n=slam(t,at(13)); nameTxt('Sorrel<br>Spritzer',C.brown,n,t<at(14)); chips(t,at(13,1),0,'sorrel');
+  bubble(t,at(13,1),at(14),'sorrel season, with fizz.',LY.px,LY.floor+700);
+}
+const SEVEN=[['coquito','i'],['coq','h'],['drBay','i'],['bay','h'],['drDul','i'],['dul','h'],['drMint','i'],['mint','h'],['drSorrel','i']];
+function drink(d,x,y,z,s=1,o={}){ if(d[1]==='i'){shadow(x,y,z,LY.cupW*1.1*s,o.a??1);spr(d[0],{x,y,z,w:LY.cupW*s,bottom:true,a:o.a??1,yaw:o.yaw||0})}
+  else {shadow(x,y,z,LY.cupW*1.3*s,o.a??1);mug(d[0],{x,y,z,s:LY.mugS*s,ry:o.ry??-.5}); if(o.steam) steam(x,y+LY.cupW*1.05*s,z,T,s)} }
+function SH15(t){ // k15-k16 turntable of all nine, the words ride on top, freeze on the stop beat
+  const stop=at(16,3); const tt=Math.min(t,stop); const u=tt-at(15); bg(C.dark);
+  const punch=t>=stop?E.expo(seg(t,stop,stop+.15)):0;
+  setCam({e:.36,d:D*1.2*lerp(1,.8,punch),ty:150,roll:Math.sin(u*.8)*.03});
+  const N=SEVEN.length, rot=u*.8;
+  SEVEN.forEach((d,i)=>{const t0=i*BEAT*.7, land=E.bounce(seg(u,t0,t0+.45)); if(u<t0) return; const th=i/N*Math.PI*2+rot;
+    drink(d,Math.sin(th)*LY.ring,lerp(LY.floor+1400,LY.floor,land),Math.cos(th)*LY.ring,.8,{ry:th-.5,steam:true})});
+  for(let i=0;i<24;i++){const th=i/24*Math.PI*2-rot*.6;spr(FLOATS[i%FLOATS.length],{x:Math.sin(th)*LY.ring*1.9,y:LY.floor+200+Math.sin(i*1.3+u)*260,z:Math.cos(th)*LY.ring*1.9,w:i%6?100:170,rz:i+u})}
+  const words=['Hot.','Iced.','Your','call.'], b=Math.min(3,Math.floor((t-at(15))/(2*BEAT)));
+  const k=slam(t,at(15,b*2)); txt('w15','word',words[b],{x:W/2,y:H*.2,ax:.5,ay:.5,color:C.cream,s:k.s*.8,r:k.r,a:t<stop+.4?1:0});
+}
+// the five drinks as a hand of cards: fan open, each card steps forward on its beat, then the stack flies at the lens
+const CARDS=[];
+const CARDDEF=[['Coquito<br>Latte','coquito','hotCoq','#F8EAD0','#5C2E0F'],['Brown Sugar<br>Bay Leaf','drBay','hotBay','#EAB55C','#2A1508'],['Cinnamon<br>Dulce','drDul','hotDul','#1E5A43','#FAF6EE'],
+  ['Peppermint<br>Mocha','drMint','hotMint','#B51F3B','#FAF6EE'],['Sorrel<br>Spritzer','drSorrel',null,'#8E1B2B','#FAF6EE']];
+function buildCards(){
+  CARDDEF.forEach(([name,iced,hot,bgc,ink],i)=>{const t=canvasTex(640,900,(c,w,h)=>{
+      c.fillStyle=bgc;c.beginPath();c.roundRect(0,0,w,h,44);c.fill();
+      const r=c.createRadialGradient(w/2,h*.62,20,w/2,h*.62,w*.75);r.addColorStop(0,'rgba(255,240,205,.55)');r.addColorStop(1,'rgba(255,240,205,0)');c.fillStyle=r;c.fillRect(0,0,w,h);
+      c.save();c.globalAlpha=.10;c.beginPath();c.roundRect(0,0,w,h,44);c.clip();c.drawImage(IMG.pLeaves,0,0,w,w);c.drawImage(IMG.pLeaves,0,w,w,w);c.restore();
+      const di=(k,x,yb,wd)=>{const im=IMG[k];const hh=wd*im.height/im.width;c.drawImage(im,x-wd/2,yb-hh,wd,hh)};
+      if(hot){di(hot,w*.36,h*.93,w*.62);di(iced,w*.73,h*.93,w*.36)} else di(iced,w/2,h*.93,w*.5);
+      c.fillStyle=ink;c.font='900 78px Fraunces';c.textAlign='left';name.split('<br>').forEach((l,j)=>c.fillText(l,46,112+j*76));
+      c.strokeStyle=ink;c.globalAlpha=.35;c.lineWidth=3;c.beginPath();c.roundRect(16,16,w-32,h-32,32);c.stroke()});
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(1,900/640).translate(0,450/640,0),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide}));
+    m.visible=false;scene.add(m);CARDS.push(m)})}
+function SH19(t){ // k19-k20 the fan
+  const u=t-at(19); bg(C.sorrel); const b=u/BEAT;
+  setCam({a:Math.sin(u*.6)*.12,e:.06+Math.sin(u*.9)*.03,d:D,ty:60,roll:Math.sin(u*.7)*.025});
+  const cw=LY.cube*.86, inn=E.back(seg(b,0,.9)), open=E.back(seg(b,1,1.6))*(1-E.io(seg(b,6.6,7.2))), fly=E.in(seg(b,7.2,8));
+  orbiters(0,40,-200,['cinnamon','canes','sugarCube','bayleaf','coconutC','creamSw','clove','beans','mint','sorrel'],LY.cube*1.25,u,1.1,.45,.9);
+  CARDS.forEach((m,i)=>{m.visible=true; const c=i-2, step=b>=2+i&&b<3.6+i?sq(seg(b,2+i,3.6+i)):0;
+    const ang=-c*.24*open; m.scale.setScalar(cw*(1+step*.12));
+    const px=c*150*open, baseY=-330+lerp(-1300,0,inn);
+    m.position.set(px, baseY+step*130, (4-i)*3+step*90+fly*D*1.02);
+    m.rotation.set(0,0,ang+(1-inn)*(c*.4-.8));});
+  flash(fly>.85?(fly-.85)/.15:0);
+}
+function SH17(t){ // k17-k18 release into a row, words on beats
+  const u=t-at(17); bg(C.cream); flash(1-seg(u,0,.15));
+  setCam({a:Math.sin(u*.6)*.08,e:.05,d:D*1.08,ty:VERT?-40:60,shake:u<.3?1.2*(1-u/.3):0});
+  const rows=LY.row; let n=0;
+  rows.forEach((row,ri)=>row.forEach((x,ci)=>{const d=SEVEN[VERT?(ri===0?[0,2,4,6][ci]:[1,3,5][ci]):n]; const f=E.back(seg(u,.02*n,.5+.02*n));
+    const th=n/SEVEN.length*Math.PI*2; const sx=Math.sin(th)*LY.ring, sz=Math.cos(th)*LY.ring;
+    const fly=E.in(seg(u,2*BAR-.45,2*BAR));
+    drink(d,lerp(sx,x,f),LY.rowY[ri]+(VERT?0:0)+fly*800*(ci%2?1:-1)*0,lerp(sz,0,f)+fly*D*.9,.64,{ry:-.5+Math.sin(u*2+n)*.1,steam:true}); n++}));
+  const words=['Five','new','Christmas','pours.']; const b=Math.min(3,Math.floor(u/BEAT));
+  if(u<BAR+2*BEAT){const k=slam(t,at(17,b)); txt('w17','word',words[b],{x:W/2,y:VERT?H*.2:H*.2,ax:.5,ay:.5,color:b===3?C.sorrel:C.brown,s:k.s*(b===2?.8:1),r:k.r,a:u<BAR+BEAT*1.8?1:1-seg(u,BAR+BEAT*1.8,BAR+2*BEAT)})}
+}
+window.CNT={hw:5200,hy:60,vw:4400,vy:60,floor:-112,vfloor:-205};
+function SH21(t){ // k21-k23 counter landing
+  const u=t-at(21); bg(C.dark); setCam({a:lerp(-.04,.04,seg(u,0,3*BAR)),e:.02,d:D*lerp(1.02,.92,E.io(seg(u,0,3*BAR))),ty:0});
+  const cw=VERT?CNT.vw:CNT.hw; spr(VERT?'counterV':'counter',{x:0,y:VERT?CNT.vy:CNT.hy,z:-1500,w:cw,fixed:true,fog:false});
+  const floor=VERT?CNT.vfloor:CNT.floor; const xs=VERT?[-360,-180,0,180,360,-270,-90,90,270]:[-720,-540,-360,-180,0,180,360,540,720];
+  SEVEN.forEach((d,i)=>{const t0=i*BEAT*.5+.1; const land=E.bounce(seg(u,t0,t0+.5)); if(u<t0) return;
+    const z=VERT&&i>=5?150:0, y=VERT&&i>=5?floor-40:floor;
+    drink(d,xs[i],lerp(floor+1500,y,land),z,VERT?.5:.5,{steam:true,ry:-.5})});
+  for(let i=0;i<16;i++){const r=rng(1100+i);const p=((u*.25+r())%1);spr(FLOATS[i%FLOATS.length]+(i%3?'':'_soft'),{x:lerp(-1400,1400,r()),y:lerp(900,-700,p),z:lerp(-300,600,r()),w:lerp(70,120,r()),rz:p*8,a:.9})}
+  const k=E.expo(seg(t,at(21,2),at(21,2)+.35));
+  txt('cpour','word','Christmas at Kafneo',{x:VERT?W/2:120,y:VERT?H*.16:H-250,ax:VERT?.5:0,ay:0,color:C.cream,s:VERT?.5:.5,clip:lerp(100,0,k),a:t<at(23,3)?1:1-seg(t,at(23,3),at(24))});
+  const k2=E.expo(seg(t,at(22),at(22)+.35));
+  txt('cdate','chip','from 3 December',{x:VERT?W/2:128,y:VERT?H*.16+150:H-120,ax:VERT?.5:0,color:C.gold,s:1.4,clip:lerp(100,0,k2),a:t<at(23,3)?1:1-seg(t,at(23,3),at(24))});
+}
+function SH24(t){ // k24-k29 logo assembles in depth
+  const u=t-at(24); bg(C.sorrel); const asm=E.io(seg(u,0,2*BAR)); const hit=at(29)-at(24);
+  setCam({a:lerp(.9,0,asm)+Math.sin(u*.5)*.04*asm,e:lerp(.25,0,asm),d:D*lerp(1.1,1,asm),roll:lerp(.15,0,asm),shake:u>=hit&&u<hit+.3?(1-(u-hit)/.3):0});
+  const L=['lRays','lLeaves','lLine','lCoffee','lWord','lGlobe']; const spread=lerp(420,0,asm); const lw=VERT?540:500;
+  const pulse=u>=hit?E.out(seg(u,hit,hit+.5)):0;
+  const after=u>=2*BAR; const bp=after?Math.exp(-((u%BEAT)/BEAT)*5):0; const pop=after?(Math.floor(u/BEAT)%4===0?bp:bp*.4):0;
+  L.forEach((k,i)=>spr(k,{x:0,y:30,z:(i-2.5)*(spread+pop*70),w:lw*(1+pop*.05)*(k==='lRays'?1+pulse*.25+.06*bp:1),fixed:true,ro:10+i,fog:false}));
+  if(after){const ring=lw*1.3, s0=E.back(seg(u,2*BAR,2*BAR+.6));
+    SEVEN.forEach((d,i)=>{const th=i/7*Math.PI*2+(u-2*BAR)*.8; const x=Math.sin(th)*ring*s0, z=Math.cos(th)*ring*s0*.9, y=-lw*(VERT?1.05:.78)+Math.sin(th*2+u)*24;
+      if(d[1]==='i') spr(d[0],{x,y,z,w:LY.cupW*.46,bottom:true}); else mug(d[0],{x,y,z,s:LY.mugS*.46,ry:th-.5});});
+    setCam({a:Math.sin((u-2*BAR)*.45)*.28,e:.07+Math.sin(u*.7)*.03,d:D*1.02,ty:VERT?-120:-70,shake:u>=hit&&u<hit+.3?(1-(u-hit)/.3):0,roll:Math.sin(u*.6)*.03});}
+  spr('wreath',{x:0,y:30,z:-120,w:lw*1.85,fixed:true,rz:u*.12,a:E.out(seg(u,.4,BAR*1.5)),ro:5,fog:false});
+  orbiters(0,30,0,['cinnamon','mint','sorrel','bayleaf','coconut','clove','bean','peel'],lw*1.25,u,.7,.25,.8);
+  flash(u>=hit?1-seg(u,hit,hit+.14):0);
+}
+// ---------- per-frame text helpers ----------
+function nameTxt(html,color,k,on){NAMECOL=color;const x=VERT?W/2:110, y=VERT?LY.nameY:LY.nameY; txt('name','name',html,{x,y,ax:VERT?.5:0,ay:VERT?0:1,color,s:k.s,r:k.r,a:on?k.a:0})}
+function chips(t,t0,dx,which,col){ if(t<t0) return; const k=E.back(seg(t,t0,t0+.3)); const yl=LY.floor-55;
+  const X=LY.px; if(which!=='sorrel'){const [hx,hy]=proj(X-dx,yl,0); txt('chH','chip','HOT',{x:hx,y:hy,ax:.5,color:C.cream,bg:C.brown,s:k});}
+  const [ix,iy]=proj(X+dx,yl,0); txt('chI','chip',which==='sorrel'?'ICED':'ICED',{x:ix,y:iy,ax:.5,color:C.cream,bg:C.sorrel,s:k});}
+let NAMECOL='#5C2E0F';
+function bubble(t,t0,t1,s){ if(t<t0||t>t1) return; const k=E.out(seg(t,t0,t0+.45));
+  txt('line','line',s,{x:VERT?W/2:114,y:VERT?LY.nameY-24:H-96,ax:VERT?.5:0,ay:VERT?1:0,color:NAMECOL,clipR:lerp(100,0,k),a:.92*(1-seg(t,t1-.15,t1))});}
+let BG=C.dark; function bg(c){BG=c}
+const ST={};
+ST[C.dark]={base:'#1C4A37',light:'#4C9A70',edge:'#0F2E22',bok:.8,fleck:'#FFE6A8',tints:['#FFD98A','#FFF3D6','#F08A8A','#FFD98A']};
+ST[C.cream]={base:'#F8EAD0',light:'#FFFEF8',edge:'#E6C995',bok:.5,fleck:'#E2AA52',tints:['#E2AA52','#F2C46B','#E58B8B','#E2AA52']};
+ST[C.gold]={base:'#EAB55C',light:'#FFF0CC',edge:'#C9883A',bok:.55,fleck:'#FFFFFF',tints:['#FFF6E0','#FFE2A6','#FFFFFF','#FFE2A6']};
+ST[C.caramel]={base:'#B51F3B',light:'#EC6276',edge:'#7A1226',bok:.6,fleck:'#FFFFFF',tints:['#FFD98A','#FFFFFF','#FFD98A','#FFE6C0']};
+ST[C.sorrel]=ST[C.caramel];
+ST[C.dulce]={base:'#1F4F3C',light:'#5FA77A',edge:'#0E271D',bok:.75,fleck:'#F2C46B',tints:['#F2C46B','#FFE2A6','#E9A15A','#FFF3D6']};
+// which stage each moment sits on, so a colour change can blend for a beat instead of hard cutting
+function bgAt(t){if(t<at(3))return C.dark;if(t<at(5))return C.cream;if(t<at(7))return C.gold;if(t<at(9))return C.dulce;if(t<at(12))return C.sorrel;if(t<at(14))return C.cream;if(t<at(17))return C.dark;if(t<at(19))return C.cream;if(t<at(21))return C.sorrel;if(t<at(24))return C.dark;return C.sorrel}
+const CUTS=[3,5,7,9,12,14,17,19,21,24].map(k=>at(k));
+function stageCols(t){const cur=ST[bgAt(t)]; const c=[...CUTS].reverse().find(x=>x<=t); if(c===undefined) return cur; const k=E.out(seg(t,c,c+.22)); if(k>=1) return cur; const p=ST[bgAt(c-.01)]; if(!p||p===cur) return cur;
+  return {...cur,base:mix(p.base,cur.base,k),light:mix(p.light,cur.light,k),edge:mix(p.edge,cur.edge,k)}}
+const RA=rng(5);
+const BOKF=Array.from({length:46},(_,i)=>({x:lerp(-3200,3200,RA()),y:lerp(-1900,1900,RA()),z:lerp(-3800,-1600,RA()),w:lerp(110,300,RA()),ph:RA()*6,i}));
+const BOKN=Array.from({length:7},(_,i)=>({x:lerp(-1200,1200,RA()),y:lerp(-800,800,RA()),z:lerp(700,1100,RA()),w:lerp(160,300,RA()),ph:RA()*6,i}));
+const FLK=Array.from({length:130},()=>({x:lerp(-2200,2200,RA()),y0:RA(),z:lerp(-1400,900,RA()),w:lerp(6,15,RA()),sp:lerp(.05,.12,RA()),sw:RA()*6}));
+function lightStage(t){const st=ST[BG]; if(!st) return null; const cx=cam.position.x, cy=cam.position.y, cz=cam.position.z;
+  BOKF.forEach(b=>spr('bokeh',{x:cx+b.x,y:cy+b.y,z:b.z,w:b.w,a:st.bok*(.35+.25*Math.sin(t*2.2+b.ph)),tint:st.tints[b.i%4],add:true,fog:false}));
+  BOKN.forEach(b=>spr('bokeh',{x:cx+b.x+Math.sin(t*.4+b.ph)*80,y:cy+b.y,z:cz-b.z*.0-900+b.z*.0,w:b.w*1.2,a:st.bok*.09,tint:st.tints[b.i%4],add:true,fog:false}));
+  FLK.forEach(f=>{const y=lerp(1500,-1500,(f.y0+t*f.sp)%1); spr('flake',{x:cx+f.x+Math.sin(t+f.sw)*30,y:cy+y,z:f.z,w:f.w,a:.9,tint:st.fleck,fog:false})});
+  return st;}
+function rays(x,y,t,a=.3,w=1150){spr('lRays',{x,y,z:-90,w,a,rz:t*.08,fog:false,ro:-1})}
+function mix(a,b,k){const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const x=p(a),y=p(b);return '#'+x.map((v,i)=>Math.round(lerp(v,y[i],k)).toString(16).padStart(2,'0')).join('')}
+let FL=0; function flash(v){FL=Math.max(FL,v)}
+const SHOTS=[[0,1,SH0],[1,3,SH1],[3,5,SH3],[5,7,SH6],[7,9,SH7],[9,12,SH9],[12,15,SH12],[15,17,SH15],[17,19,SH17],[19,21,SH19],[21,24,SH21],[24,31,SH24]];
+window.TOTAL=TOTAL;
+window.renderAt=function(t){
+  T=t; for(const k in used) used[k]=0; for(const k in pool) pool[k].forEach(m=>m.visible=false); for(const k in MUG) MUG[k].visible=false; CUBE.visible=false; CARDS.forEach(m=>m.visible=false);
+  for(const id in nodes) nodes[id]._seen=false; FL=0;
+  const sh=SHOTS.find(s=>t>=at(s[0])&&t<at(s[1]))||SHOTS[SHOTS.length-1]; sh[2](t);
+  // whip pan into the sorrel chapter
+  if(t>=at(12)-.18&&t<at(12)+.2){const k=t<at(12)?E.in(seg(t,at(12)-.18,at(12))):1-E.out(seg(t,at(12),at(12)+.2)); cam.rotateY((t<at(12)?-1:1)*k*.6); cam.updateMatrixWorld()}
+  for(const id in nodes) if(!nodes[id]._seen) nodes[id].style.opacity=0;
+  const st=lightStage(t); const stg=document.getElementById('stage');
+  if(st){const sc=stageCols(t); stg.style.background=`radial-gradient(ellipse 75% 85% at 56% 46%, ${sc.light} 0%, ${sc.base} 55%, ${sc.edge} 100%)`; scene.fog.color.set(sc.base); scene.fog.near=5000; scene.fog.far=12000;}
+  else {stg.style.background=BG; scene.fog.color.set(BG);}
+  scene.background=null;
+  document.getElementById('flash').style.opacity=FL;
+  renderer.render(scene,cam);
+};
+</script></body></html>
