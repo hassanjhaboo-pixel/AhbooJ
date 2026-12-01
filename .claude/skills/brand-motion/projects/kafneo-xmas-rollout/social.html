@@ -30,7 +30,7 @@ const IM={}, load=(k,src)=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[
 const need={logoC:A+'logo/logo-cream.png',logoL:A+'logo/logo-on-light.png',sparkle:A+'fx/fx_sparkle.jpg',flat:A+'backgrounds/bg_flatlay_4x5.jpg',paperBg:A+'backgrounds/bg_carousel_cream_4x5.jpg',
   scene:A+'backgrounds/scene_lineup.jpg',lights:A+'backgrounds/bg_story_dark_9x16.jpg',coin:A+'logo/logo-on-light.png'};
 for(const [k,d] of Object.entries(DR)){need[k+'_iced']=A+d.iced; if(d.hot) need[k+'_hot']=A+d.hot; need[k+'_pat']=A+d.pat; need[k+'_post']=O+`kafneo-xmas-post-${k}.png`}
-need.lineup_post=O+'kafneo-xmas-post-lineup.png';
+need.lineup_post=O+'kafneo-xmas-post-lineup.png'; need.leaves=A+'patterns/pat_leaves.jpg';
 window.ready=Promise.all([...Object.entries(need).map(([k,s])=>load(k,s)),document.fonts.load('900 100px Fraunces'),document.fonts.load('700 40px Figtree'),document.fonts.load('800 40px Figtree'),document.fonts.load('500 40px Figtree')]);
 // ---------- helpers ----------
 function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
@@ -92,24 +92,45 @@ function knit(){const cw=30,ch=34, cols=Math.ceil(S/cw)+1, rows=Math.ceil(S/ch)+
   text('Dress code:',S/2,170,'900 58px Fraunces','#A3172F','center'); text('festive.',S/2,238,'900 70px Fraunces','#1E5A43','center');
   if(D.hot){cup(IM[did+'_hot'],S*.38,S*.92,{w:500});cup(IM[did+'_iced'],S*.7,S*.95,{h:520})}else cup(IM[did+'_iced'],S/2,S*.95,{h:600});
   g.fillStyle='rgba(250,241,224,.95)';rr(S-330,S-92,280,52,26);g.fill();text(D.short||D.name,S-190,S-56,'800 24px Figtree','#A3172F','center')}
-// ---------- STILL / CLIP: the group chat ----------
-const CHAT=[['in','it\'s december'],['in','you know what that means'],['out','coquito latte?'],['in','already ordered yours'],['out','who are you and how do i keep you']];
-function chat(t=99){cover(IM.scene,0,0,S,S,14); g.fillStyle='rgba(30,14,6,.45)';g.fillRect(0,0,S,S);
-  const pw=640,px=S/2-pw/2; g.save();g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=50;g.fillStyle='#FBF8F2';rr(px,70,pw,S-140,48);g.fill();g.restore();
-  g.fillStyle='#F0E7D8';rr(px,70,pw,110,48);g.fill();g.fillRect(px,130,pw,50);
-  g.fillStyle='#B51F3B';g.beginPath();g.arc(px+70,125,30,0,7);g.fill();text('K',px+70,136,'900 32px Fraunces','#FAF6EE','center');
-  text('the coffee group',px+120,118,'800 28px Figtree','#2A1508');text('4 people',px+120,150,'500 22px Figtree','#7A6A5C');
-  let y=230;
-  CHAT.forEach(([side,msg],i)=>{const t0=.4+i*.85; if(t<t0) return;
-    const typing=t<t0+.45 && side==='in'; g.font='600 30px Figtree'; const tw=typing?70:g.measureText(msg).width, bw=tw+52, bh=64, out=side==='out';
-    const k=E.back(seg(t,typing?t0:t0+.0,t0+.25)), bx=out?px+pw-40-bw:px+40;
+// ---------- STILL / CLIP: the group chat, on a phone ----------
+const CHAT=[['in','Tasha','it\'s december'],['in','Marc','you know what that means'],['out','','coquito latte?'],['in','Tasha','already ordered yours'],['out','','who are you and how do i keep you']];
+function phoneUI(t){
+  // a warm blurred café behind the phone
+  cover(IM.scene,0,0,S,S,16); g.fillStyle='rgba(40,18,6,.42)';g.fillRect(0,0,S,S);
+  const pw=600,ph=1000,px=S/2-pw/2,py=40;
+  g.save();g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=60;g.shadowOffsetY=24;g.fillStyle='#1A1310';rr(px-14,py-14,pw+28,ph+28,72);g.fill();g.restore();
+  g.save();rr(px,py,pw,ph,60);g.clip();
+  // chat wallpaper: cream with the leaves pattern very faint
+  g.fillStyle='#F7F1E6';g.fillRect(px,py,pw,ph); g.globalAlpha=.06; for(let y=py;y<py+ph;y+=300)for(let x=px;x<px+pw;x+=300)g.drawImage(IM.leaves,x,y,300,300); g.globalAlpha=1;
+  // status bar
+  text('9:41',px+52,py+44,'700 22px Figtree','#2A1508'); g.fillStyle='#1A1310';rr(px+pw/2-70,py+16,140,36,18);g.fill();
+  g.fillStyle='#2A1508';[0,1,2,3].forEach(i=>g.fillRect(px+pw-120+i*9,py+40-i*4-6,6,i*4+6)); rr(px+pw-74,py+24,40,20,5);g.fill();
+  // header: the brand as the group picture
+  g.fillStyle='rgba(247,241,230,.96)';g.fillRect(px,py+62,pw,118); g.fillStyle='rgba(42,21,8,.08)';g.fillRect(px,py+179,pw,2);
+  text('‹',px+28,py+140,'500 56px Figtree','#B51F3B');
+  g.save();g.beginPath();g.arc(px+pw/2,py+102,34,0,7);g.fillStyle='#2A1508';g.fill();g.clip();const lw=54,lh=lw*IM.logoC.height/IM.logoC.width;g.drawImage(IM.logoC,px+pw/2-lw/2,py+102-lh/2,lw,lh);g.restore();
+  text('Kafneo Obsessors',px+pw/2,py+158,'800 24px Figtree','#2A1508','center');text('5 members',px+pw/2,py+178,'500 16px Figtree','#9C8A78','center'); 
+  text('Today 8:02 AM',px+pw/2,py+222,'600 18px Figtree','#9C8A78','center');
+  return {px,py,pw,ph}}
+function chat(t=99){const {px,py,pw,ph}=phoneUI(t); let y=py+250;
+  CHAT.forEach(([side,who,msg],i)=>{const t0=.4+i*.85; if(t<t0) return; const out=side==='out';
+    if(!out&&who){text(who,px+92,y+2,'700 17px Figtree','#9C8A78');y+=10}
+    const typing=t<t0+.45&&!out; g.font='600 27px Figtree'; const tw=typing?66:g.measureText(msg).width, bw=tw+46, bh=58;
+    const bx=out?px+pw-28-bw:px+80, k=E.back(seg(t,t0,t0+.25));
+    if(!out){g.save();g.beginPath();g.arc(px+50,y+bh-24,22,0,7);g.fillStyle=who==='Tasha'?'#E2AA52':'#1E5A43';g.fill();text(who[0],px+50,y+bh-15,'800 22px Figtree','#FAF6EE','center');g.restore()}
     g.save();g.translate(bx+(out?bw:0),y+bh);g.scale(k,k);g.translate(-(bx+(out?bw:0)),-(y+bh));
-    g.fillStyle=out?'#B51F3B':'#ECE3D4';rr(bx,y,bw,bh,32);g.fill();
-    if(typing){for(let d=0;d<3;d++){g.fillStyle=`rgba(90,70,55,${.4+.5*sq(((t*3)-d*.25)%1)})`;g.beginPath();g.arc(bx+26+d*20,y+32,6,0,7);g.fill()}}
-    else text(msg,bx+26,y+42,'600 30px Figtree',out?'#FAF6EE':'#2A1508');
-    g.restore(); y+=bh+22});
-  const tc=.4+CHAT.length*.85; if(t>=tc){const k=E.back(seg(t,tc,tc+.45)); const cw=300,ch=300, cx=px+pw-40-cw, cy=y;
-    g.save();g.translate(cx+cw,cy);g.scale(k,k);g.translate(-(cx+cw),-cy);g.save();rr(cx,cy,cw,ch,28);g.clip();g.drawImage(IM.coquito_post,cx,cy,cw,ch);g.restore();g.restore()}}
+    g.fillStyle=out?'#B51F3B':'#FFFFFF';g.shadowColor='rgba(42,21,8,.10)';g.shadowBlur=8;g.shadowOffsetY=2;rr(bx,y,bw,bh,29);g.fill();g.shadowColor='transparent';
+    if(typing){for(let d=0;d<3;d++){g.fillStyle=`rgba(90,70,55,${.35+.5*sq(((t*3)-d*.25)%1)})`;g.beginPath();g.arc(bx+24+d*18,y+29,6,0,7);g.fill()}}
+    else text(msg,bx+23,y+38,'600 27px Figtree',out?'#FAF6EE':'#2A1508');
+    g.restore();
+    // a heart reaction lands on the last line
+    if(i===4&&t>t0+.7){const rk=E.back(seg(t,t0+.7,t0+1));g.save();g.translate(bx-4,y-2);g.scale(rk,rk);g.fillStyle='#FFFFFF';g.beginPath();g.arc(0,0,22,0,7);g.fill();
+      g.fillStyle='#B51F3B';g.beginPath();g.moveTo(0,8);g.bezierCurveTo(-16,-4,-8,-16,0,-7);g.bezierCurveTo(8,-16,16,-4,0,8);g.fill();g.restore()}
+    y+=bh+16});
+  const tc=.4+CHAT.length*.85; if(t>=tc){const k=E.back(seg(t,tc,tc+.45)), cw=250, cx=px+pw-28-cw, cy=y;
+    g.save();g.translate(cx+cw,cy);g.scale(k,k);g.translate(-(cx+cw),-cy);g.save();rr(cx,cy,cw,cw,26);g.clip();g.drawImage(IM.coquito_post,cx,cy,cw,cw);g.restore();g.restore();
+    if(t>=tc+.6){g.save();g.globalAlpha=seg(t,tc+.6,tc+.9);text('Read 8:04 AM',px+pw-30,cy+cw+28,'600 16px Figtree','#9C8A78','right');g.restore()}}
+  g.restore()}
 // ---------- CLIP: download with a cursor ----------
 const tmp=document.createElement('canvas'),tg=tmp.getContext('2d');
 function pixel(img,block){if(block<=1){g.imageSmoothingEnabled=true;g.drawImage(img,0,0,S,S);return}const n=Math.max(2,Math.round(S/block));tmp.width=n;tmp.height=n;tg.drawImage(img,0,0,n,n);g.imageSmoothingEnabled=false;g.drawImage(tmp,0,0,n,n,0,0,S,S);g.imageSmoothingEnabled=true}
@@ -126,7 +147,7 @@ function download(t){const src=did==='lineup'?IM.lineup_post:IM[did+'_post'];
     if(t<2.05){const hover=move>.95?1:0; g.save();g.translate(bx,by);g.scale(1-press*.06,1-press*.06);g.fillStyle=hover?'#9A1530':'#B51F3B';rr(-220,-44,440,88,44);g.fill();text('Download HD   3.2 MB',0,11,'800 30px Figtree','#FAF6EE','center');g.restore()}
     else{g.fillStyle='#E9DFC8';rr(x+60,y+132,w-120,22,11);g.fill();g.fillStyle='#B51F3B';rr(x+60,y+132,(w-120)*E.out(ld),22,11);g.fill();text(`${(3.2*E.out(ld)).toFixed(1)} of 3.2 MB`,S/2,y+198,'600 24px Figtree','#5C2E0F','center')}
     g.restore()}
-  if(done){const u=t-3.6;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.75*(1-seg(u,.15,.9));const w=lerp(300,1500,E.out(seg(u,0,.6)));g.drawImage(IM.sparkle,S/2-w/2,S/2-w/2,w,w);g.restore()}
+  if(false){const u=t-3.6;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.75*(1-seg(u,.15,.9));const w=lerp(300,1500,E.out(seg(u,0,.6)));g.drawImage(IM.sparkle,S/2-w/2,S/2-w/2,w,w);g.restore()}
   // the cursor glides in, clicks, then drifts away
   const cx=lerp(S*.86,bx+40,move)+(t>2.2?E.io(seg(t,2.2,3))*120:0), cy=lerp(S*1.04,by+6,move)+(t>2.2?E.io(seg(t,2.2,3))*260:0);
   if(t<3.2) cursor(cx,cy,press)}
@@ -150,7 +171,7 @@ const foil=document.createElement('canvas');foil.width=S;foil.height=S;const fg=
 function scratchPath(p){// a zigzag across the card
   const pts=[];const n=Math.floor(p*14*24);for(let i=0;i<=n;i++){const s=i/24,row=Math.floor(s),f=s-row,dir=row%2?-1:1;pts.push([S/2+dir*(f-.5)*640,300+row*36+f*36])}return pts}
 function scratch(t){const post=IM[did+'_post'];
-  tile(IM[did+'_pat'],360,1,'rgba(0,0,0,.25)');
+  cover(IM.flat,0,0,S,S); g.fillStyle='rgba(30,14,6,.35)';g.fillRect(0,0,S,S);
   const cx=S/2-340,cy=250,cw=680,chh=680;
   g.save();rr(cx,cy,cw,chh,30);g.clip();g.drawImage(post,cx,cy,cw,chh);g.restore();
   // foil layer, scratched away along the path
