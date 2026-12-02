@@ -13,3 +13,13 @@ Using the attached photo only as the reference for the shape of the clear plasti
 ## Keep or bin
 
 Keep only if the cup and the label are blank, nothing is cropped at the top of the cream or the bottle cap, and the backdrop reads as painted canvas, not a gradient.
+
+## The pour shots (in the style of the hot honey and chili oil post)
+
+**3. Sorrel, bottle and jar**, save as `pour_sorrel_jars`. No attachment.
+
+A photorealistic macro product photograph on a seamless saturated sorrel red backdrop (#B51F3B), the same red filling the whole frame. Top right, a tall glass bottle of dark ruby sorrel concentrate hangs upside down, its open neck pointing down, a single thick glossy stream of sorrel falling from it in a long drip that ends in a fat round droplet. Bottom left, an open glass jar of sorrel concentrate packed with whole dried sorrel flowers, cloves and a strip of orange peel suspended in the ruby liquid, the jar mouth catching the light. Top left, a gold spoon tipped downward, heaped with glossy sorrel syrup and a few sorrel flowers, a long drip falling from its tip. Both containers wear plain blank cream paper labels with a thin deep red border and no lettering. Strong backlight so the sorrel glows ruby and amber where the light passes through, tiny sparkling highlights on the glass, the drips and the droplets, crisp detail, rich and glossy. No text, no letters, no numbers, no logos anywhere. Vertical 4:5.
+
+**4. Sorrel pour into the drink**, save as `pour_sorrel_cup`. Attach **coquito-latte-REAL.png**.
+
+Using the attached photo only as the reference for the shape of the clear plastic cup, create a photorealistic macro product photograph on a seamless saturated sorrel red backdrop (#B51F3B). Above, a glass bottle of dark ruby sorrel concentrate hangs upside down at the top of the frame, pouring one thick glossy ruby stream straight down into the clear plastic cup below, the stream splashing into a sparkling sorrel spritzer full of clear ice and rising bubbles, a curl of orange peel and a few cloves on top. Beside the cup, a small open glass jar of sorrel with whole dried sorrel flowers inside, and a few loose sorrel flowers and cloves on the surface. The bottle and jar wear plain blank cream paper labels with a thin deep red border and no lettering. Leave the front of the cup plain, with no sticker, label, logo or text. Strong backlight so the sorrel glows ruby where the light passes through, sparkling highlights on the glass, the stream, the ice and the bubbles. No text, no letters, no numbers, no logos anywhere. Vertical 4:5.
