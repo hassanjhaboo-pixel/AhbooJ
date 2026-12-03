@@ -4,20 +4,28 @@ import os, sys, math, subprocess
 from PIL import Image, ImageDraw, ImageFilter
 import mirror as M
 REAL = os.path.join(M.K, 'scenes', 'mirrors', 'real')
-# key: (left edge of the square crop as a share of the spare width, logo on light?)
-CROP = {'sorrel': (.52, False)}
-def frame(key, zoom=1.0):
-    im = Image.open(os.path.join(REAL, f'mirror_{key}.jpg')).convert('RGB'); w, h = im.size; s = min(w, h)
-    fx, light = CROP[key]; x0 = (w - s) * fx
-    cs = s / zoom; cx, cy = x0 + s / 2, s / 2
+# key: (crop centre x, crop centre y as shares of the photo, zoom, logo on light?, drink for the name and line or None for pairs)
+CROP = {'sorrel': (.505, .5, 1.0, False, 'sorrel'),
+        'sorrelmatcha': (.5, .5, 1.0, False, 'sorrelmatcha'),
+        'peppermint': (.47, .5, 1.05, False, 'peppermint'),
+        'pair_sorrelmatcha_sorrel': (.5, .5, 1.0, False, None),
+        'pair_sorrel_dulce': (.47, .52, 1.07, False, None)}
+NAME = dict(M.NAME, sorrelmatcha='Sorrel Matcha', peppermint='Peppermint\nMocha')  # two lines where the reflection sits close
+LINES = dict(M.LINES, sorrelmatcha='ruby sorrel under matcha green.')
+def frame(key, push=1.0):
+    im = Image.open(os.path.join(REAL, f'mirror_{key}.jpg')).convert('RGB'); w, h = im.size
+    fx, fy, zoom, light, drink = CROP[key]
+    cs = min(w, h) / (zoom * push); cx = min(max(fx * w, cs / 2), w - cs / 2); cy = min(max(fy * h, cs / 2), h - cs / 2)
     im = im.crop((int(cx - cs / 2), int(cy - cs / 2), int(cx + cs / 2), int(cy + cs / 2))).resize((M.S, M.S), Image.LANCZOS).convert('RGBA')
     lg = Image.open(os.path.join(M.K, 'logo', 'logo-on-light.png' if light else 'logo-cream.png')).convert('RGBA'); lg.thumbnail((92, 120))
     im.alpha_composite(lg, (M.S - lg.width - 52, 46))
-    ink = (42, 21, 8) if light else (250, 246, 238)
-    sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); sd = ImageDraw.Draw(sh)
-    sd.text((58, M.S - 112), M.NAME[key], font=M.FR(46), fill=(20, 10, 4, 130)); sd.text((60, M.S - 54), M.LINES[key], font=M.FG(26, 600), fill=(20, 10, 4, 130))
-    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)))
-    d = ImageDraw.Draw(im); d.text((56, M.S - 116), M.NAME[key], font=M.FR(46), fill=ink); d.text((58, M.S - 58), M.LINES[key], font=M.FG(26, 600), fill=ink)
+    if drink:
+        ink = (42, 21, 8) if light else (250, 246, 238)
+        sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); sd = ImageDraw.Draw(sh)
+        ny = M.S - 116 - 52 * NAME[drink].count('\n')
+        sd.multiline_text((58, ny + 4), NAME[drink], font=M.FR(46), spacing=6, fill=(20, 10, 4, 130)); sd.text((60, M.S - 54), LINES[drink], font=M.FG(26, 600), fill=(20, 10, 4, 130))
+        im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)))
+        d = ImageDraw.Draw(im); d.multiline_text((56, ny), NAME[drink], font=M.FR(46), spacing=6, fill=ink); d.text((58, M.S - 58), LINES[drink], font=M.FG(26, 600), fill=ink)
     return im.convert('RGB')
 for key in (sys.argv[1:] or CROP):
     frame(key).save(os.path.join(M.OUT, f'mirror-real-{key}.jpg'), quality=94); print('still', key)
