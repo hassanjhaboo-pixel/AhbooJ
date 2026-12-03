@@ -2,13 +2,13 @@
 
 One feed post a day, alternating stills and clips. All of these are square and silent except the Reel. When you post a clip, add a trending sound in the app if you want one.
 
-Files: the Reel is in `kafneo-xmas-the-ask/out`, the carousel and the `hook-` stills are in `kafneo-xmas-rollout/out`, and everything else is in `kafneo-xmas-rollout/out/social`.
+Files: everything is in the Drive folder Kafneo Christmas - FINALS. In the repo, the Reel is in `kafneo-xmas-the-ask/out`, the carousel, `post-` and `hook-` stills are in `kafneo-xmas-rollout/out`, the this-or-that slides in `kafneo-xmas-rollout/out/thisorthat`, and everything else in `kafneo-xmas-rollout/out/social`.
 
 | Date | Day | Format | File | Caption |
 |---|---|---|---|---|
 | 3 Dec | Thu | Reel | FINAL-reel-1080x1920.mp4 (has the song) | Christmas is pouring at Kafneo. Five new drinks, hot or iced. Which one first? |
 | 4 Dec | Fri | Carousel | carousel-1 to 7 | Swipe through Christmas. Five drinks, one for every mood. |
-| 5 Dec | Sat | Clip | clip-five-drinks.mp4 | Five Christmas drinks. Which one stopped you? |
+| 5 Dec | Sat | Carousel | thisorthat slide-1 to 7 | This or that, Christmas edition. Comment your answers, all six. |
 | 6 Dec | Sun | Still | hook-which-one.jpg | Which one are you? Tag your people. |
 | 7 Dec | Mon | Clip | clip-download-lineup.mp4 | Downloading Christmas. All five of it. |
 | 8 Dec | Tue | Still | still-quote-coquito.jpg | Christmas doesn't come in a bottle anymore. Coquito Latte. |
