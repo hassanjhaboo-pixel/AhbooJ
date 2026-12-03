@@ -29,6 +29,9 @@ def cup(k, height=None, width=None):
     im = Image.open(K + 'drinks/' + DRINK[k] + '.png').convert('RGBA')
     if width: height = int(im.height * width / im.width)
     return im.resize((int(im.width * height / im.height), height), Image.LANCZOS)
+def body(k, im):
+    """shift so the cup body, not the image box, sits on the centre line: the handle pulls the hot cup left and the jar right"""
+    return int(im.width * (.057 if k.endswith('H') else -.11))
 def place(canvas, im, cx, bottom, clip):
     """paste with a soft contact shadow, clipped to one half"""
     layer = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
@@ -56,7 +59,7 @@ def split(left, right, seam=.5):
     c.paste(mottled(sx, H, lbg, hash(lt) % 999), (0, 0)); c.paste(mottled(W - sx, H, rbg, hash(rt) % 999), (sx, 0))
     for k, w, y, x0, x1 in ((lk, lw, ly, 0, sx), (rk, rw, ry, sx, W)):
         im = cup(k, width=w) if k.endswith('H') else cup(k, height=w)
-        place(c, im, (x0 + x1) / 2 + (40 if k.endswith('H') and x0 == 0 else -40 if k.endswith('H') else 0), y, (x0, 0, x1, H))
+        place(c, im, (x0 + x1) / 2 + body(k, im), y, (x0, 0, x1, H))
     giant(c, 'OR', sx, H * .5, 470)
     d = ImageDraw.Draw(c); label(d, rt, W - 70, 210, anchor_right=True); label(d, lt, 70, H - 290)
     return c
@@ -67,15 +70,15 @@ x = (cov.width - W) // 2 + 120; c = cov.crop((x, 0, x + W, H)).convert('RGBA')
 c.alpha_composite(Image.new('RGBA', (W, H), (20, 8, 2, 70)))
 giant(c, 'KAFNEO', W / 2, H * .52, 330); d = ImageDraw.Draw(c); label(d, 'THIS', W - 150, H * .38, anchor_right=True, size=46); label(d, 'OR THAT', 150, H * .6, size=46)
 slides.append(c)
-slides.append(split(('coquitoH', (28, 74, 55), 'HOT', 760, H * .78), ('coquito', (214, 196, 168), 'ICED', 1000, H * .93)))
-slides.append(split(('dulce', (110, 22, 34), 'SWEET TOOTH', 1000, H * .93), ('bayleafH', (30, 60, 48), 'CURIOUS', 760, H * .8)))
-slides.append(split(('peppermint', (222, 200, 190), 'COFFEE', 1000, H * .93), ('sorrel', (24, 66, 50), 'NO COFFEE', 860, H * .9)))
-slides.append(split(('dulceH', (120, 70, 40), 'CREAMY', 760, H * .8), ('sorrel', (140, 24, 44), 'FIZZY', 860, H * .9)))
-slides.append(split(('peppermintH', (150, 26, 42), 'CLASSIC', 760, H * .8), ('bayleaf', (196, 140, 62), 'SOMETHING NEW', 1000, H * .93)))
+slides.append(split(('coquitoH', (28, 74, 55), 'HOT', 540, H * .78), ('coquito', (214, 196, 168), 'ICED', 940, H * .93)))
+slides.append(split(('dulce', (110, 22, 34), 'SWEET TOOTH', 940, H * .93), ('bayleafH', (30, 60, 48), 'CURIOUS', 540, H * .78)))
+slides.append(split(('peppermint', (222, 200, 190), 'COFFEE', 940, H * .93), ('sorrel', (24, 66, 50), 'NO COFFEE', 900, H * .92)))
+slides.append(split(('dulceH', (120, 70, 40), 'CREAMY', 540, H * .78), ('sorrel', (140, 24, 44), 'FIZZY', 900, H * .92)))
+slides.append(split(('peppermintH', (150, 26, 42), 'CLASSIC', 540, H * .78), ('bayleaf', (196, 140, 62), 'SOMETHING NEW', 940, H * .93)))
 # 7: the close, every drink on a mottled red with the ask
 c = mottled(W, H, (128, 22, 38), 7).convert('RGBA')
 for i, k in enumerate(['coquito', 'bayleaf', 'dulce', 'peppermint', 'sorrel']):
-    im = cup(k, height=470 if k != 'sorrel' else 410); place(c, im, 130 + i * 205, H * .93, (0, 0, W, H))
+    im = cup(k, height=430); place(c, im, 125 + i * 207 + body(k, im), H * .93, (0, 0, W, H))
 giant(c, 'PICK YOUR SIDES', W / 2, H * .25, 150); d = ImageDraw.Draw(c)
 d.text((W / 2, H * .25 + 120), 'comment your answers. Christmas at Kafneo.', font=FG(32, 600), fill=CREAM, anchor='mm')
 slides.append(c)

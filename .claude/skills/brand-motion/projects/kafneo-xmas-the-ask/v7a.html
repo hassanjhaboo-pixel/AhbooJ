@@ -10,7 +10,7 @@ canvas{position:absolute;inset:0}
 .t{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
 .name{font:900 var(--nm)/0.92 "Fraunces",serif;letter-spacing:-.01em}
 .word{font:900 var(--wd)/0.92 "Fraunces",serif;letter-spacing:-.015em}
-.chip{font:800 var(--ch)/1 Figtree,sans-serif;letter-spacing:.06em;padding:.45em .85em;border-radius:999px}
+.chip{font:800 var(--ch)/1 Figtree,sans-serif;letter-spacing:.22em}
 .line{font:600 var(--bb)/1.15 Figtree,sans-serif;letter-spacing:.005em}
 .bub{font:700 var(--bb)/1 Figtree,sans-serif;background:#FAF6EE;color:#5C2E0F;padding:.55em .9em;border-radius:1.2em;box-shadow:0 14px 30px rgba(30,15,6,.3)}
 .ph{font:600 22px/1 Archivo;background:#2A1508;color:#FAF6EE;padding:8px 12px;border-radius:8px}
@@ -86,9 +86,10 @@ const geoC=new THREE.PlaneGeometry(1,1), geoB=new THREE.PlaneGeometry(1,1).trans
 const pool={},used={};
 // additive that leaves the canvas alpha alone, so black-background glows add light over the CSS stage
 function addMat(m,add){if(add){m.blending=THREE.CustomBlending;m.blendEquation=THREE.AddEquation;m.blendSrc=THREE.SrcAlphaFactor;m.blendDst=THREE.OneFactor;m.blendSrcAlpha=THREE.ZeroFactor;m.blendDstAlpha=THREE.OneFactor}return m}
+const HOTW=1.34, JAR={coquito:1.2,drBay:1.2,drMint:1.2,drSorrel:1.1,drDul:1.2};
 function spr(k,o){const key=k+(o.bottom?'|b':'')+(o.add?'|a':''); const arr=pool[key]||(pool[key]=[]); const i=used[key]||0; used[key]=i+1;
   let m=arr[i]; if(!m){m=new THREE.Mesh(o.bottom?geoB:geoC,addMat(new THREE.MeshBasicMaterial({map:TEX[k],transparent:true,depthWrite:false,side:THREE.DoubleSide}),o.add));arr.push(m);scene.add(m)}
-  const im=IMG[k]; const w=(o.w||200)*(o.fixed||o.bottom?1:(SZ[k.replace('_soft','')]||1)), h=w*im.height/im.width;
+  const im=IMG[k]; const w=(o.w||200)*(o.fixed||o.bottom?(o.bottom&&!o.raw?JAR[k]||1:1):(SZ[k.replace('_soft','')]||1)), h=w*im.height/im.width;
   m.visible=(o.a??1)>0.002; m.material.opacity=cl(o.a??1); m.material.fog=o.fog!==false; m.renderOrder=o.ro||0; m.material.color.set(o.tint||0xffffff);
   m.position.set(o.x||0,o.y||0,o.z||0);
   if(o.fixed){m.rotation.set(o.rx||0,o.ry||0,o.rz||0)} else {m.quaternion.copy(cam.quaternion); if(o.yaw) m.rotateY(o.yaw); if(o.rz) m.rotateZ(o.rz)}
@@ -116,7 +117,7 @@ function buildMugs(){
   mk('mint','#4A2416',(c,w,h)=>{},true);
 }
 const HOT={coq:'hotCoq',bay:'hotBay',mint:'hotMint',dul:'hotDul'};
-function mug(name,o){const sc=(o.s||LY.mugS)/LY.mugS*(o.pop??1); return spr(HOT[name],{x:o.x||0,y:o.y??LY.floor,z:o.z||0,w:LY.cupW*1.6*sc,bottom:true});}
+function mug(name,o){const sc=(o.s||LY.mugS)/LY.mugS*(o.pop??1); return spr(HOT[name],{x:o.x||0,y:o.y??LY.floor,z:o.z||0,w:LY.cupW*HOTW*sc,bottom:true});}
 function mug3d(name,o){const g=MUG[name];g.visible=true;const s=o.s||LY.mugS;g.scale.setScalar(s*(o.pop??1));g.position.set(o.x||0,(o.y??LY.floor)+.88*s*(o.pop??1),o.z||0);
   g.rotation.set(o.rx||.18,o.ry??-.5,o.rz||0);return g}
 let CUBE;
@@ -177,11 +178,12 @@ function SH1(t){ // k1-k2 smash out
 }
 function pairCenter(){return{x:LY.px,y:LY.floor+200}}
 // overhead latte: the photo's foam, rebuilt as a top view, crossfades in as the camera tips straight down
-const TOPS={coq:{k:'topCoq',rim:236},bay:{k:'topBay',rim:229}};
-function diveCam(dive,mx,name,base){const tp=TOPS[name]; const ty=LY.floor+tp.rim;
-  setCam({a:lerp(base.a||0,0,dive),e:lerp(base.e||.08,1.55,E.io(dive)),d:lerp(base.d||D,330,E.in(dive)),tx:lerp(0,mx,dive),ty:lerp(base.ty||60,ty,dive),roll:lerp(base.roll||0,0,dive)});
+// rim height above the floor, rim centre offset and rim width, all as fractions of the mug sprite width (the handle pushes the cup left)
+const TOPS={coq:{k:'topCoq',ry:(1099-346)/1400,dx:-.0564,wf:.886},bay:{k:'topBay',ry:(1103-332)/1400,dx:-.0568,wf:.886}};
+function diveCam(dive,mx,name,base){const tp=TOPS[name], mw=LY.cupW*HOTW; const ty=LY.floor+tp.ry*mw, tx=mx+tp.dx*mw;
+  setCam({a:lerp(base.a||0,0,dive),e:lerp(base.e||.08,1.55,E.io(dive)),d:lerp(base.d||D,330,E.in(dive)),tx:lerp(0,tx,dive),ty:lerp(base.ty||60,ty,dive),roll:lerp(base.roll||0,0,dive)});
   return ty}
-function topView(name,mx,ty,k){if(k<=0) return; spr(TOPS[name].k,{x:mx,y:ty,z:0,w:LY.cupW*1.6*.855,a:k,fixed:true,rx:-Math.PI/2,ro:3,fog:false})}
+function topView(name,mx,ty,k){if(k<=0) return; const tp=TOPS[name], mw=LY.cupW*HOTW; spr(tp.k,{x:mx+tp.dx*mw,y:ty,z:0,w:mw*tp.wf,a:k,fixed:true,rx:-Math.PI/2,ro:3,fog:false})}
 // one big piece that crosses right in front of the lens: the in-your-face moment of a scene
 function lensPass(t,t0,dur,k,o={}){const p=seg(t,t0,t0+dur); if(p<=0||p>=1) return;
   spr(k+(o.soft&&TEX[k+'_soft']?'_soft':''),{x:lerp(o.x0??-1300,o.x1??1300,E.io(p)),y:lerp(o.y0??-80,o.y1??120,p),z:o.z??520,w:o.w??520,rz:p*(o.spin??2)})}
@@ -365,8 +367,8 @@ function SH24(t){ // k24-k29 logo assembles in depth
 // ---------- per-frame text helpers ----------
 function nameTxt(html,color,k,on){NAMECOL=color;const x=VERT?W/2:110, y=VERT?LY.nameY:LY.nameY; txt('name','name',html,{x,y,ax:VERT?.5:0,ay:VERT?0:1,color,s:k.s,r:k.r,a:on?k.a:0})}
 function chips(t,t0,dx,which,col){ if(t<t0) return; const k=E.back(seg(t,t0,t0+.3)); const yl=LY.floor-55;
-  const X=LY.px; if(which!=='sorrel'){const [hx,hy]=proj(X-dx,yl,0); txt('chH','chip','HOT',{x:hx,y:hy,ax:.5,color:C.cream,bg:C.brown,s:k});}
-  const [ix,iy]=proj(X+dx,yl,0); txt('chI','chip',which==='sorrel'?'ICED':'ICED',{x:ix,y:iy,ax:.5,color:C.cream,bg:C.sorrel,s:k});}
+  const X=LY.px; if(which!=='sorrel'){const [hx,hy]=proj(X-dx,yl,0); txt('chH','chip','HOT',{x:hx,y:hy,ax:.5,color:NAMECOL,s:k});}
+  const [ix,iy]=proj(X+dx,yl,0); txt('chI','chip',which==='sorrel'?'ICED ONLY':'ICED',{x:ix,y:iy,ax:.5,color:NAMECOL,s:k});}
 let NAMECOL='#5C2E0F';
 function bubble(t,t0,t1,s){ if(t<t0||t>t1) return; const k=E.out(seg(t,t0,t0+.45));
   txt('line','line',s,{x:VERT?W/2:114,y:VERT?LY.nameY+200:H-96,ax:VERT?.5:0,ay:0,color:NAMECOL,clipR:lerp(100,0,k),a:.92*(1-seg(t,t1-.15,t1))});}

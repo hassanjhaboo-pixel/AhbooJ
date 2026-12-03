@@ -203,7 +203,7 @@ function funHotIced(){const W=1080,H=1080,d=D[0];size(W,H);
   img(stage,'ingredients/float_ice.png',{width:'90px',left:W*.56+'px',top:H*.74+'px',transform:'rotate(40deg)',zIndex:6});
   hotAt(stage,d.hot,W*.25,H*.8,W*.44,4); cupAt(stage,d.iced,W*.75,H*.86,H*.52,4);
   // the badge where the two worlds meet
-  const bd=el('div','ab',{left:W/2-78+'px',top:H*.44+'px',width:'156px',height:'156px',borderRadius:'50%',background:'#2A1508',border:'6px solid #E2AA52',zIndex:9,display:'flex',alignItems:'center',justifyContent:'center',color:'#FAF6EE',font:'900 64px/1 Fraunces,serif'},'or'); stage.appendChild(bd);
+  const bd=el('div','ab',{left:W/2-120+'px',top:H*.42+'px',width:'240px',textAlign:'center',zIndex:9,color:'#FAF6EE',font:'900 150px/1 Fraunces,serif',textShadow:'0 6px 28px rgba(20,8,2,.55)'},'or'); stage.appendChild(bd);
   stage.appendChild(el('div','ab',{left:0,width:W/2+'px',top:'54px',textAlign:'center',color:'#FAF6EE',font:'900 96px/1 Fraunces,serif',zIndex:8},'Hot'));
   stage.appendChild(el('div','ab',{left:W/2+'px',width:W/2+'px',top:'54px',textAlign:'center',color:'#1B3F4C',font:'900 96px/1 Fraunces,serif',zIndex:8},'Iced'));
   // the sign-off splits across the two worlds, plain type on each side
@@ -220,9 +220,10 @@ const [kind,idx]=v.split('-'); const n=+idx;
 ({post:()=>n>=5?postLineup():post(D[n],n),feature:()=>n>=5?featureLineup():feature(D[n],n),board,carousel,fun:()=>[funWhich,funThisThat,funBay,funHotIced,funTag][n]()})[kind]();
 // every iced cup photo is framed a little differently, so equal heights gave unequal cups.
 // Resize each one so the cup's base is the same width, keeping its bottom on the same line.
-const BWF={'coquito-latte':.598,'iced_bayleaf':.669,'iced_dulce':.668,'iced_peppermint':.668,'iced_sorrel':.670};
+// body width just above the base, as a share of the cutout width, measured on the Kafneo mason jars (handle excluded)
+const BWF={'coquito-latte':.703,'iced_bayleaf':.732,'iced_dulce':.738,'iced_peppermint':.737,'iced_sorrel':.723};
 function evenCups(){document.querySelectorAll('img.cup').forEach(im=>{const k=Object.keys(BWF).find(k=>im.src.includes('/drinks/'+k+'.png'));if(!k||!im.style.height)return;
-  const h=parseFloat(im.style.height),floor=parseFloat(im.style.top)+h,w=h*.36/BWF[k],nh=w*im.naturalHeight/im.naturalWidth;
+  const h=parseFloat(im.style.height),floor=parseFloat(im.style.top)+h,w=h*.48/BWF[k],nh=w*im.naturalHeight/im.naturalWidth;
   im.style.height=nh+'px';im.style.top=(floor-nh)+'px'})}
 window.ready=Promise.all([document.fonts.load('900 100px Fraunces'),document.fonts.load('600 30px Figtree'),...[...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))]).then(evenCups);
 </script></body></html>

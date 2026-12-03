@@ -1,5 +1,5 @@
 """Scrollable lookbook of every Christmas post, clip frame, carousel, menu screen and the print menu, each with its caption.
-python3 lookbook.py  ->  out/lookbook/Kafneo-Christmas-Post-Lookbook.pdf (kept under 4 MB so it uploads to Drive in one go)"""
+python3 lookbook.py  ->  out/lookbook/Kafneo-Christmas-Post-Lookbook.pdf (kept under 3 MB so it uploads to Drive in one go)"""
 import os, re, subprocess
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
@@ -56,6 +56,8 @@ st = Image.open(O + 'kafneo-xmas-carousel.png').convert('RGB'); st = st.resize((
 p = Image.new('RGB', (W, st.height + 170), CREAM); p.paste(st, (50, 50)); d = ImageDraw.Draw(p)
 d.text((50, st.height + 80), 'The whole swipe: seven slides at 1080 x 1350', font=F(28, 800), fill=INK); d.text((50, st.height + 120), 'Caption: ' + cap.get('carousel-1', ''), font=F(22, 500), fill=MUTE); pages.append(p)
 for i in range(1, 8): pages.append(card(O + f'kafneo-xmas-carousel-{i}.jpg', f'Slide {i}', 'x'))
+pages.append(head('This or that carousel'))
+for i in range(1, 8): pages.append(card(f'out/thisorthat/slide-{i}.jpg', f'Slide {i}', 'x'))
 pages.append(head('Short clips (silent, one frame shown)'))
 clips = sorted(f for f in os.listdir(LB) if f.startswith('_clip'))
 for i in range(0, len(clips), 2):
@@ -73,7 +75,8 @@ pages.append(head('Print table menu'))
 pages.append(card('../kafneo-xmas-menu/out/kafneo-xmas-table-menu_FINAL_no-prices_preview.jpg', 'Table menu, US Letter (prices go in once confirmed)', 'x'))
 out = LB + 'Kafneo-Christmas-Post-Lookbook.pdf'
 # PIL writes each page as a JPEG inside the PDF; drop quality until it fits one Drive upload
-for q in (70, 60, 50, 42):
+pages = [p.resize((int(p.width * .8), int(p.height * .8)), Image.LANCZOS) for p in pages]  # 800 px wide still reads fine on a phone
+for q in (70, 60, 50, 42, 36, 30):
     pages[0].save(out, save_all=True, append_images=pages[1:], resolution=120, quality=q)
-    if os.path.getsize(out) < 4.0e6: break
+    if os.path.getsize(out) < 3.0e6: break
 print(len(pages), 'pages', round(os.path.getsize(out) / 1e6, 2), 'MB at quality', q)

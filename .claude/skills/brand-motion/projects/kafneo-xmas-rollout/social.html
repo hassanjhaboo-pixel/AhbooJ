@@ -47,8 +47,9 @@ function quote(){const P=IM[did+'_pat'];
   // a solid card for the words, on the left half
   g.fillStyle=D.paper;g.fillRect(0,0,S*.54,S);
   g.fillStyle=D.acc;g.fillRect(S*.54-6,0,6,S);
-  const img=IM[did+'_iced']; const h=S*1.32; const w=h*img.width/img.height;
-  g.save();g.shadowColor='rgba(20,8,2,.45)';g.shadowBlur=60;g.shadowOffsetX=-18;g.drawImage(img,S*.56,S*1.06-h,w,h);g.restore();
+  const img=IM[did+'_iced']; const h=S*1.2; const w=h*img.width/img.height;
+  // the card cuts the jar down the middle: its body centre (61% across, the handle is on the left) sits on the card edge
+  g.save();g.beginPath();g.rect(S*.54,0,S*.46,S);g.clip();g.shadowColor='rgba(20,8,2,.45)';g.shadowBlur=60;g.shadowOffsetX=-18;g.drawImage(img,S*.54-w*.5,S*1.04-h,w,h);g.restore();
   const light=D.ink!=='#FAF6EE';
   text('“',70,250,'900 220px Fraunces',D.acc);
   let fs=76; g.font=`900 ${fs}px Fraunces`; while(fs>52&&Math.max(...D.quote.split(' ').map(w=>g.measureText(w).width))>460){fs-=2;g.font=`900 ${fs}px Fraunces`}

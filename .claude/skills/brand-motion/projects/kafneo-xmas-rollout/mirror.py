@@ -15,7 +15,7 @@ CUP = {'coquito': 'coquito-latte', 'bayleaf': 'iced_bayleaf', 'dulce': 'iced_dul
        'coquitoH': 'hot_coquito', 'bayleafH': 'hot_bayleaf', 'dulceH': 'hot_dulce', 'peppermintH': 'hot_peppermint'}
 NAME = {'coquito': 'Coquito Latte', 'bayleaf': 'Brown Sugar Bay Leaf Latte', 'dulce': 'Cinnamon Dulce Latte', 'peppermint': 'Peppermint Mocha', 'sorrel': 'Sorrel Spritzer'}
 # half height of each cup's round base, as a share of the cup's height (measured from the cutouts)
-BASE = {'coquito': .023, 'bayleaf': .074, 'dulce': .079, 'peppermint': .071, 'sorrel': .088}
+BASE = {'coquito': .105, 'bayleaf': .105, 'dulce': .105, 'peppermint': .105, 'sorrel': .105}  # Kafneo mason jars
 def cup(k): return Image.open(os.path.join(K, 'drinks', CUP[k] + '.png')).convert('RGBA')
 def sky(name, focus=0.5, zoom=1.0, dx=0.0):
     im = Image.open(os.path.join(K, 'scenes/mirrors', f'sky_{name}.jpg')).convert('RGB')
