@@ -41,3 +41,9 @@ Opening for every iced prompt: *Using the attached photo as the exact reference,
 ## Keep or bin
 
 Keep only if the cup or jar matches the real one (shape, rim, handle), the KAFNEO print on the jar is clean and readable, the background is clean white, and nothing is cropped.
+
+## Added 3 December: Sorrel Matcha (iced only)
+
+Attach **real_bayleaf_iced** (or the finished `real_sorrel_iced`) and use the iced opening above, then:
+
+**9. Sorrel Matcha, iced only**, save as `real_sorrelmatcha_iced`: a layered iced sorrel matcha over clear ice cubes. Deep dark ruby sorrel fills the bottom of the glass and grows lighter as it rises, softening through pink where it meets cold milk into a creamy white middle, then a vivid fresh green matcha layer at the top. The layers stay distinct with soft blended edges, not stirred together. Topped with a tall swirl of whipped cream dusted with fine bright green matcha powder. No orange slice, no cloves, no straw.
