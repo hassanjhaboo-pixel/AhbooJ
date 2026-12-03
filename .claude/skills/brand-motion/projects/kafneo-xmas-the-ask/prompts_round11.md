@@ -1,37 +1,43 @@
 # Kafneo Christmas: Gemini Prompt Pack, Round 11 (every drink in the real Kafneo glassware)
 
-Two steps. First polish your real Brown Sugar Bay Leaf photos into clean studio shots. Then use those polished shots as the reference for every other drink, so all of them sit in exactly the same glassware. Do one of each prompt per glass: the hot glass and the iced glass. The plain white background is on purpose: clear glass cuts out cleanly on white, and green would tint through it.
+The real glassware, from Hassan's photos of 3 December:
+- Hot: a plain white stackable porcelain cup, round handle, no saucer, served with heart latte art.
+- Iced: a square glass mason jar mug with a screw-thread rim, a thick clear glass handle, and the maroon Kafneo logo printed on the side.
 
-## Step 1: polish the real photos
+Two steps. Step 1 cleans up the real Bay Leaf photos into studio shots. Step 2 uses those clean shots as the template for every other drink, so all of them sit in exactly the same glassware. The plain white background is on purpose: clear glass cuts out cleanly on white, and green would show through it. Bin any result where the printed KAFNEO lettering on the mason jar comes out garbled.
 
-**1a. Bay Leaf, hot, polished**, save as `real_bayleaf_hot`. Attach **your hot bay leaf photo**.
+## Step 1: clean up the real photos
 
-Using the attached photo as the exact reference, keep the glassware exactly as it is: the same shape, size, thickness, rim, handle and any markings, the same camera angle and the same drink inside. Recreate it as a clean professional commercial beverage photograph: soft directional studio light from the front left, warm colour temperature, gentle highlights on the glass, crisp detail on the foam and latte art, a few dark brown sugar crystals on the foam and one glossy dried bay leaf resting beside the glass. Remove everything in the background and the surface, isolated on a plain pure white background with only a soft contact shadow, the whole glass in frame with space around it. Photorealistic. No text, no letters, no added logos, no people, no hands. Square 1:1.
+**1a. Bay Leaf, hot**, save as `real_bayleaf_hot`. Attach **your hot photo**.
 
-**1b. Bay Leaf, iced, polished**, save as `real_bayleaf_iced`. Attach **your iced bay leaf photo**.
+Using the attached photo as the exact reference, keep the cup exactly as it is: the same plain white stackable porcelain cup with the same round handle and no saucer, the same camera angle from slightly above, and the same latte with the same heart latte art. Recreate it as a clean professional commercial beverage photograph: soft directional studio light from the front left, warm colour temperature, a soft glossy highlight along the rim, crisp detail in the foam. Remove the counter and everything in the background, isolated on a plain pure white background with only a soft contact shadow under the cup, the whole cup in frame with space around it. Photorealistic. No text, no letters, no added logos, no people, no hands. Square 1:1.
 
-Using the attached photo as the exact reference, keep the glassware exactly as it is: the same shape, size, thickness, rim and any markings, the same camera angle and the same drink inside. Recreate it as a clean professional commercial beverage photograph: soft directional studio light from the front left, warm colour temperature, clear ice, fine condensation on the glass, deep caramel brown espresso cascading into the milk with ribbons of dark brown sugar syrup down the inside, a light tan cold foam on top dusted with brown sugar crystals, one glossy dried bay leaf on the foam. Remove everything in the background and the surface, isolated on a plain pure white background with only a soft contact shadow, the whole glass in frame with space around it. Photorealistic. No text, no letters, no added logos, no people, no hands. Square 1:1.
+**1b. Bay Leaf, iced**, save as `real_bayleaf_iced`. Attach **your iced photo**.
+
+Using the attached photo as the exact reference, keep the glass exactly as it is: the same square glass mason jar mug with the same screw-thread rim and thick clear handle, and the maroon Kafneo logo printed on the side kept exactly as it appears in the photo, the same camera angle and the same drink: a creamy iced latte over clear ice cubes, a dark layer of brown sugar syrup at the bottom, topped with a tall swirl of whipped cream drizzled with brown sugar syrup and sprinkled with brown sugar crystals. Recreate it as a clean professional commercial beverage photograph: soft directional studio light from the front left, warm colour temperature, fine condensation on the glass, crisp detail in the cream. Remove the counter and everything in the background, isolated on a plain pure white background with only a soft contact shadow under the glass, the whole glass in frame with space around it. Photorealistic. No text, no letters, no added logos beyond the one printed on the glass, no people, no hands. Square 1:1.
 
 ## Step 2: the other drinks in the same glassware
 
-Attach **real_bayleaf_hot** to every hot prompt and **real_bayleaf_iced** to every iced prompt. Every prompt starts with the same instruction, then names its drink.
+Attach **real_bayleaf_hot** to every hot prompt and **real_bayleaf_iced** to every iced prompt.
 
-Start of every prompt: *Using the attached photo as the exact reference, create a new drink photographed the same way: the same glassware with the same shape, size, thickness, rim and any markings, the same camera angle, the same soft studio lighting, isolated on the same plain pure white background with only a soft contact shadow and the whole glass in frame. Photorealistic commercial beverage photography, warm colour temperature. No text, no letters, no added logos, no people, no hands. Only the drink, the topping and the garnish change. The new drink is:*
+Opening for every hot prompt: *Using the attached photo as the exact reference, create a new drink photographed the same way: the same plain white stackable porcelain cup with the same round handle and no saucer, the same camera angle, the same soft studio lighting, isolated on the same plain pure white background with only a soft contact shadow and the whole cup in frame, nothing beside the cup. Photorealistic commercial beverage photography, warm colour temperature. No text, no letters, no logos, no people, no hands. Only the drink and its topping change. The new drink is:*
 
-**2. Coquito Latte, hot**, save as `real_coquito_hot`: a hot coquito latte with pale ivory microfoam and a simple rosetta, dusted with ground cinnamon and freshly grated nutmeg, a few toasted coconut flakes on the foam, one cinnamon stick beside the glass.
+Opening for every iced prompt: *Using the attached photo as the exact reference, create a new drink photographed the same way: the same square glass mason jar mug with the same screw-thread rim and thick clear handle, and the maroon Kafneo logo printed on the side kept exactly as it is, the same camera angle, the same soft studio lighting, fine condensation on the glass, isolated on the same plain pure white background with only a soft contact shadow and the whole glass in frame. Photorealistic commercial beverage photography, warm colour temperature. No other text, no added logos, no people, no hands. Only the drink and its topping change. The new drink is:*
 
-**3. Coquito Latte, iced**, save as `real_coquito_iced`: an iced coquito latte over clear ice, creamy ivory coconut milk with espresso marbling through it, a light dusting of cinnamon and nutmeg on top, fine condensation on the glass.
+**2. Coquito Latte, hot**, save as `real_coquito_hot`: a hot coquito latte with pale ivory microfoam and a simple heart latte art, dusted with ground cinnamon and freshly grated nutmeg, a few toasted coconut flakes on the foam.
 
-**4. Cinnamon Dulce Latte, hot**, save as `real_dulce_hot`: a hot cinnamon dulce latte with a ribbon of golden caramel swirled into it, topped with a soft swirl of whipped cream, a glossy drizzle of caramel over the cream and a dusting of ground cinnamon, one cinnamon stick beside the glass.
+**3. Coquito Latte, iced**, save as `real_coquito_iced`: an iced coquito latte over clear ice cubes, creamy ivory coconut milk with espresso marbling through it, no whipped cream, a light dusting of cinnamon and nutmeg on top, a few toasted coconut flakes.
 
-**5. Cinnamon Dulce Latte, iced**, save as `real_dulce_iced`: an iced latte over clear ice, espresso swirling into creamy milk, thick ribbons of golden caramel running down the inside of the glass, topped with whipped cream, a glossy caramel drizzle and a dusting of ground cinnamon, fine condensation on the glass.
+**4. Cinnamon Dulce Latte, hot**, save as `real_dulce_hot`: a hot cinnamon dulce latte topped with a soft swirl of whipped cream, a glossy golden caramel drizzle over the cream and a dusting of ground cinnamon.
 
-**6. Peppermint Mocha, hot**, save as `real_peppermint_hot`: a rich hot chocolate mocha topped with a swirl of whipped cream, fine dark chocolate shavings and crushed red and white peppermint candy, one small candy cane beside the glass.
+**5. Cinnamon Dulce Latte, iced**, save as `real_dulce_iced`: an iced latte over clear ice cubes, thick ribbons of golden caramel running down the inside of the glass, topped with a tall swirl of whipped cream, a glossy golden caramel drizzle and a dusting of ground cinnamon.
 
-**7. Peppermint Mocha, iced**, save as `real_peppermint_iced`: an iced mocha over clear ice with dark chocolate sauce streaked down the inside of the glass, topped with whipped cream, chocolate shavings and crushed red and white peppermint candy, fine condensation on the glass.
+**6. Peppermint Mocha, hot**, save as `real_peppermint_hot`: a rich hot chocolate mocha topped with a swirl of whipped cream, fine dark chocolate shavings and crushed red and white peppermint candy.
 
-**8. Sorrel Spritzer, iced only**, save as `real_sorrel_iced`: a sparkling sorrel spritzer over clear ice, a deep ruby red drink with fine rising bubbles, glowing red where the light passes through, a curl of orange peel and a few whole cloves near the top, no foam and no cream, fine condensation on the glass.
+**7. Peppermint Mocha, iced**, save as `real_peppermint_iced`: an iced mocha over clear ice cubes, dark chocolate sauce streaked down the inside of the glass, topped with a tall swirl of whipped cream, chocolate shavings and crushed red and white peppermint candy.
+
+**8. Sorrel Spritzer, iced only**, save as `real_sorrel_iced`: a sparkling sorrel spritzer over clear ice cubes, a deep ruby red drink with fine rising bubbles, glowing red where the light passes through, a curl of orange peel and a few whole cloves near the top, no foam and no cream.
 
 ## Keep or bin
 
-Keep only if the glass is the same as in your photo (same shape, same rim, same handle), the drink sits at the same height, the background is clean white, and nothing is cropped.
+Keep only if the cup or jar matches the real one (shape, rim, handle), the KAFNEO print on the jar is clean and readable, the background is clean white, and nothing is cropped.
