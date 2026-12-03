@@ -27,7 +27,7 @@ const ALL = [
   ...['coquito', 'dulce', 'peppermint', 'bayleaf'].map(d => [`slider&d=${d}`, `clip-hot-or-iced-${d}`]),
   ...['sorrel', 'dulce', 'bayleaf'].map(d => [`scratch&d=${d}`, `clip-scratch-${d}`]),
   ['chat', 'clip-chat'], ['receipt&d=coquito', 'clip-receipt-coquito'], ['fogwipe&d=peppermint', 'clip-window-peppermint'], ['fogwipe&d=coquito', 'clip-window-coquito'],
-  ...['sorrel', 'peppermint'].map(d => [`spin&d=${d}`, `clip-cant-decide-${d}`]), ['five', 'clip-five-drinks']];
+  ...['sorrel', 'peppermint'].map(d => [`spin&d=${d}`, `clip-cant-decide-${d}`]), ['five', 'clip-five-drinks'], ['tier', 'clip-tier-list'], ['tier', 'still-tier-list']];
 const only = process.argv.slice(2); const LIST = only.length ? ALL.filter(c => only.includes(c[1])) : ALL;
 const dir = path.join(here, 'out', 'social'); fs.mkdirSync(dir, { recursive: true });
 const browser = await chromium.launch();
