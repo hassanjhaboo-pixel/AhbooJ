@@ -25,7 +25,7 @@ drink(c, 'dulce', W * .30, H - 50, 520); drink(c, 'coquitoH', W * .72, H - 50, 3
 d = ImageDraw.Draw(c); d.text((W - 80, 690), 'SAVE THIS FOR LATER', font=FG(28, 800), fill=GOLD, anchor='ra')
 cc.append(c)
 for i, (food, why, k, name, bg) in enumerate([
-        ('Biscoff cheesecake', 'Caramel meets caramel. You are welcome.', 'dulce', 'Iced Cinnamon Dulce Latte', (110, 22, 34)),
+        ('Biscoff cheesecake', 'Biscoff meets dulce de leche. You are welcome.', 'dulce', 'Iced Cinnamon Dulce Latte', (110, 22, 34)),
         ('Tiramisu', 'A coffee dessert deserves a coffee that keeps up.', 'bayleafH', 'Hot Brown Sugar Bay Leaf Latte', (36, 66, 46)),
         ('Chocolate mousse', 'Chocolate on chocolate, with a cool finish.', 'peppermint', 'Iced Peppermint Mocha', (128, 22, 38)),
         ('Caramel flan', 'Silky meets creamy. Christmas in two spoons.', 'coquitoH', 'Hot Coquito Latte', (150, 112, 72))], 2):
@@ -56,7 +56,7 @@ for j, kk in enumerate(['peppermintH', 'dulceH', 'coquitoH']):
     drink(c, kk, 190 + j * 350, H - 90 - (j % 2) * 140, 330)
 co.append(c)
 co.append(split('31° OUTSIDE', 'Hot Peppermint Mocha with extra whipped cream.', 'peppermintH', (196, 84, 30), 52))
-co.append(split('DIET STARTS IN JANUARY', 'Cinnamon Dulce Latte with extra caramel.', 'dulceH', (150, 40, 34), 54))
+co.append(split('DIET STARTS IN JANUARY', 'Cinnamon Dulce Latte, extra dulce de leche.', 'dulceH', (150, 40, 34), 54))
 co.append(split('BOUGHT NOBODY A GIFT YET', 'Coquito Latte for me, first.', 'coquitoH', (40, 80, 58), 56))
 save('coexist', co)
 

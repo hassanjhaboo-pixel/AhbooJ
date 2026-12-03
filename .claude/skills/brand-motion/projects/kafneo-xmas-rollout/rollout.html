@@ -30,7 +30,7 @@ const D=[
   hot:'drinks/hot_coquito.png',iced:'drinks/coquito-latte.png',st:['#F8EAD0','#FFFEF8','#E6C995'],ink:'#5C2E0F',dark:false,fl:['coconutH','coconutC','cinnamon','nutmeg','beans']},
  {id:'bayleaf',name:'Brown Sugar<br>Bay Leaf Latte',line:'cozy, familiar, a little unexpected.',desc:'Espresso with brown sugar and bay leaf. Cozy and familiar, a little unexpected, and easier to love than you\'d think.',
   hot:'drinks/hot_bayleaf.png',iced:'drinks/iced_bayleaf.png',st:['#EAB55C','#FFF0CC','#C9883A'],ink:'#2A1508',dark:false,fl:['baySprig','sugarCube','splashBS','sugarSpoon','beans']},
- {id:'dulce',name:'Cinnamon<br>Dulce Latte',line:'rich and warm, for the sweet tooth.',desc:'Espresso swirled with caramel, topped with whipped cream, more caramel and a dusting of cinnamon. Rich, warm and made for a sweet tooth.',
+ {id:'dulce',name:'Cinnamon<br>Dulce Latte',line:'rich and warm, for the sweet tooth.',desc:'Espresso swirled with cinnamon dulce de leche syrup, topped with whipped cream and a dusting of cinnamon. Rich, warm and made for a sweet tooth.',
   hot:'drinks/hot_dulce.png',iced:'drinks/iced_dulce.png',st:['#1F4F3C','#5FA77A','#0E271D'],ink:'#FAF6EE',dark:true,fl:['caramel','cinBundle','creamSw','caramelSpoon','beans']},
  {id:'peppermint',name:'Peppermint<br>Mocha',line:'chocolatey, cool, comforting.',desc:'The Christmas classic. Espresso, rich chocolate and cool peppermint under whipped cream and crushed candy cane. Chocolatey and comforting.',
   hot:'drinks/hot_peppermint.png',iced:'drinks/iced_peppermint.png',st:['#B51F3B','#EC6276','#7A1226'],ink:'#FAF6EE',dark:true,fl:['canes','chocP','mint','shards','chocC']},
@@ -121,7 +121,7 @@ function board(){const W=1280,H=720;size(W,H);stageBg(stage,PINE,W,H,.5,.4);boke
     else {const ih=cw*1.3; img(stage,d.iced,{height:ih+'px',left:cx+'px',top:floor-ih+'px',transform:'translateX(-50%)',zIndex:3},'cup')}
     const t=el('div','ab',{left:x0+14+'px',width:cw-28+'px',top:'548px',textAlign:'center',color:'#FAF6EE',zIndex:8}); t.style.setProperty('--n','24px');t.style.setProperty('--l','17px');
     t.appendChild(el('h2','name',{lineHeight:'1'},d.name)); t.appendChild(el('p','line',{marginTop:'10px',opacity:.8},d.hot?'hot or iced':'iced')); stage.appendChild(t)});
-  const ft=el('div','ab',{left:0,right:0,bottom:'26px',textAlign:'center',color:'#E9DFC8',font:'600 17px Figtree,sans-serif',zIndex:8},'Alternative milk +$5 &nbsp;&nbsp;·&nbsp;&nbsp; Added syrup +$6'); stage.appendChild(ft)}
+  const ft=el('div','ab',{left:0,right:0,bottom:'26px',textAlign:'center',color:'#E9DFC8',font:'600 17px Figtree,sans-serif',zIndex:8},'Alternative milk +$5 &nbsp;&nbsp;·&nbsp;&nbsp; Any Christmas syrup, in any drink +$6'); stage.appendChild(ft)}
 // continuous carousel, 7 slides of 1080 x 1350 on one canvas
 function carousel(){const SW=1080,H=1350,N=7,W=SW*N;size(W,H);
   const sts=[PINE,...D.map(d=>d.st),CREAM];
@@ -144,7 +144,7 @@ function carousel(){const SW=1080,H=1350,N=7,W=SW*N;size(W,H);
     fl(stage,f[3],W,H,(x0+SW*.9)/W,.95,.32*SW/W,12,{front:true,blur:5});
     fl(stage,f[4],W,H,(x0+SW*.1)/W,.93,.16*SW/W,-12,{front:true});
     pair(stage,d,W,H,cx,H*.92,SW*.54,H*.46,SW*.18);
-    text(stage,d,{left:x0+76+'px',top:'90px'},{n:100,l:32,d:27,desc:600});});
+    text(stage,d,{left:x0+76+'px',top:'90px'},{n:100,l:32,d:27,desc:540});});
   // close
   const x0=SW*6;
   const xs=[.16,.33,.5,.67,.84];

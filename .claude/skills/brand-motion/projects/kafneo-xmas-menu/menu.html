@@ -82,22 +82,22 @@ html,body{background:#888}
 // ---------- EDIT HERE: copy and prices. Anything still null prints with a dashed red box. ----------
 const MENU={
  intro:'Six drinks for the season.',
- extras:[['Alternative milk','$5'],['Added syrup','$6']],
+ extras:[['Alternative milk','$5'],['Any Christmas syrup, in any drink','$6']],
  footB:'Prices in TTD',
  currency:'$',
  showPrices:new URLSearchParams(location.search).get('prices')!=='0', // ?prices=0 prints the menu with serving options only
  drinks:[
-  {name:'Coquito Latte',hot:'hot_coquito',iced:'coquito-latte',price:{small:null,large:null,iced:null},
+  {name:'Coquito Latte',hot:'hot_coquito',iced:'coquito-latte',price:{small:37,large:47,iced:57},
    desc:'Our coquito meets espresso: coconut, cinnamon and nutmeg with sweet warm spice, a creamy body, and the coffee still coming through.'},
-  {name:'Brown Sugar Bay Leaf Latte',hot:'hot_bayleaf',iced:'iced_bayleaf',price:{small:null,large:null,iced:null},
+  {name:'Brown Sugar Bay Leaf Latte',hot:'hot_bayleaf',iced:'iced_bayleaf',price:{small:37,large:47,iced:57},
    desc:'Espresso with brown sugar and bay leaf. Cozy and familiar, a little unexpected, and easier to love than you\'d think.'},
-  {name:'Cinnamon Dulce Latte',hot:'hot_dulce',iced:'iced_dulce',price:{small:null,large:null,iced:null},
-   desc:'Espresso swirled with caramel, topped with whipped cream, more caramel and a dusting of cinnamon. Rich, warm and made for a sweet tooth.'},
-  {name:'Peppermint Mocha',hot:'hot_peppermint',iced:'iced_peppermint',price:{small:null,large:null,iced:null},
+  {name:'Cinnamon Dulce Latte',hot:'hot_dulce',iced:'iced_dulce',price:{small:37,large:47,iced:57},
+   desc:'Espresso swirled with cinnamon dulce de leche syrup, topped with whipped cream and a dusting of cinnamon. Rich, warm and made for a sweet tooth.'},
+  {name:'Peppermint Mocha',hot:'hot_peppermint',iced:'iced_peppermint',price:{small:37,large:47,iced:57},
    desc:'The Christmas classic. Espresso, rich chocolate and cool peppermint under whipped cream and crushed candy cane. Chocolatey and comforting.'},
   {name:'Sorrel Spritzer',iced:'iced_sorrel',price:{iced:35},
    desc:'The taste of Christmas in a glass. Our sorrel, sweet and spiced, topped with sparkling water over ice. Bubbly, comforting and coffee free.'},
-  {name:'Sorrel Matcha',iced:'iced_sorrelmatcha',price:{iced:55},
+  {name:'Sorrel Matcha',iced:'iced_sorrelmatcha',price:{iced:52},
    desc:'Ruby sorrel under matcha green. Christmas, colour-coded.'}
  ]};
 // ---------------------------------------------------------------------------------------------------

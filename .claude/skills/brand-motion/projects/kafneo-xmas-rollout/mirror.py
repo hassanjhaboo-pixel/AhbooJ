@@ -1,6 +1,7 @@
 """Mirror and sky posts: the sky reflected in a mirror on the ground fills the square, and the drinks stand on it with their reflection beneath.
 python3 mirror.py            -> out/social/mirror-*.jpg stills and mirror-*.mp4 clips (1080 x 1080, silent)"""
 import math, os, subprocess, sys
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageEnhance, ImageChops
 HERE = os.path.dirname(os.path.abspath(__file__)); K = os.path.join(HERE, '../../brand/assets/kafneo/')
 OUT = os.path.join(HERE, 'out/social'); os.makedirs(OUT, exist_ok=True)
@@ -25,23 +26,41 @@ def sky(name, focus=0.5, zoom=1.0, dx=0.0):
     im = im.crop((x, y, x + S, y + S))
     return ImageEnhance.Color(im).enhance(1.08)
 def avg(im): return im.resize((1, 1), Image.LANCZOS).getpixel((0, 0))
+def contact(a):
+    """where the glass meets the mirror, per column: a smooth ellipse arc fitted to the front of the base
+    for the body columns, and the base line itself (the middle of that ellipse) for the handle beside it"""
+    h, w = a.shape; low = np.full(w, -1.0)
+    for x in range(w):
+        ys = np.nonzero(a[:, x] > 128)[0]
+        if len(ys): low[x] = ys.max()
+    floor = low.max(); body = np.nonzero(low >= floor - h * .09)[0]   # the columns that reach the base
+    l, r = body.min(), body.max(); yc = np.median(np.r_[low[l:l + 6], low[r - 5:r + 1]])
+    xc, ax, by = (l + r) / 2, (r - l) / 2, floor - yc
+    u = np.clip((np.arange(w) - xc) / ax, -1, 1)
+    return yc + by * np.sqrt(1 - u ** 2) * (np.abs(np.arange(w) - xc) <= ax), floor
 def stand(layer, c, x, floor, h, tint, bh=0):
-    """paste cup c with its bottom centre at (x, floor), height h; its mirror image hangs below"""
+    """paste cup c with its lowest point at (x, floor), height h, standing on a mirror.
+    Each column is flipped about the point where that column meets the mirror, so the reflection
+    touches the glass all along the base and shows the whole glass, seen from the mirror's side."""
+    from scipy.ndimage import map_coordinates
     w = int(c.width * h / c.height); c = c.resize((w, h), Image.LANCZOS)
-    ref = c.transpose(Image.FLIP_TOP_BOTTOM)
-    r, g, b, a = ref.split(); rgb = Image.merge('RGB', (r, g, b))
-    rgb = Image.blend(ImageEnhance.Brightness(rgb).enhance(.92), Image.new('RGB', rgb.size, tint), .10)
-    fade = Image.linear_gradient('L').resize((w, h)).point(lambda v: int(255 - v * .12))
-    ref = Image.merge('RGBA', (*rgb.split(), ImageChops.multiply(a, fade)))
-    # a mirror flips the cup across the plane it stands on: in the photo that plane is the base ellipse,
-    # so the flip line is the ellipse's middle, bh above the lowest point, not the bottom edge of the cutout
-    b = bh * h
-    layer.alpha_composite(ref, (int(x - w / 2), int(floor - 2 * b)))
-    # a soft contact line along the base where it meets the glass
-    cl = Image.new('RGBA', layer.size, (0, 0, 0, 0)); ImageDraw.Draw(cl).ellipse((x - w * .42, floor - b - 4, x + w * .42, floor - b + 4), fill=(20, 12, 8, 70))
-    layer.alpha_composite(cl.filter(ImageFilter.GaussianBlur(4)))
-    sh = c.copy(); sr, sg, sb, sa = sh.split(); warm = Image.blend(Image.merge('RGB', (sr, sg, sb)), Image.new('RGB', sh.size, tint), .05)
-    layer.alpha_composite(Image.merge('RGBA', (*warm.split(), sa)), (int(x - w / 2), int(floor - h)))
+    A = np.asarray(c).astype(np.float32); bot, low = contact(A[..., 3])
+    ys, xs = np.mgrid[0:h * 2, 0:w].astype(np.float32)
+    src = 2 * bot[None, :] - ys                                    # y' = 2 * contact(x) - y, sampled between pixels
+    ref = np.stack([map_coordinates(A[..., k], [src, xs], order=1, mode='constant') for k in range(4)], -1)
+    ref[..., 3] *= np.clip(ys - bot[None, :] + .5, 0, 1)           # only below the contact line
+    tint = np.array(tint, np.float32); ref[..., :3] = ref[..., :3] * .86 + tint * .08   # a mirror loses a little light
+    ref = Image.fromarray(ref.clip(0, 255).astype(np.uint8))
+    ox, oy = int(x - w / 2), int(floor - low)
+    layer.alpha_composite(ref, (ox, oy))
+    # a soft dark line where the base touches the glass
+    cl = Image.new('RGBA', layer.size, (0, 0, 0, 0)); d = ImageDraw.Draw(cl)
+    body = [i for i in range(w) if bot[i] > bot.min() + .5 or A[int(min(h - 1, bot[i])), i, 3] > 128]
+    pts = [(ox + i, oy + bot[i]) for i in range(w) if bot[i] > np.min(bot) + .01]
+    if len(pts) > 1: d.line(pts, fill=(20, 12, 8, 70), width=3)
+    layer.alpha_composite(cl.filter(ImageFilter.GaussianBlur(2.5)))
+    sr, sg, sb, sa = c.split(); warm = Image.blend(Image.merge('RGB', (sr, sg, sb)), Image.new('RGB', c.size, tuple(int(v) for v in tint)), .05)
+    layer.alpha_composite(Image.merge('RGBA', (*warm.split(), sa)), (ox, oy))
 def compose(skyim, cups, angle=-8, logo_light=False, name=None, line=None):
     base = skyim.convert('RGBA'); tint = avg(skyim)
     big = Image.new('RGBA', (S * 2, S * 2), (0, 0, 0, 0))
@@ -60,8 +79,8 @@ def compose(skyim, cups, angle=-8, logo_light=False, name=None, line=None):
     return base.convert('RGB')
 # compositions: (cup, x offset from centre, floor offset from centre, height)
 LAY = {
- 'pair':  lambda a, b: [(a, -140, -40, 400), (b, 150, 90, 400)],
- 'solo':  lambda a, b: [(a, 70, -20, 480)],
+ 'pair':  lambda a, b: [(a, -150, -60, 330), (b, 150, 20, 330)],
+ 'solo':  lambda a, b: [(a, 40, -70, 380)],
  'hoticed': lambda a, b: [(a + 'H', -175, 70, 250), (a, 165, 10, 440)],
 }
 STILLS = [
