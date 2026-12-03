@@ -9,8 +9,11 @@ CROP = {'sorrel': (.505, .5, 1.0, False, 'sorrel'),
         'sorrelmatcha': (.5, .5, 1.0, False, 'sorrelmatcha'),
         'peppermint': (.47, .5, 1.05, False, 'peppermint'),
         'pair_sorrelmatcha_sorrel': (.5, .5, 1.0, False, None),
-        'pair_sorrel_dulce': (.47, .52, 1.07, False, None)}
-NAME = dict(M.NAME, sorrelmatcha='Sorrel Matcha', peppermint='Peppermint\nMocha')  # two lines where the reflection sits close
+        'pair_sorrel_dulce': (.47, .52, 1.07, False, None),
+        'coquito': (.47, .52, 1.04, False, 'coquito'),
+        'bayleaf': (.5, .5, 1.0, False, 'bayleaf'),
+        'pair_coquito_bayleaf': (.51, .52, 1.04, False, None)}
+NAME = dict(M.NAME, sorrelmatcha='Sorrel Matcha', peppermint='Peppermint\nMocha', bayleaf='Brown Sugar\nBay Leaf Latte')  # two lines where the reflection sits close
 LINES = dict(M.LINES, sorrelmatcha='ruby sorrel under matcha green.')
 def frame(key, push=1.0):
     im = Image.open(os.path.join(REAL, f'mirror_{key}.jpg')).convert('RGB'); w, h = im.size
@@ -18,7 +21,11 @@ def frame(key, push=1.0):
     cs = min(w, h) / (zoom * push); cx = min(max(fx * w, cs / 2), w - cs / 2); cy = min(max(fy * h, cs / 2), h - cs / 2)
     im = im.crop((int(cx - cs / 2), int(cy - cs / 2), int(cx + cs / 2), int(cy + cs / 2))).resize((M.S, M.S), Image.LANCZOS).convert('RGBA')
     lg = Image.open(os.path.join(M.K, 'logo', 'logo-on-light.png' if light else 'logo-cream.png')).convert('RGBA'); lg.thumbnail((92, 120))
-    im.alpha_composite(lg, (M.S - lg.width - 52, 46))
+    lx, ly = M.S - lg.width - 52, 46
+    if not light:   # a soft shadow so the cream logo holds on white cloud
+        sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); sh.paste(Image.new('RGBA', lg.size, (20, 10, 4, 150)), (lx, ly), lg)
+        im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(7)))
+    im.alpha_composite(lg, (lx, ly))
     if drink:
         ink = (42, 21, 8) if light else (250, 246, 238)
         sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); sd = ImageDraw.Draw(sh)
