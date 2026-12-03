@@ -17,7 +17,7 @@ const server = http.createServer((req, res) => {
   if (!p.startsWith(root) || !fs.existsSync(p)) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(res);
 }).listen(0);
-const NAMES = ['coquito', 'bayleaf', 'dulce', 'peppermint', 'sorrel', 'lineup'];
+const NAMES = ['coquito', 'bayleaf', 'dulce', 'peppermint', 'sorrel', 'lineup', 'sorrelmatcha'];
 const all = [...NAMES.map((_, i) => `post-${i}`), ...NAMES.map((_, i) => `feature-${i}`), 'board', 'carousel'];
 const views = process.argv.slice(2).length ? process.argv.slice(2) : all;
 fs.mkdirSync(path.join(here, 'out'), { recursive: true });

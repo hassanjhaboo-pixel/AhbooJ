@@ -30,7 +30,7 @@ const IM={}, load=(k,src)=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[
 const need={logoC:A+'logo/logo-cream.png',logoL:A+'logo/logo-on-light.png',sparkle:A+'fx/fx_sparkle.jpg',flat:A+'backgrounds/bg_flatlay_4x5.jpg',paperBg:A+'backgrounds/bg_carousel_cream_4x5.jpg',
   scene:A+'backgrounds/scene_lineup.jpg',lights:A+'backgrounds/bg_story_dark_9x16.jpg',coin:A+'logo/logo-on-light.png'};
 for(const [k,d] of Object.entries(DR)){need[k+'_iced']=A+d.iced; if(d.hot) need[k+'_hot']=A+d.hot; need[k+'_pat']=A+d.pat; need[k+'_post']=O+`kafneo-xmas-post-${k}.png`}
-need.lineup_post=O+'kafneo-xmas-post-lineup.png'; need.baubles=A+'decor/dec_baubles.png'; need.bow=A+'decor/dec_bow_brown.png'; need.peel=A+'ingredients/float_orangepeel.png'; need.clove=A+'ingredients/float_clove.png'; need.ribbon=A+'decor/dec_ribbon.png'; need.leaves=A+'patterns/pat_leaves.jpg';
+need.lineup_post=O+'kafneo-xmas-post-lineup.png'; need.baubles=A+'decor/dec_baubles.png'; need.sm=A+'drinks/iced_sorrelmatcha.png'; need.bow=A+'decor/dec_bow_brown.png'; need.peel=A+'ingredients/float_orangepeel.png'; need.clove=A+'ingredients/float_clove.png'; need.ribbon=A+'decor/dec_ribbon.png'; need.leaves=A+'patterns/pat_leaves.jpg';
 window.ready=Promise.all([...Object.entries(need).map(([k,s])=>load(k,s)),document.fonts.load('900 100px Fraunces'),document.fonts.load('700 40px Figtree'),document.fonts.load('800 40px Figtree'),document.fonts.load('500 40px Figtree')]);
 // ---------- helpers ----------
 function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
@@ -306,6 +306,20 @@ function ornament(t){
   items.forEach(([im,fx,fy,sz,t0,rot])=>{const k=pop(t,t0); if(k<=0||!im) return; const [x,y]=P(fx,fy), hh=sz*im.height/im.width;
     g.save();g.translate(x,y);g.rotate(rot*Math.PI/180);g.scale(k,k);g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=18;g.shadowOffsetY=8;g.drawImage(im,-sz/2,-hh/2,sz,hh);g.restore()});
   const e=seg(t,3.8,4.2); if(e>0){g.save();g.globalAlpha=e;text('THE SORREL SPRITZER, DRESSED FOR CHRISTMAS',S/2,250,'800 24px Figtree','#E2AA52','center');g.restore()}}
-const KINDS={fogwipe:[fogwipe,5.4],quote:[quote,0],knit:[knit,0],receipt:[receipt,6.5],chat:[chat,6.2],download:[download,5.2],slider:[slider,5.6],scratch:[scratch,5.6],spin:[spin,4.8],five:[five,4.6],tier:[tier,6.6],santa:[santa,5.4],horror:[horror,7.2],weird:[weird,6],ornament:[ornament,5.2]};
+// ---------- CLIP: the Sorrel Matcha fills up layer by layer ----------
+function layers(t){
+  vig('#FFF1F3','#D99AA6');
+  const img=IM.sm, h=820, w=h*img.width/img.height, cx=S*.62, floor=S*.97, x0=cx-w/2, y0=floor-h;
+  cup(img,cx,floor,{h,a:.22,shadow:false});
+  const fill=E.io(seg(t,.4,3.4)), top=floor-h*fill;
+  g.save();g.beginPath();g.rect(0,top,S,S);g.clip();cup(img,cx,floor,{h});g.restore();
+  const L=[['sorrel',.9,.7],['cold milk',.66,1.5],['matcha',.42,2.3],['whipped cream',.1,3.1]];
+  L.forEach(([n,fy,t0])=>{const k=E.out(seg(t,t0,t0+.35)); if(k<=0) return; const y=y0+h*fy, xe=x0+w*.16;
+    g.fillStyle='#B9832F';g.fillRect(lerp(xe,300,k),y-1,xe-lerp(xe,300,k),3);
+    g.save();g.globalAlpha=k;text(n.toUpperCase(),280,y+10,'800 28px Figtree','#4A0C1A','right');g.restore()});
+  const e=seg(t,3.7,4.1); g.save();g.globalAlpha=e;
+  text('Sorrel Matcha',70,130,'900 76px Fraunces','#4A0C1A'); text('Christmas, colour-coded.',72,186,'700 32px Figtree','#7A1830');g.restore();
+  g.save();g.globalAlpha=e;logo(true,S-150,60,84);g.restore()}
+const KINDS={fogwipe:[fogwipe,5.4],quote:[quote,0],knit:[knit,0],receipt:[receipt,6.5],chat:[chat,6.2],download:[download,5.2],slider:[slider,5.6],scratch:[scratch,5.6],spin:[spin,4.8],five:[five,4.6],tier:[tier,6.6],santa:[santa,5.4],horror:[horror,7.2],weird:[weird,6],ornament:[ornament,5.2],layers:[layers,5.4]};
 window.TOTAL=KINDS[kind][1]; window.renderAt=t=>{g.clearRect(0,0,S,S);KINDS[kind][0](t)};
 </script></body></html>
