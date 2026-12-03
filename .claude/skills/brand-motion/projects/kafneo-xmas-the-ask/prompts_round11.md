@@ -47,3 +47,17 @@ Keep only if the cup or jar matches the real one (shape, rim, handle), the KAFNE
 Attach **real_bayleaf_iced** (or the finished `real_sorrel_iced`) and use the iced opening above, then:
 
 **9. Sorrel Matcha, iced only**, save as `real_sorrelmatcha_iced`: a layered iced sorrel matcha over clear ice cubes. Deep dark ruby sorrel fills the bottom of the glass and grows lighter as it rises, softening through pink where it meets cold milk into a creamy white middle, then a vivid fresh green matcha layer at the top. The layers stay distinct with soft blended edges, not stirred together. Topped with a tall swirl of whipped cream dusted with fine bright green matcha powder. No orange slice, no cloves, no straw.
+
+## Added 3 December: the four desserts for the cheat code carousel
+
+No reference image needed. These get cut out, so they go on solid green rather than white: cream, caramel and chocolate all separate cleanly from green, and there's no glass for the green to show through.
+
+Opening for every dessert: *A professional commercial food photograph of a single dessert, shot from a slightly raised three-quarter angle, soft directional studio light from the front left, warm colour temperature, crisp texture detail. The whole dessert in frame with space around it. Isolated on a plain solid mid green background (#3FA34D), evenly lit, no shadow on the background, no props, no cutlery, no table surface. Photorealistic. No text, no logos, no people, no hands. The dessert is:*
+
+**D1. Biscoff cheesecake**, save as `dessert_biscoff`: one neat slice of Biscoff cheesecake on a small plain white plate, a golden crushed-biscuit base, smooth pale caramel filling, a glossy layer of Biscoff spread on top and one whole Biscoff biscuit standing in it.
+
+**D2. Tiramisu**, save as `dessert_tiramisu`: one clean square of tiramisu on a small plain white plate, cut so the layers show: coffee-soaked sponge and thick mascarpone cream, dusted on top with dark cocoa powder.
+
+**D3. Chocolate mousse**, save as `dessert_mousse`: a short clear glass cup of dark chocolate mousse, airy and glossy, topped with a small swirl of whipped cream and fine chocolate shavings.
+
+**D4. Caramel flan**, save as `dessert_flan`: one whole small caramel flan turned out on a small plain white plate, smooth and wobbly, glossy amber caramel sauce running down the sides and pooling around the base.

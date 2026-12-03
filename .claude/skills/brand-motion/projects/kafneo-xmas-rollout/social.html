@@ -261,7 +261,7 @@ function santa(t){
     text('Kafneo mason jar.',S/2,935-(1-a)*14,'900 46px Fraunces','#2A1508','center'); text('Iced Brown Sugar Bay Leaf Latte, please.',S/2,980-(1-a)*14,'700 30px Figtree','#5C2E0F','center');g.restore()}
   const b=seg(t,3.6,4); if(b>0){g.fillStyle='#B51F3B';g.fillRect(0,S-64*b,S,64);text('FORWARD THIS TO YOUR SECRET SANTA',S/2,S-22-64*(1-b)+4,'800 26px Figtree','#FAF6EE','center')}}
 // ---------- CLIP: my top 5 Christmas horror movies ----------
-const HORROR=['We out of ponche de creme','Eastern Main Road at 5pm','Secret Santa got you a mug. Empty.','Someone picked the cherries off the black cake','A meeting on Christmas Eve'];
+const HORROR=['Eastern Main Road at 5pm','Laptop at 2% and no outlet','They call your order. It isn\'t yours.','The group project member who vanished for Christmas','Secret Santa got you a mug. Empty.'];
 function horror(t){
   vig('#3A1C0E','#120704');
   const z=1+t*.02; g.save();g.translate(S*.82,S*1.0);g.scale(z,z);cup(IM.coquito_hot,0,0,{w:400});g.restore();
@@ -269,7 +269,7 @@ function horror(t){
   g.fillStyle='#E2AA52';g.fillRect(70,240,120,6);
   HORROR.forEach((l,i)=>{const t0=.9+i*1.05; if(t<t0) return; const k=E.out(seg(t,t0,t0+.25));
     g.save();g.translate((1-k)*-40,0); text(String(i+1),70,340+i*96,'900 56px Fraunces','#E2AA52'); wrap(l,130,334+i*96,'700 36px Figtree','#FAF6EE',540,40); g.restore()});
-  const e=seg(t,6.3,6.7); if(e>0){g.save();g.globalAlpha=e;text('Number 4 is a crime.',70,S-70,'800 28px Figtree','#E2AA52');g.restore()}}
+  const e=seg(t,6.3,6.7); if(e>0){g.save();g.globalAlpha=e;text('Number 4 knows what they did.',70,S-70,'800 28px Figtree','#E2AA52');g.restore()}}
 // ---------- CLIP: my coffee sounded weird this morning ----------
 function stirring(t){return (t>.9&&t<2.6)||(t>3.4&&t<4.9)}
 function cane(x,y,ang){g.save();g.translate(x,y);g.rotate(ang);g.lineCap='round';

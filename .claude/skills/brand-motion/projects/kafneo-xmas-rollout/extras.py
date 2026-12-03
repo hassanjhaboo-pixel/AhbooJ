@@ -18,17 +18,17 @@ def drink(c, k, cx, floor, size):
 # ---- cheat code: what to drink with the Christmas food ----
 cc = []
 c = mottled(W, H, (30, 72, 54), 41).convert('RGBA'); d = ImageDraw.Draw(c)
-d.text((80, 150), 'TRINI CHRISTMAS', font=FG(34, 800), fill=GOLD)
+d.text((80, 150), 'THE DESSERT CASE', font=FG(34, 800), fill=GOLD)
 giant(c, 'CHEAT CODE', W / 2, 330, 190); d = ImageDraw.Draw(c)
-block(d, 'Stop pairing black cake with plain coffee.', 80, 480, FR(70), CREAM, 900, 80)
-drink(c, 'bayleafH', W * .30, H - 50, 380); drink(c, 'sorrel', W * .70, H - 50, 520)
-d = ImageDraw.Draw(c); d.text((W - 80, 690), 'SAVE THIS FOR THE LIME', font=FG(28, 800), fill=GOLD, anchor='ra')
+block(d, 'What to order with every slice.', 80, 480, FR(70), CREAM, 900, 80)
+drink(c, 'dulce', W * .30, H - 50, 520); drink(c, 'coquitoH', W * .72, H - 50, 380)
+d = ImageDraw.Draw(c); d.text((W - 80, 690), 'SAVE THIS FOR LATER', font=FG(28, 800), fill=GOLD, anchor='ra')
 cc.append(c)
 for i, (food, why, k, name, bg) in enumerate([
-        ('Rum black cake', 'Dark and boozy needs dark and sweet.', 'bayleafH', 'Hot Brown Sugar Bay Leaf Latte', (110, 22, 34)),
-        ('Pastelles', 'Savoury and rich needs something cold and sharp.', 'sorrel', 'Sorrel Spritzer', (36, 66, 46)),
-        ('Sweet bread', 'Coconut on coconut. Trust us.', 'coquitoH', 'Hot Coquito Latte', (150, 112, 72)),
-        ('Ham on hops bread', 'Salty at midnight needs chocolate and mint.', 'peppermint', 'Iced Peppermint Mocha', (128, 22, 38))], 2):
+        ('Biscoff cheesecake', 'Caramel meets caramel. You are welcome.', 'dulce', 'Iced Cinnamon Dulce Latte', (110, 22, 34)),
+        ('Tiramisu', 'A coffee dessert deserves a coffee that keeps up.', 'bayleafH', 'Hot Brown Sugar Bay Leaf Latte', (36, 66, 46)),
+        ('Chocolate mousse', 'Chocolate on chocolate, with a cool finish.', 'peppermint', 'Iced Peppermint Mocha', (128, 22, 38)),
+        ('Caramel flan', 'Silky meets creamy. Christmas in two spoons.', 'coquitoH', 'Hot Coquito Latte', (150, 112, 72))], 2):
     c = mottled(W, H, bg, 41 + i).convert('RGBA'); d = ImageDraw.Draw(c)
     d.text((80, 110), f'CHEAT CODE {i - 1} OF 4', font=FG(28, 800), fill=GOLD)
     y = block(d, food, 80, 160, FR(104), CREAM, 920, 112)
