@@ -6,7 +6,7 @@ Why a prompt and not an edit: a real reflection on a flat mirror is seen from a 
 
 ## The base prompt
 
-Use the reference image for the exact jar, drink and toppings. Product photograph of this one drink standing upright on a large flat rectangular mirror that lies on the ground outdoors. The camera is low, about 15 degrees above the mirror surface, looking slightly down, with a 50 mm lens. The base of the jar rests directly on the glass with no gap and no floating: a thin dark contact line where the glass base meets the mirror. Below it, the mirror shows the complete reflection of the jar, from the base all the way to the top of the toppings, upside down, touching the real jar at the base. The reflection is in true perspective from this camera: you can see the underside of the jar's thick glass base in the reflection, the reflection is the same size as the jar, and it leans at exactly the same angle. The mirror also reflects a bright [SKY] sky, so the drink appears to float in the sky with its reflection beneath it. The edges of the mirror are out of frame. Soft natural daylight from the upper left, crisp focus on the jar, the reflection very slightly darker and cooler than the jar, as a real mirror makes it. Keep the KAFNEO print on the jar readable on the real jar and correctly mirrored in the reflection. No other text, no hands, no props on the mirror. Leave the lower left quarter of the frame clear for text.
+Use the reference image for the exact jar, drink and toppings. Product photograph of this one drink standing upright on a large flat rectangular mirror that lies on the ground outdoors. The camera is low, about 15 degrees above the mirror surface, looking slightly down, with a 50 mm lens. The base of the jar rests directly on the glass with no gap and no floating: a thin dark contact line where the glass base meets the mirror. Below it, the mirror shows the complete reflection of the jar, from the base all the way to the top of the toppings, upside down, touching the real jar at the base. The reflection is in true perspective from this camera: you can see the underside of the jar's thick glass base in the reflection, the reflection is the same size as the jar, and it leans at exactly the same angle. The mirror also reflects a bright [SKY] sky, so the drink appears to float in the sky with its reflection beneath it. The edges of the mirror are out of frame. Soft natural daylight from the upper left, crisp focus on the jar, the reflection very slightly darker and cooler than the jar, as a real mirror makes it. Keep the KAFNEO print on the jar readable on the real jar and correctly mirrored in the reflection. No other text, no hands, no props on the mirror. Leave a band of empty mirror below the reflected toppings, about a tenth of the frame, and keep the mirror's edges and the ground fully out of frame. Leave the lower left quarter of the frame clear for text.
 
 Swap [SKY] per drink using the list below. Keep everything else word for word.
 
@@ -33,6 +33,10 @@ For a pair, attach both references and change the first sentence of the base pro
 **P2. Coquito and Sorrel Spritzer**, save as `mirror_pair_coquito_sorrel`: [SKY] = clear blue with a palm frond from the right.
 
 **P3. Bay Leaf and Cinnamon Dulce**, save as `mirror_pair_bayleaf_dulce`: [SKY] = warm peach sunset.
+
+## Approved
+
+M5 Sorrel Spritzer came back right on the first try (base seated, underside of the base visible in the reflection, print mirrored in the right order). Finished with `mirror_real.py sorrel`. Use it as the standard for the rest.
 
 ## If a render comes back wrong
 
