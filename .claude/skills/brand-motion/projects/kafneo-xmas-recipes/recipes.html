@@ -1,0 +1,116 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Kafneo Christmas Staff Recipes</title>
+<style>
+/* Staff recipe book: US Letter, white margins (no bleed), prints fine on an office printer. */
+@font-face{font-family:"Gloock";src:url(../../brand/assets/kafneo/fonts/gloock.woff2)}
+@font-face{font-family:"Figtree";src:url(../../brand/assets/kafneo/fonts/figtree-var.woff2);font-weight:300 900}
+@page{size:8.5in 11in;margin:0}
+:root{--pine:#1E5A43;--red:#B51F3B;--brown:#5C2E0F;--gold:#C9963F;--ink:#2A1A0C;--mute:#6E5640;--line:rgba(92,46,15,.2);--tint:#F7F1E6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#888;font-family:Figtree,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{position:relative;width:8.5in;height:11in;background:#fff;overflow:hidden;page-break-after:always;padding:.55in .6in .7in}
+.pg:last-child{page-break-after:auto}
+.foot{position:absolute;left:.6in;right:.6in;bottom:.4in;display:flex;justify-content:space-between;font:600 8pt/1 Figtree;color:var(--mute);border-top:1px solid var(--line);padding-top:.1in}
+.foot img{height:.28in;margin-top:-.08in}
+/* drink header */
+.top{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--pine);padding-bottom:.14in}
+.top h1{font:400 34pt/1 Gloock,serif;color:var(--pine)}
+.top .syr{margin-top:.12in;font:600 12pt/1.3 Figtree;color:var(--brown)}
+.top .syr b{font-weight:800}
+.pics{display:flex;align-items:flex-end;gap:.08in}
+.pics .hot{width:1.25in}.pics .iced{height:1.35in}
+/* three columns */
+.cols{display:grid;grid-template-columns:repeat(3,1fr);margin-top:.28in}
+.cols.two{grid-template-columns:repeat(2,1fr)}
+.col{padding:0 .2in;border-left:1px solid var(--line)}
+.col:first-child{padding-left:0;border-left:0}
+.col:last-child{padding-right:0}
+.col h3{font:800 10pt/1 Figtree;letter-spacing:.14em;text-transform:uppercase;color:var(--pine)}
+.col h4{font:400 22pt/1 Gloock,serif;color:var(--brown);margin-top:.06in}
+.ing{margin-top:.18in;background:var(--tint);border-radius:.06in;padding:.12in .14in}
+.ing div{display:grid;grid-template-columns:.78in 1fr;gap:.06in;font:500 11pt/1.3 Figtree;padding:.05in 0}
+.ing div+div{border-top:1px solid var(--line)}
+.ing b{font-weight:800;color:var(--red)}
+.lab{margin-top:.22in;font:800 8.5pt/1 Figtree;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+ol{margin-top:.08in;list-style:none;counter-reset:s}
+ol li{counter-increment:s;position:relative;padding-left:.3in;font:500 11pt/1.38 Figtree;margin-top:.07in}
+ol li:before{content:counter(s);position:absolute;left:0;top:.01in;width:.2in;height:.2in;border-radius:50%;background:var(--pine);color:#fff;font:800 8.5pt/.2in Figtree;text-align:center}
+.fin{margin-top:.08in;font:600 11pt/1.38 Figtree;color:var(--brown)}
+.note{margin-top:.3in;font:500 10pt/1.45 Figtree;color:var(--mute)}
+.note b{color:var(--ink);font-weight:700}
+/* cover / quick reference */
+.cover h1{font:400 40pt/1 Gloock,serif;color:var(--pine)}
+.cover .sub{margin-top:.1in;font:500 12.5pt/1.4 Figtree;color:var(--brown)}
+.qh{margin-top:.22in;font:400 16pt/1 Gloock,serif;color:var(--pine)}
+.qr{width:100%;border-collapse:collapse;margin-top:.1in}
+.qr th{font:800 8.5pt/1.2 Figtree;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--pine);text-align:left;padding:.1in .1in}
+.qr td{font:500 10pt/1.35 Figtree;padding:.08in .1in;border-bottom:1px solid var(--line);vertical-align:top}
+.qr tr:nth-child(even) td{background:var(--tint)}
+.qr td:first-child{font:400 12.5pt/1.15 Gloock,serif;color:var(--brown);width:1.7in}
+.qr td b{font-weight:800;color:var(--red)}
+.rules{margin-top:.24in;display:grid;grid-template-columns:1fr 1fr;gap:.12in .35in}
+.rules div{font:500 10.5pt/1.4 Figtree;padding-left:.18in;position:relative}
+.rules div:before{content:"";position:absolute;left:0;top:.07in;width:.07in;height:.07in;background:var(--gold);border-radius:50%}
+.rules b{font-weight:800}
+</style></head><body><div id="book"></div>
+<script>
+// ---------- EDIT HERE: recipes. Amounts follow the coquito pattern Hassan set. ----------
+const LATTE=(syrupName,topHot,topIced)=>({
+ h8:{ing:[['1.25 oz',syrupName],['Single','Espresso'],['6 oz','Steamed milk']],top:topHot},
+ h12:{ing:[['1.75 oz',syrupName],['Double','Espresso'],['9 oz','Steamed milk']],top:topHot},
+ ic:{ing:[['2 oz',syrupName],['Double','Espresso'],['Full scoop','Ice'],['To fill','Cold milk']],top:topIced}});
+const BOOK=[
+ {name:'Coquito Latte',hot:'hot_coquito',iced:'coquito-latte',syrup:'Coquito syrup',...LATTE('Coquito syrup','Cinnamon, nutmeg and coconut flakes','Cinnamon, nutmeg and coconut flakes')},
+ {name:'Brown Sugar Bay Leaf Latte',hot:'hot_bayleaf',iced:'iced_bayleaf',syrup:'Brown sugar bay leaf syrup',...LATTE('Brown sugar bay leaf syrup','No topping. Finish with latte art.','Whipped cream, a brown sugar drizzle and a pinch of brown sugar')},
+ {name:'Cinnamon Dulce Latte',hot:'hot_dulce',iced:'iced_dulce',syrup:'Cinnamon dulce de leche syrup',...LATTE('Cinnamon dulce de leche syrup','Whipped cream, a dulce de leche drizzle and a dusting of cinnamon','Whipped cream, a dulce de leche drizzle and a dusting of cinnamon')},
+ {name:'Peppermint Mocha',hot:'hot_peppermint',iced:'iced_peppermint',syrup:'Peppermint mocha syrup',...LATTE('Peppermint mocha syrup','Whipped cream and crushed candy cane','Whipped cream and crushed candy cane')},
+];
+const SORREL=[
+ {name:'Sorrel Spritzer',iced:'iced_sorrel',sub:'Iced only. Coffee free.',
+  ing:[['2 oz','Sorrel concentrate'],['0.5 oz','Lime juice'],['2 dashes','Orange bitters'],['Full scoop','Ice'],['To top','Club soda']],
+  steps:['Add the sorrel concentrate, lime juice and orange bitters to the jar.','Add a full scoop of ice.','Top with club soda.','Mix gently so the fizz stays.'],
+  top:'Orange wedge'},
+ {name:'Sorrel Matcha',iced:'iced_sorrelmatcha',sub:'Iced only. Built in layers, like the Strawberry Matcha.',
+  ing:[['2 oz','Sorrel concentrate'],['Full scoop','Ice'],['Per recipe','Milk of choice, as Strawberry Matcha'],['Per recipe','Matcha, as Strawberry Matcha']],
+  steps:['Add the sorrel concentrate to the bottom of the jar.','Fill with ice.','Pour the milk over the ice, the same as a Strawberry Matcha.','Pour the matcha slowly over the top so it sits on the milk. Do not stir: ruby, then white, then green.'],
+  top:'Whipped cream and a dusting of matcha'}];
+// ---------------------------------------------------------------------------------------
+const D='../../brand/assets/kafneo/drinks/', LOGO='../../brand/assets/kafneo/logo/logo-on-light.png';
+const ing=a=>`<div class="ing">${a.map(([q,w])=>`<div><b>${q}</b><span>${w}</span></div>`).join('')}</div>`;
+const steps=a=>`<ol>${a.map(s=>`<li>${s}</li>`).join('')}</ol>`;
+const hotSteps=s=>[`Add the ${s.toLowerCase()} to the cup.`,'Pull the espresso over the syrup and stir.','Steam the milk and pour.','Add the topping.'];
+const icedSteps=s=>[`Add the ${s.toLowerCase()} to the jar.`,'Pull the espresso over the syrup and stir.','Fill with ice.','Top up with cold milk.','Add the topping.'];
+let page=0; const foot=()=>`<div class="foot"><span>Kafneo Christmas drinks &middot; staff recipes</span><img src="${LOGO}"><span>Page ${++page}</span></div>`;
+let html=`<section class="pg cover">
+ <h1>Christmas drinks</h1><p class="sub">How to make each one. Quick reference on this page, full builds on the next pages.</p>
+ <h2 class="qh">All four lattes, same build</h2>
+ <table class="qr"><tr><th>Size</th><th>Christmas syrup</th><th>Espresso</th><th>Milk of choice</th></tr>
+  <tr><td>Hot 8 oz</td><td><b>1.25 oz</b></td><td>Single shot</td><td>6 oz, steamed</td></tr>
+  <tr><td>Hot 12 oz</td><td><b>1.75 oz</b></td><td>Double shot</td><td>9 oz, steamed</td></tr>
+  <tr><td>Iced jar</td><td><b>2 oz</b></td><td>Double shot</td><td>Full scoop of ice, cold milk to fill</td></tr></table>
+ <h2 class="qh">Toppings</h2>
+ <table class="qr"><tr><th>Drink</th><th>Hot</th><th>Iced</th></tr>
+ ${BOOK.map(d=>`<tr><td>${d.name}</td><td>${d.h8.top}</td><td>${d.ic.top}</td></tr>`).join('')}</table>
+ <h2 class="qh">The Sorrels, iced only</h2>
+ <table class="qr"><tr><th>Drink</th><th>Build</th><th>Finish</th></tr>
+  <tr><td>Sorrel Spritzer</td><td><b>2 oz</b> sorrel concentrate, <b>0.5 oz</b> lime juice, <b>2 dashes</b> orange bitters, full scoop of ice, top with club soda and mix gently</td><td>Orange wedge</td></tr>
+  <tr><td>Sorrel Matcha</td><td><b>2 oz</b> sorrel concentrate, ice, then milk and matcha the same as a Strawberry Matcha</td><td>Whipped cream and a dusting of matcha</td></tr></table>
+ <div class="rules">
+  <div><b>Syrup first,</b> then espresso, so the shot mixes through the syrup.</div>
+  <div><b>Any Christmas syrup can go in any drink</b> for +$6. Use the 8 oz, 12 oz or iced amount.</div>
+  <div><b>Milk of choice:</b> alternative milk is +$5. Same amount as regular milk.</div>
+  <div><b>Iced jars:</b> leave room at the top for whipped cream.</div>
+ </div>${foot()}</section>`;
+html+=BOOK.map(d=>`<section class="pg">
+ <div class="top"><div><h1>${d.name}</h1><p class="syr">Syrup: <b>${d.syrup}</b></p></div>
+  <div class="pics"><img class="hot" src="${D}${d.hot}.png"><img class="iced" src="${D}${d.iced}.png"></div></div>
+ <div class="cols">${[['Hot','8 oz','h8',hotSteps],['Hot','12 oz','h12',hotSteps],['Iced','Jar','ic',icedSteps]].map(([a,b,k,st])=>`<div class="col">
+  <h3>${a}</h3><h4>${b}</h4>${ing(d[k].ing)}<p class="lab">Build</p>${steps(st(d.syrup))}<p class="lab">Finish</p><p class="fin">${d[k].top}</p></div>`).join('')}</div>
+ ${foot()}</section>`).join('');
+html+=`<section class="pg">
+ <div class="top"><div><h1>The Sorrels</h1><p class="syr">Both iced only. Base: <b>sorrel concentrate</b></p></div>
+  <div class="pics">${SORREL.map(d=>`<img class="iced" src="${D}${d.iced}.png">`).join('')}</div></div>
+ <div class="cols two">${SORREL.map(d=>`<div class="col"><h3>Iced</h3><h4>${d.name}</h4><p class="fin" style="color:var(--mute);margin-top:.08in">${d.sub}</p>${ing(d.ing)}<p class="lab">Build</p>${steps(d.steps)}<p class="lab">Finish</p><p class="fin">${d.top}</p></div>`).join('')}</div>
+ ${foot()}</section>`;
+document.getElementById('book').innerHTML=html;
+window.ready=Promise.all([document.fonts.ready,...[...document.images].map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r}))]);
+</script></body></html>
