@@ -1,0 +1,10 @@
+@font-face{font-family:"Gloock";src:url(../../../brand/assets/kafneo/fonts/gloock.woff2)}
+@font-face{font-family:"Figtree";src:url(../../../brand/assets/kafneo/fonts/figtree-var.woff2);font-weight:300 900}
+@page{size:8.75in 11.25in;margin:0}
+:root{--pine:#1E5A43;--pine-d:#143E2E;--red:#B51F3B;--brown:#5C2E0F;--gold:#C9963F;--gold-l:#E2AA52;--cream:#FAF6EE;--paper:#F6EFE2;--ink:#3A2410;--mute:#6E5640;
+  --s1:.0625in;--s2:.125in;--s3:.1875in;--s4:.25in;--s6:.375in;--s8:.5in}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#888}
+.sheet{position:relative;width:8.75in;height:11.25in;overflow:hidden;background:var(--paper);color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.trim{position:absolute;left:.125in;top:.125in;width:8.5in;height:11in}
+.cup{filter:drop-shadow(0 .04in .045in rgba(60,25,5,.25))}

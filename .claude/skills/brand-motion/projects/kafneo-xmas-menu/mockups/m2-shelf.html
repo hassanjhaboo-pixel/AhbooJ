@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Menu mockup 2</title><link rel="stylesheet" href="base.css">
+<style>
+/* 2. Shelf: all six jars lined up at the top like the counter, then a clean two-column list */
+.head{position:absolute;left:-.125in;right:-.125in;top:-.125in;height:4.55in;background:var(--pine);overflow:hidden;color:var(--cream)}
+.head .lights{position:absolute;left:-.3in;width:9.4in;top:-2.6in;mix-blend-mode:screen;opacity:.9}
+.head .logo{position:absolute;left:.62in;top:.55in;width:.78in}
+.head h1{position:absolute;left:1.7in;top:.62in;font:400 40pt/1 Gloock,serif}
+.head p{position:absolute;left:1.72in;top:1.28in;font:500 12pt/1 Figtree,sans-serif;color:#E9DFC8}
+.shelf{position:absolute;left:.5in;right:.5in;bottom:.62in;height:2.05in;display:flex;justify-content:space-between;align-items:flex-end;padding:0 .12in}
+.shelf img{height:1.85in}
+.board{position:absolute;left:-.125in;right:-.125in;bottom:.42in;height:.2in;background:#5C2E0F;box-shadow:0 .05in .08in rgba(0,0,0,.35)}
+.board:before{content:"";position:absolute;left:0;right:0;top:0;height:.035in;background:var(--gold)}
+.head .pine{position:absolute;width:1.6in;top:-.35in;right:-.45in;transform:scaleX(-1) rotate(-8deg)}
+.list{position:absolute;left:.55in;right:.55in;top:4.72in;bottom:1.05in;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);grid-auto-flow:column;column-gap:.5in}
+.it{padding:.14in 0;border-bottom:1px solid rgba(92,46,15,.18);display:flex;flex-direction:column;justify-content:center}
+.it:nth-child(3),.it:nth-child(6){border-bottom:0}
+.nm{display:flex;align-items:baseline;gap:.1in}
+.nm h2{font:400 16pt/1.05 Gloock,serif;color:var(--brown)}
+.nm i{flex:1;border-bottom:1.5px dotted rgba(92,46,15,.45);transform:translateY(-.05in)}
+.nm b{font:400 16pt/1 Gloock,serif;color:var(--red)}
+.d{font:450 9.2pt/1.38 Figtree,sans-serif;margin-top:.07in;color:var(--ink)}
+.sv{margin-top:.1in;font:700 8pt/1 Figtree,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--pine)}
+.sv em{font-style:normal;color:var(--mute);font-weight:700;letter-spacing:.08em;margin-left:.06in}
+.sv b{font:400 13pt/1 Gloock,serif;color:var(--red);letter-spacing:0;margin-left:.04in}
+.sv u{display:inline-block;width:1px;height:.13in;background:rgba(92,46,15,.3);margin:0 .12in;vertical-align:-.02in;text-decoration:none}
+.foot{position:absolute;left:-.125in;right:-.125in;bottom:-.125in;height:.92in;background:var(--red);color:var(--cream);display:flex;justify-content:center;gap:.5in;padding-top:.36in;font:600 10.5pt/1 Figtree,sans-serif}
+.foot:before{content:"";position:absolute;left:0;right:0;top:0;height:.05in;background:var(--gold)}
+.foot b{font:400 15pt/1 Gloock,serif;margin-left:.07in}
+.foot span:last-child{color:#F6DCCB;font-weight:500}
+.foot b i{font:700 .78em/1 Figtree,sans-serif;font-style:normal;margin-right:.02in}
+.foot{align-items:baseline}
+</style></head><body>
+<div class="sheet" id="sheet"><div class="trim">
+ <div class="head">
+  <img class="lights" src="../../../brand/assets/kafneo/fx/fx_fairylights.jpg">
+  <img class="pine" src="../../../brand/assets/kafneo/decor/dec_pine.png">
+  <img class="logo" src="../../../brand/assets/kafneo/logo/logo-cream.png"><h1 id="t"></h1><p id="i"></p>
+  <div class="board"></div><div class="shelf" id="shelf"></div>
+ </div>
+ <div class="list" id="list"></div>
+ <div class="foot" id="foot"></div>
+</div></div>
+<script src="data.js"></script><script>
+$('t').textContent=MENU.title; $('i').textContent=MENU.intro;
+$('shelf').innerHTML=MENU.drinks.map(d=>`<img class="cup" src="${D}${d.iced}.png">`).join('');
+$('list').innerHTML=MENU.drinks.map(d=>`<div class="it">
+ <div class="nm"><h2>${d.name}</h2></div>
+ <p class="d">${d.desc}</p>
+ <p class="sv">${d.hot?`Hot<em>S</em><b>$${d.p.s}</b><em>L</em><b>$${d.p.l}</b><u></u>Iced<b>$${d.p.i}</b>`:`Iced<b>$${d.p.i}</b>`}</p></div>`).join('');
+$('foot').innerHTML=MENU.extras.map(([k,v])=>`<span>${k}<b><i>+</i>$${v}</b></span>`).join('')+`<span>${MENU.note}</span>`;
+ready();
+</script></body></html>

@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Menu mockup 3</title><link rel="stylesheet" href="base.css">
+<style>
+/* 3. Framed: a pine border like a Christmas card, centred type, drinks in a 2 x 3 grid */
+.sheet{background:var(--pine)}
+.page{position:absolute;left:.42in;top:.42in;right:.42in;bottom:.42in;background:var(--cream) url(../../../brand/assets/kafneo/backgrounds/bg_menu_paper.jpg) center/cover}
+.page:before{content:"";position:absolute;inset:0;background:var(--cream);opacity:.7}
+.page:after{content:"";position:absolute;inset:.1in;border:1.2px solid var(--gold);pointer-events:none}
+.pine{position:absolute;width:1.75in;z-index:2}
+.head{position:absolute;left:0;right:0;top:.36in;text-align:center}
+.head .logo{width:.56in}
+.head h1{font:400 32pt/1 Gloock,serif;color:var(--pine);margin-top:.08in}
+.head p{font:600 9.5pt/1 Figtree,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin-top:.14in}
+.grid{position:absolute;left:.4in;right:.4in;top:2.12in;bottom:.78in;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr)}
+.c{text-align:center;padding:.1in .22in;display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:1px solid rgba(201,150,63,.55)}
+.c:nth-child(odd){border-right:1px solid rgba(201,150,63,.55)}
+.c:nth-child(5),.c:nth-child(6){border-bottom:0}
+.pics{height:1.12in;display:flex;align-items:flex-end;justify-content:center;gap:.06in}
+.pics .hot{width:.98in}.pics .iced{height:1.12in}
+h2{font:400 15.5pt/1.05 Gloock,serif;color:var(--brown);margin-top:.08in}
+.d{font:450 8.6pt/1.36 Figtree,sans-serif;margin-top:.06in;color:var(--ink);max-width:2.95in}
+.pr{margin-top:.08in;font:700 7.5pt/1 Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);display:flex;gap:.1in;align-items:baseline}
+.pr b{font:400 13pt/1 Gloock,serif;color:var(--red);letter-spacing:0;text-transform:none}
+.pr i{width:1px;height:.14in;background:rgba(92,46,15,.3);align-self:center}
+.foot{position:absolute;left:0;right:0;bottom:.34in;display:flex;justify-content:center;gap:.4in;font:600 9.5pt/1 Figtree,sans-serif;color:var(--pine)}
+.foot b{font:400 12.5pt/1 Gloock,serif;color:var(--red);margin-left:.06in}
+.foot span:last-child{color:var(--mute);font-weight:500}
+.foot b i{font:700 .78em/1 Figtree,sans-serif;font-style:normal;margin-right:.02in}
+.foot{align-items:baseline}
+</style></head><body>
+<div class="sheet" id="sheet">
+ <div class="page">
+  <div class="head"><img class="logo" src="../../../brand/assets/kafneo/logo/logo-on-light.png"><h1 id="t"></h1><p id="i"></p></div>
+  <div class="grid" id="grid"></div>
+  <div class="foot" id="foot"></div>
+ </div>
+ <img class="pine" src="../../../brand/assets/kafneo/decor/dec_pine.png" style="left:-.35in;top:-.2in;transform:rotate(-14deg)">
+ <img class="pine" src="../../../brand/assets/kafneo/decor/dec_pine.png" style="right:-.35in;top:-.2in;transform:scaleX(-1) rotate(-14deg)">
+</div>
+<script src="data.js"></script><script>
+$('t').textContent=MENU.title; $('i').textContent=MENU.intro;
+$('grid').innerHTML=MENU.drinks.map(d=>`<div class="c">
+ <div class="pics">${d.hot?`<img class="cup hot" src="${D}${d.hot}.png">`:''}<img class="cup iced" src="${D}${d.iced}.png"></div>
+ <h2>${d.name}</h2><p class="d">${d.desc}</p>
+ <p class="pr">${d.hot?`Hot <span>S <b>$${d.p.s}</b></span><span>L <b>$${d.p.l}</b></span><i></i>`:''}Iced <b>$${d.p.i}</b></p></div>`).join('');
+$('foot').innerHTML=MENU.extras.map(([k,v])=>`<span>${k}<b><i>+</i>$${v}</b></span>`).join('')+`<span>${MENU.note}</span>`;
+ready();
+</script></body></html>

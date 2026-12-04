@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Menu mockup 1</title><link rel="stylesheet" href="base.css">
+<style>
+/* 1. Refined: same order as today, calmer paper, one consistent photo column, prices in their own column */
+.sheet{background:var(--paper) url(../../../brand/assets/kafneo/backgrounds/bg_menu_paper.jpg) center/cover}
+.sheet:before{content:"";position:absolute;inset:0;background:var(--paper);opacity:.72}
+.head{position:absolute;left:-.125in;right:-.125in;top:-.125in;height:2.05in;background:var(--pine);overflow:hidden;text-align:center;color:var(--cream)}
+.head .lights{position:absolute;left:-.3in;width:9.4in;top:-2.7in;mix-blend-mode:screen;opacity:.85}
+.head .pine{position:absolute;width:1.7in;top:-.4in}
+.head .logo{position:absolute;left:50%;top:.3in;width:.5in;transform:translateX(-50%)}
+.head h1{position:absolute;left:0;right:0;top:1.0in;font:400 36pt/1 Gloock,serif;letter-spacing:-.005em}
+.head p{position:absolute;left:0;right:0;top:1.55in;font:600 10pt/1 Figtree,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-l)}
+.head:after{content:"";position:absolute;left:0;right:0;bottom:0;height:.05in;background:var(--gold)}
+.list{position:absolute;left:.5in;right:.5in;top:2.15in;bottom:.85in;display:grid;grid-template-rows:repeat(6,1fr)}
+.row{display:grid;grid-template-columns:2.15in 1fr 1.45in;column-gap:var(--s4);align-items:center;border-bottom:1px solid rgba(92,46,15,.18)}
+.row:last-child{border-bottom:0}
+.pics{position:relative;height:1.2in}
+.pics img{position:absolute;bottom:.08in}
+.pics .hot{left:0;width:1.02in}
+.pics .iced{left:1.06in;height:1.12in}
+.pics.solo .iced{left:.62in}
+h2{font:400 17pt/1.05 Gloock,serif;color:var(--brown)}
+.d{font:450 9.3pt/1.38 Figtree,sans-serif;margin-top:.07in;color:var(--ink);max-width:3.4in}
+.pr{justify-self:end;display:grid;grid-template-columns:auto auto;column-gap:.14in;row-gap:.07in;align-items:baseline;text-align:right}
+.pr .k{font:800 7.5pt/1 Figtree,sans-serif;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+.pr .v{font:400 14pt/1 Gloock,serif;color:var(--red)}
+.pr .v small{font:700 7.5pt/1 Figtree,sans-serif;letter-spacing:.08em;color:var(--mute);margin:0 .04in 0 .08in}
+.foot{position:absolute;left:.5in;right:.5in;bottom:.38in;border-top:1.5px solid var(--gold);padding-top:.16in;display:flex;justify-content:center;gap:.42in;font:600 10pt/1 Figtree,sans-serif;color:var(--pine)}
+.foot b{font:400 13pt/1 Gloock,serif;color:var(--red);margin-left:.06in}
+.foot span:last-child{color:var(--mute);font-weight:500}
+.foot b i{font:700 .78em/1 Figtree,sans-serif;font-style:normal;margin-right:.02in}
+.foot{align-items:baseline}
+</style></head><body>
+<div class="sheet" id="sheet"><div class="trim">
+ <div class="head">
+  <img class="pine" src="../../../brand/assets/kafneo/decor/dec_pine.png" style="left:-.5in;transform:rotate(-8deg)">
+  <img class="pine" src="../../../brand/assets/kafneo/decor/dec_pine.png" style="right:-.5in;transform:scaleX(-1) rotate(-8deg)">
+  <img class="lights" src="../../../brand/assets/kafneo/fx/fx_fairylights.jpg">
+  <img class="logo" src="../../../brand/assets/kafneo/logo/logo-cream.png"><h1 id="t"></h1><p id="i"></p>
+ </div>
+ <div class="list" id="list"></div>
+ <div class="foot" id="foot"></div>
+</div></div>
+<script src="data.js"></script><script>
+$('t').textContent=MENU.title; $('i').textContent=MENU.intro;
+$('list').innerHTML=MENU.drinks.map(d=>`<div class="row">
+ <div class="pics${d.hot?'':' solo'}">${d.hot?`<img class="cup hot" src="${D}${d.hot}.png">`:''}<img class="cup iced" src="${D}${d.iced}.png"></div>
+ <div><h2>${d.name}</h2><p class="d">${d.desc}</p></div>
+ <div class="pr">${d.hot?`<span class="k">Hot</span><span class="v"><small>S</small>$${d.p.s}<small>L</small>$${d.p.l}</span>`:''}<span class="k">Iced</span><span class="v">$${d.p.i}</span></div></div>`).join('');
+$('foot').innerHTML=MENU.extras.map(([k,v])=>`<span>${k}<b><i>+</i>$${v}</b></span>`).join('')+`<span>${MENU.note}</span>`;
+ready();
+</script></body></html>
