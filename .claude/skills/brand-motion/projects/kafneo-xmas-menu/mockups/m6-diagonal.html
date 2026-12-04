@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Menu mockup 6</title><link rel="stylesheet" href="base.css">
+<style>
+/* 6. Diagonal: the six iced jars on one line, each hot cup a step down and to the right of its jar, names pressed into the top board */
+.sheet{background:#F4E9D4 url(../../../brand/assets/kafneo/backgrounds/bg_menu_paper.jpg) center/cover}
+.head{position:absolute;left:-.125in;right:-.125in;top:-.125in;height:1.72in;background:var(--pine);overflow:hidden;color:var(--cream)}
+.head .lights{position:absolute;left:-.3in;width:9.4in;top:-2.75in;mix-blend-mode:screen;opacity:.9}
+.head .pine{position:absolute;width:1.5in;top:-.38in}
+.head .logo{position:absolute;left:1.0in;top:.42in;width:.74in}
+.head h1{position:absolute;left:2.0in;top:.5in;font:400 40pt/1 Gloock,serif}
+.head p{position:absolute;left:2.02in;top:1.16in;font:500 12pt/1 Figtree,sans-serif;color:#E9DFC8}
+.head:after{content:"";position:absolute;left:0;right:0;bottom:0;height:.05in;background:var(--gold)}
+/* shelves: items stand on the board's top edge */
+.shelf{z-index:3;position:absolute;left:.62in;right:.62in;height:1.6in;display:flex;justify-content:space-between;align-items:flex-end}
+.shelf .iced{height:1.42in}
+.g{position:relative;width:1.0in;display:flex;justify-content:center}
+.g .tag{position:absolute;left:-.25in;right:-.25in;bottom:-.17in;text-align:center;font:800 6.1pt/1 Figtree,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:#F1DDB4;white-space:nowrap}
+.low{position:absolute;left:0;right:0;z-index:3}
+.low img{position:absolute;bottom:0;width:1.1in}
+.low .orn{width:.8in;bottom:.02in}
+.shelf .hot{width:1.42in;margin-bottom:.01in}
+.board{z-index:2;position:absolute;left:.3in;right:.3in;height:.22in;background:#6B3A17;border-radius:.02in;box-shadow:0 .05in .07in rgba(60,25,5,.35)}
+.board:before{content:"";position:absolute;left:0;right:0;top:0;height:.03in;background:var(--gold-l);opacity:.85}
+.list{position:absolute;left:.55in;right:.55in;top:4.9in;bottom:.9in;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);grid-auto-flow:column;column-gap:.45in}
+.list:before{content:"";position:absolute;inset:-.06in -.2in;background:rgba(243,232,211,.72);box-shadow:0 0 .22in .2in rgba(243,232,211,.72);border-radius:.2in}
+.it{position:relative;padding:.1in 0;border-bottom:1px solid rgba(92,46,15,.25);display:flex;flex-direction:column;justify-content:center}
+.it:nth-child(3),.it:nth-child(6){border-bottom:0}
+h2{font:400 17pt/1.05 Gloock,serif;color:var(--brown)}
+.d{font:500 10.5pt/1.36 Figtree,sans-serif;margin-top:.06in;color:var(--ink)}
+.sv{margin-top:.09in;font:800 8.5pt/1 Figtree,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--pine)}
+.sv em{font-style:normal;color:var(--mute);font-weight:700;letter-spacing:.08em;margin-left:.07in}
+.sv b{font:400 14pt/1 Gloock,serif;color:var(--red);letter-spacing:0;margin-left:.04in}
+.sv u{display:inline-block;width:1px;height:.14in;background:rgba(92,46,15,.35);margin:0 .13in;vertical-align:-.02in}
+.foot{position:absolute;left:-.125in;right:-.125in;bottom:-.125in;height:.9in;background:var(--red);color:var(--cream);display:flex;justify-content:center;align-items:baseline;gap:.5in;padding-top:.33in;font:600 10.5pt/1 Figtree,sans-serif}
+.foot:before{content:"";position:absolute;left:0;right:0;top:0;height:.05in;background:var(--gold)}
+.foot b{font:400 15pt/1 Gloock,serif;margin-left:.07in}
+.foot b i{font:700 .78em/1 Figtree,sans-serif;font-style:normal;margin-right:.02in}
+.foot span:last-child{color:#F6DCCB;font-weight:500}
+</style></head><body>
+<div class="sheet" id="sheet"><div class="trim">
+ <div class="head">
+  <img class="pine" src="../../../brand/assets/kafneo/decor/dec_pine.png" style="left:-.5in;transform:rotate(-8deg)">
+  <img class="pine" src="../../../brand/assets/kafneo/decor/dec_pine.png" style="right:-.5in;transform:scaleX(-1) rotate(-8deg)">
+  <img class="lights" src="../../../brand/assets/kafneo/fx/fx_fairylights.jpg">
+  <img class="logo" src="../../../brand/assets/kafneo/logo/logo-cream.png"><h1 id="t"></h1><p id="i"></p>
+ </div>
+ <div class="shelf" id="s1" style="top:1.94in;height:1.42in;left:.5in;right:.62in"></div><div class="board" style="top:3.36in"></div>
+ <div class="low" id="s2" style="top:3.64in;height:.94in"></div><div class="board" style="top:4.58in"></div>
+ <div class="list" id="list"></div>
+ <div class="foot" id="foot"></div>
+</div></div>
+<script src="data.js"></script><script>
+$('t').textContent=MENU.title; $('i').textContent=MENU.intro;
+const dr=n=>MENU.drinks.find(d=>d.name.startsWith(n));
+const I=d=>`<img class="cup iced" src="${D}${d.iced}.png">`, H=d=>`<img class="cup hot" src="${D}${d.hot}.png">`;
+const C=dr('Coquito'),B=dr('Brown'),S=dr('Sorrel Spritzer'),U=dr('Cinnamon'),P=dr('Peppermint'),M=dr('Sorrel Matcha');
+const row=[[C,'Coquito'],[B,'Bay Leaf'],[U,'Cinnamon Dulce'],[P,'Peppermint Mocha'],[S,'Sorrel Spritzer'],[M,'Sorrel Matcha']];
+$('s1').innerHTML=row.map(([d,t])=>`<div class="g">${I(d)}<span class="tag">${t}</span></div>`).join('');
+const loaded=im=>im.complete&&im.naturalWidth?Promise.resolve():new Promise(r=>{im.addEventListener('load',r,{once:true});im.addEventListener('error',r,{once:true})});
+// each hot cup sits one step down and to the right of its own jar
+async function placeLow(){
+  const jars=[...document.querySelectorAll('#s1 .iced')]; await Promise.all(jars.map(loaded));
+  const trim=document.querySelector('.trim').getBoundingClientRect();
+  const gap=k=>jars[k].getBoundingClientRect().right+0.16*96-trim.left;   // cup centre a little past its jar's right edge
+  $('s2').innerHTML=row.map(([d],k)=>d.hot?`<img class="cup hot" data-c="${gap(k)}" src="${D}${d.hot}.png">`:'').join('')
+    +`<img class="orn" data-c="${gap(4)}" src="${A}decor/dec_poinsettia.png">`;
+  const low=[...document.querySelectorAll('#s2 img')]; await Promise.all(low.map(loaded));
+  low.forEach(im=>im.style.left=(+im.dataset.c-im.getBoundingClientRect().width/2)+'px');
+}
+$('list').innerHTML=[C,B,U,P,S,M].map(d=>`<div class="it"><h2>${d.name}</h2><p class="d">${d.desc.replace('colour-coded','<span style="white-space:nowrap">colour-coded</span>')}</p>
+ <p class="sv">${d.hot?`Hot<em>S</em><b>$${d.p.s}</b><em>L</em><b>$${d.p.l}</b><u></u>Iced<b>$${d.p.i}</b>`:`Iced<b>$${d.p.i}</b>`}</p></div>`).join('');
+$('foot').innerHTML=MENU.extras.map(([k,v])=>`<span>${k}<b><i>+</i>$${v}</b></span>`).join('')+`<span>${MENU.note}</span>`;
+ready(); const r0=window.ready; window.ready=placeLow().then(()=>r0);
+</script></body></html>
