@@ -26,18 +26,23 @@ const DR={
  sorrel:{name:'Sorrel Spritzer',hot:null,iced:'drinks/iced_sorrel.png',pat:'patterns/pat_sorrel.jpg',ink:'#FAF6EE',acc:'#E2AA52',paper:'#7E1830',
    quote:'Sorrel season is the best season.',order:['Sorrel Spritzer','+ extra fizz','Christmas: in a glass','Coffee: not today']}};
 const D=DR[did]||DR.coquito;
+// ?land=1: 1920x1080. The square design sits in the middle and full-frame backgrounds, bands and wipes run edge to edge.
+const LAND=q.get('land')==='1', OX=LAND?420:0, FW=S+2*OX;
+if(LAND){cv.width=FW;cv.height=S;
+  const fr=g.fillRect.bind(g); g.fillRect=(x,y,w,h)=>{if(x===0&&w===S){x=-OX;w=FW}return fr(x,y,w,h)};
+  const re=g.rect.bind(g); g.rect=(x,y,w,h)=>{if(Math.abs(x+w-S)<1)w+=OX;if(x<=0){w+=OX+x;x=-OX}return re(x,y,w,h)};}
 const IM={}, load=(k,src)=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.onerror=()=>r();i.src=src});
 const need={logoC:A+'logo/logo-cream.png',logoL:A+'logo/logo-on-light.png',sparkle:A+'fx/fx_sparkle.jpg',flat:A+'backgrounds/bg_flatlay_4x5.jpg',paperBg:A+'backgrounds/bg_carousel_cream_4x5.jpg',
   scene:A+'backgrounds/scene_lineup.jpg',lights:A+'backgrounds/bg_story_dark_9x16.jpg',coin:A+'logo/logo-on-light.png'};
 for(const [k,d] of Object.entries(DR)){need[k+'_iced']=A+d.iced; if(d.hot) need[k+'_hot']=A+d.hot; need[k+'_pat']=A+d.pat; need[k+'_post']=O+`kafneo-xmas-post-${k}.png`}
-need.lineup_post=O+'kafneo-xmas-post-lineup.png'; need.baubles=A+'decor/dec_baubles.png'; need.sm=A+'drinks/iced_sorrelmatcha.png'; need.bow=A+'decor/dec_bow_brown.png'; need.peel=A+'ingredients/float_orangepeel.png'; need.clove=A+'ingredients/float_clove.png'; need.ribbon=A+'decor/dec_ribbon.png'; need.leaves=A+'patterns/pat_leaves.jpg';
+need.flatW=A+'backgrounds/bg_flatlay_16x9.jpg'; need.lineup_post=O+'kafneo-xmas-post-lineup.png'; need.baubles=A+'decor/dec_baubles.png'; need.sm=A+'drinks/iced_sorrelmatcha.png'; need.bow=A+'decor/dec_bow_brown.png'; need.peel=A+'ingredients/float_orangepeel.png'; need.clove=A+'ingredients/float_clove.png'; need.ribbon=A+'decor/dec_ribbon.png'; need.leaves=A+'patterns/pat_leaves.jpg';
 window.ready=Promise.all([...Object.entries(need).map(([k,s])=>load(k,s)),document.fonts.load('900 100px Fraunces'),document.fonts.load('700 40px Figtree'),document.fonts.load('800 40px Figtree'),document.fonts.load('500 40px Figtree')]);
 // ---------- helpers ----------
 function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
 function text(t,x,y,font,col,align='left'){g.font=font;g.fillStyle=col;g.textAlign=align;g.textBaseline='alphabetic';g.fillText(t,x,y)}
 function wrap(t,x,y,font,col,maxW,lh,align='left'){g.font=font;const out=[];let line='';for(const w of t.split(' ')){const tt=line?line+' '+w:w;if(g.measureText(tt).width>maxW&&line){out.push(line);line=w}else line=tt}out.push(line);out.forEach((l,i)=>text(l,x,y+i*lh,font,col,align));return out.length}
-function cover(img,x,y,w,h,blur=0){const s=Math.max(w/img.width,h/img.height),iw=img.width*s,ih=img.height*s;g.save();if(blur)g.filter=`blur(${blur}px)`;g.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);g.restore()}
-function tile(img,size,alpha=1,tint=null){g.save();g.globalAlpha=alpha;for(let y=0;y<S;y+=size)for(let x=0;x<S;x+=size)g.drawImage(img,x,y,size,size);g.restore();if(tint){g.fillStyle=tint;g.fillRect(0,0,S,S)}}
+function cover(img,x,y,w,h,blur=0){if(LAND&&x===0&&y===0&&w===S&&h===S){x=-OX;w=FW;if(img===IM.flat&&IM.flatW)img=IM.flatW}const s=Math.max(w/img.width,h/img.height),iw=img.width*s,ih=img.height*s;g.save();if(blur)g.filter=`blur(${blur}px)`;g.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);g.restore()}
+function tile(img,size,alpha=1,tint=null){g.save();g.globalAlpha=alpha;for(let y=0;y<S;y+=size)for(let x=-Math.ceil(OX/size)*size;x<S+OX;x+=size)g.drawImage(img,x,y,size,size);g.restore();if(tint){g.fillStyle=tint;g.fillRect(0,0,S,S)}}
 function cup(img,cx,floor,{w,h,a=1,shadow=true}={}){if(!img)return;const ww=w||h*img.width/img.height,hh=ww*img.height/img.width;g.save();g.globalAlpha=a;if(shadow){g.shadowColor='rgba(20,8,2,.38)';g.shadowBlur=46;g.shadowOffsetY=26}g.drawImage(img,cx-ww/2,floor-hh,ww,hh);g.restore();return{ww,hh}}
 function logo(light,x,y,w=84){const im=light?IM.logoL:IM.logoC;g.drawImage(im,x,y,w,w*im.height/im.width)}
 function grain(a=.05){const r=()=>Math.random();for(let i=0;i<9000;i++){g.fillStyle=`rgba(${r()<.5?'255,255,255':'0,0,0'},${a*r()})`;g.fillRect(r()*S,r()*S,2,2)}}
@@ -321,5 +326,10 @@ function layers(t){
   text('Sorrel Matcha',70,130,'900 76px Fraunces','#4A0C1A'); text('Christmas, colour-coded.',72,186,'700 32px Figtree','#7A1830');g.restore();
   g.save();g.globalAlpha=e;logo(true,S-150,60,84);g.restore()}
 const KINDS={fogwipe:[fogwipe,5.4],quote:[quote,0],knit:[knit,0],receipt:[receipt,6.5],chat:[chat,6.2],download:[download,5.2],slider:[slider,5.6],scratch:[scratch,5.6],spin:[spin,4.8],five:[five,4.6],tier:[tier,6.6],santa:[santa,5.4],horror:[horror,7.2],weird:[weird,6],ornament:[ornament,5.2],layers:[layers,5.4]};
-window.TOTAL=KINDS[kind][1]; window.renderAt=t=>{g.clearRect(0,0,S,S);KINDS[kind][0](t)};
+window.TOTAL=KINDS[kind][1]; const side=document.createElement('canvas');side.width=FW;side.height=S;const sg=side.getContext('2d');
+window.renderAt=t=>{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,FW,S);g.translate(OX,0);KINDS[kind][0](t);
+  if(LAND){// anything that only filled the square (a full-frame post) gets its own edges carried out, softly, behind it
+    g.setTransform(1,0,0,1,0,0);sg.clearRect(0,0,FW,S);sg.filter='blur(36px)';
+    sg.drawImage(cv,OX,0,70,S,-40,0,OX+80,S);sg.drawImage(cv,OX+S-70,0,70,S,OX+S-40,0,OX+80,S);sg.filter='none';
+    g.globalCompositeOperation='destination-over';g.drawImage(side,0,0);g.globalCompositeOperation='source-over'}};
 </script></body></html>

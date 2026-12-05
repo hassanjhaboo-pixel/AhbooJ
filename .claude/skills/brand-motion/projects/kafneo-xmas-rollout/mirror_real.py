@@ -34,12 +34,13 @@ def frame(key, push=1.0):
         im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)))
         d = ImageDraw.Draw(im); d.multiline_text((56, ny), NAME[drink], font=M.FR(46), spacing=6, fill=ink); d.text((58, M.S - 58), LINES[drink], font=M.FG(26, 600), fill=ink)
     return im.convert('RGB')
-for key in (sys.argv[1:] or CROP):
-    frame(key).save(os.path.join(M.OUT, f'mirror-real-{key}.jpg'), quality=94); print('still', key)
-    out = os.path.join(M.OUT, f'clip-mirror-real-{key}.mp4')
-    p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{M.S}x{M.S}', '-r', '30', '-i', '-',
-                          '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '17', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
-    for i in range(180):
-        e = .5 - math.cos(math.pi * i / 179) / 2
-        p.stdin.write(frame(key, 1.0 + .06 * e).tobytes())
-    p.stdin.close(); p.wait(); print('clip', key)
+if __name__ == '__main__':
+  for key in (sys.argv[1:] or CROP):
+      frame(key).save(os.path.join(M.OUT, f'mirror-real-{key}.jpg'), quality=94); print('still', key)
+      out = os.path.join(M.OUT, f'clip-mirror-real-{key}.mp4')
+      p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{M.S}x{M.S}', '-r', '30', '-i', '-',
+                            '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '17', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
+      for i in range(180):
+          e = .5 - math.cos(math.pi * i / 179) / 2
+          p.stdin.write(frame(key, 1.0 + .06 * e).tobytes())
+      p.stdin.close(); p.wait(); print('clip', key)

@@ -28,20 +28,20 @@ const ALL = [
   ...['sorrel', 'dulce', 'bayleaf'].map(d => [`scratch&d=${d}`, `clip-scratch-${d}`]),
   ['chat', 'clip-chat'], ['receipt&d=coquito', 'clip-receipt-coquito'], ['fogwipe&d=peppermint', 'clip-window-peppermint'], ['fogwipe&d=coquito', 'clip-window-coquito'],
   ...['sorrel', 'peppermint'].map(d => [`spin&d=${d}`, `clip-cant-decide-${d}`]), ['five', 'clip-five-drinks'], ['tier', 'clip-tier-list'], ['tier', 'still-tier-list'], ['santa', 'clip-dear-santa'], ['horror', 'clip-horror-movies'], ['weird', 'clip-weird-coffee'], ['ornament', 'clip-ornament-jar'], ['layers', 'clip-sorrel-matcha']];
-const only = process.argv.slice(2); const LIST = only.length ? ALL.filter(c => only.includes(c[1])) : ALL;
-const dir = path.join(here, 'out', 'social'); fs.mkdirSync(dir, { recursive: true });
+const LAND = process.argv.includes('--land'); const only = process.argv.slice(2).filter(a => !a.startsWith('--')); const LIST = only.length ? ALL.filter(c => only.includes(c[1])) : ALL;
+const dir = path.join(here, 'out', 'social', LAND ? 'landscape' : ''); fs.mkdirSync(dir, { recursive: true });
 const browser = await chromium.launch();
-for (const [q, name] of LIST) {
-  const page = await browser.newPage({ viewport: { width: 1080, height: 1080 } });
+for (const [q, name] of LIST.filter(c => !LAND || !c[1].startsWith('still-'))) {
+  const page = await browser.newPage({ viewport: { width: LAND ? 1920 : 1080, height: 1080 } });
   page.on('pageerror', e => console.error(name, e.message));
-  await page.goto(`http://127.0.0.1:${server.address().port}/projects/kafneo-xmas-rollout/social.html?k=${q}`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/projects/kafneo-xmas-rollout/social.html?k=${q}${LAND ? '&land=1' : ''}`);
   await page.evaluate(() => window.ready);
   if (name.startsWith('still-')) {
     await page.evaluate(() => window.renderAt(99));
     await page.locator('#c').screenshot({ path: path.join(dir, name + '.jpg'), type: 'jpeg', quality: 94 });
   } else {
     const total = await page.evaluate(() => window.TOTAL), frames = Math.round(total * 30);
-    const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', '30', '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '17', '-movflags', '+faststart', path.join(dir, name + '.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', '30', '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '17', '-movflags', '+faststart', path.join(dir, name + (LAND ? '-1920x1080' : '') + '.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] });
     for (let i = 0; i < frames; i++) {
       await page.evaluate(t => window.renderAt(t), i / 30);
       const buf = await page.locator('#c').screenshot({ type: 'jpeg', quality: 93 });
