@@ -11,6 +11,13 @@ Three skills that build a brand system and produce on-brand motion graphics for 
 ## Reverse engineering
 `rea-ahbooj/` adapts [morluto/rea](https://github.com/morluto/rea) (MIT): investigate a feature in another app (APK, Electron, website, binary) with the REA MCP server, then turn it into an Ahbooj OS build spec. One-time setup on your machine: `npx rea-agents setup` → choose Claude Code → restart. Ask: "Use rea-ahbooj to work out how <app> does <feature>".
 
+## Web design (anti-slop)
+`impeccable/` is [pbakaus/impeccable](https://github.com/pbakaus/impeccable) v4.13.1 (Apache 2.0, commit fd00b34), copied from its committed Claude Code build, with its subagents in `.claude/agents/impeccable-*.md`. Ask "/impeccable critique the landing page" or "/impeccable polish settings". Its design hook and detector engine are not installed: the engine downloads from impeccable.style. On your machine, `npx impeccable install --providers=claude --scope=project` adds them.
+
+`frontend-design/` is Anthropic's skill from [anthropics/skills](https://github.com/anthropics/skills) (commit c82f95b, licence in the folder). Claude loads it on its own when building new UI.
+
+Both sit under the repo's own rules in `CLAUDE.md` and `brand-motion/references/anti-vibecode.md`; where they disagree, the repo rules win.
+
 ## Use in Claude Code
 These live in `.claude/skills/`, so Claude Code picks them up automatically in this repo. Example asks:
 - "Set up a brand kit for <brand> from <url/logo>"
