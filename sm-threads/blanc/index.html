@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>SM Threads: Blanc Orders</title>
+<style>
+  @font-face { font-family: Head; src: url("../ad/fonts/Fraunces-SuperSoft-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: Head; src: url("../ad/fonts/Fraunces-SuperSoft-SemiBold.ttf"); font-weight: 600; }
+  @font-face { font-family: Ui; src: url("../ad/fonts/PlusJakartaSans-Medium.ttf"); font-weight: 500; }
+  @font-face { font-family: Ui; src: url("../ad/fonts/PlusJakartaSans-Bold.ttf"); font-weight: 700; }
+  html,body{margin:0;background:#000;height:100%} body{display:flex;align-items:center;justify-content:center}
+  canvas{height:min(100vh,calc(100vw*16/9));aspect-ratio:9/16;display:block}
+</style></head><body><canvas id="c"></canvas>
+<script>
+// SM Threads "The Book of Mas": Blanc order promo. 9:16, ~17 s on her song (117.45 BPM).
+// A storybook cover drifts in and opens; the world of the page builds around it (sun, moon, clouds, roses, horns, smoke);
+// her three tops rise onto the page; then the whole page gathers into the SM Threads logo and the order call.
+const BPM = 117.45, BT = 60 / BPM, PH = 0.115, END = 17.2;
+const W = 1080, H = 1920, q = new URLSearchParams(location.search), SCALE = parseFloat(q.get('scale') || '1');
+const MAG = '#CB0870', PLUM = '#2A0A1C', BLUSH = '#ECD0D5', CREAM = '#FBF6EE', GOLD = '#B98A3E';
+const cv = document.getElementById('c'); cv.width = W * SCALE; cv.height = H * SCALE; const ctx = cv.getContext('2d');
+const clamp01 = v => Math.max(0, Math.min(1, v)), lerp = (a, b, k) => a + (b - a) * k, prog = (t, a, b) => clamp01((t - a) / (b - a));
+const outCubic = k => 1 - Math.pow(1 - clamp01(k), 3), inCubic = k => Math.pow(clamp01(k), 3), inOutCubic = k => { k = clamp01(k); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+const outBack = k => { k = clamp01(k); const c = 1.4; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); }, inOutSine = k => -(Math.cos(Math.PI * clamp01(k)) - 1) / 2;
+const TAU = Math.PI * 2, DEG = Math.PI / 180;
+const IMG = {}; const load = (k, src) => new Promise(r => { const i = new Image(); i.onload = () => { IMG[k] = i; r(); }; i.onerror = () => r(); i.src = src; });
+
+// ---- beats ----
+const B = n => PH + n * BT;
+const T = { book: B(0), open: B(5), sun: B(7), clouds: B(8), roses: B(9), horns: B(10), tops: [B(12), B(14), B(16)], gather: B(22), logo: B(24), cta: B(26) };
+
+function sprite(c, k, x, y, w, { rot = 0, a = 1, sx = 1, ax = 0.5, ay = 0.5, shadow = 0 } = {}) {
+  const im = IMG[k]; if (!im || a <= 0 || w <= 0) return; const h = w * im.height / im.width;
+  c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(rot); c.scale(sx, 1);
+  if (shadow) { c.shadowColor = `rgba(42,10,28,${shadow})`; c.shadowBlur = 30; c.shadowOffsetY = 14; }
+  c.drawImage(im, -w * ax, -h * ay, w, h); c.restore();
+}
+function words(c, str, lt, t0, o = {}) {
+  const { x = W / 2, y = 200, size = 84, col = PLUM, weight = 600, face = 'Head', track = -0.02, stagger = 0.08, dur = 0.7, a = 1 } = o;
+  c.save(); c.font = `${weight} ${size}px ${face}, sans-serif`; c.letterSpacing = (size * track) + 'px';
+  const ws = str.split(' '), sp = c.measureText(' ').width, wd = ws.map(w => c.measureText(w).width), tot = wd.reduce((p, q) => p + q, 0) + sp * (ws.length - 1); let px = x - tot / 2;
+  ws.forEach((w, i) => { const e = outCubic(prog(lt, t0 + i * stagger, t0 + i * stagger + dur)); if (e > 0.003) { c.save(); c.globalAlpha = e * a; c.filter = `blur(${(1 - e) * 12 * SCALE}px)`; c.fillStyle = col; c.fillText(w, px, y + (1 - e) * size * 0.3); c.restore(); } px += wd[i] + sp; });
+  c.restore();
+}
+
+// the book sits centred; its geometry is shared by everything that lives on the page
+const BOOK = { cx: 540, cy: 1010, w: 1010 };
+function bookH() { return BOOK.w * IMG.book.height / IMG.book.width; }
+
+function frame(t) {
+  ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+  // blush ground with her pattern drifting
+  ctx.fillStyle = BLUSH; ctx.fillRect(0, 0, W, H);
+  if (IMG.pattern) { const p = ctx.createPattern(IMG.pattern, 'repeat'); ctx.save(); ctx.globalAlpha = 0.55; ctx.translate(-(t * 9) % (IMG.pattern.width * 0.6), -(t * 5) % (IMG.pattern.height * 0.6)); ctx.scale(0.6, 0.6); ctx.fillStyle = p; ctx.fillRect(0, 0, (W + 600) / 0.6, (H + 600) / 0.6); ctx.restore(); }
+
+  // gather: the whole page world spirals in towards the centre and shrinks into the logo
+  const g = inCubic(prog(t, T.gather, T.logo)), worldA = 1 - prog(t, T.logo - 0.25, T.logo + 0.1);
+  ctx.save(); ctx.translate(540, 1000); ctx.rotate(g * 0.9); ctx.scale(1 - g * 0.92, 1 - g * 0.92); ctx.translate(-540, -1000); ctx.globalAlpha = worldA;
+  if (worldA > 0) world(t);
+  ctx.restore();
+
+  // sparkle burst where the world collapses
+  const sb = prog(t, T.logo - 0.15, T.logo + 0.9); if (sb > 0 && sb < 1) { for (let i = 0; i < 14; i++) { const an = i / 14 * TAU + 0.3, r = 60 + outCubic(sb) * 420, s = 18 * (1 - sb); star(540, 1000 + 0, an, r, s, i % 2 ? CREAM : MAG); } }
+
+  // logo and the order call
+  const L = IMG.logo, la = outBack(prog(t, T.logo - 0.05, T.logo + 0.8)); if (L && la > 0) { const lw = 640 * la, lh = lw * L.height / L.width; ctx.save(); ctx.translate(540, 760 + Math.sin(t * 1.6) * 8); ctx.rotate(Math.sin(t * 1.3) * 1.5 * DEG); ctx.shadowColor = 'rgba(42,10,28,0.18)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 16; ctx.drawImage(L, -lw / 2, -lh / 2, lw, lh); ctx.restore(); }
+  words(ctx, 'Blanc orders', t, T.cta, { y: 1170, size: 96 });
+  words(ctx, 'now open.', t, T.cta + 0.25, { y: 1270, size: 96, col: MAG });
+  words(ctx, 'Custom pieces for Jan 3', t, T.cta + 0.8, { y: 1380, size: 40, face: 'Ui', weight: 500, track: 0.01, stagger: 0.05 });
+  words(ctx, 'Orders close Dec 20', t, T.cta + 1.1, { y: 1440, size: 34, face: 'Ui', weight: 500, track: 0.01, stagger: 0.05, col: 'rgba(42,10,28,0.7)' });
+  words(ctx, 'DM @sm.threads_ to order', t, T.cta + 1.5, { y: 1600, size: 48, face: 'Ui', weight: 700, track: 0.01, stagger: 0.06, col: MAG });
+}
+function star(cx, cy, an, r, s, col) { const x = cx + Math.cos(an) * r, y = cy + Math.sin(an) * r * 1.1; ctx.save(); ctx.translate(x, y); ctx.rotate(an); ctx.fillStyle = col; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? s * 0.25 : s; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); ctx.restore(); }
+
+function world(t) {
+  const bh = bookH(), top = BOOK.cy - bh / 2, left = BOOK.cx - BOOK.w / 2;
+  // book drifts up into place with a slight turn
+  const bi = outCubic(prog(t, T.book, T.book + 1.6)), by = lerp(700, 0, bi), br = lerp(-6, 0, bi) * DEG;
+  ctx.save(); ctx.translate(0, by); ctx.translate(BOOK.cx, BOOK.cy); ctx.rotate(br); ctx.translate(-BOOK.cx, -BOOK.cy);
+
+  // behind the book: sun and moon peek out from the top corners, clouds drift, smoke rises at the sides
+  const sa = outBack(prog(t, T.sun, T.sun + 0.9));
+  sprite(ctx, 'sun', 215, top - 40, 330 * sa, { rot: t * 0.25, a: clamp01(sa * 1.5) });
+  sprite(ctx, 'moon', 880, top - 30, 250 * sa, { a: clamp01(sa * 1.5) });
+  [[150, top + 120, 1, -1], [930, top + 260, 2, 1], [120, top + bh - 60, 3, -1], [960, top + bh + 40, 4, 1], [540, top - 150, 5, 1]].forEach(([x, y, n, d], i) => {
+    const e = outCubic(prog(t, T.clouds + i * 0.15, T.clouds + i * 0.15 + 1.1)); sprite(ctx, 'cloud-' + n, x + d * (1 - e) * 500 + Math.sin(t * 0.7 + i) * 14, y, 230, { a: e }); });
+  const sm = outCubic(prog(t, T.horns, T.horns + 1.5));
+  sprite(ctx, 'smoke', 70, top + bh * 0.55 - sm * 60, 220, { a: sm * 0.85, ay: 0.5, rot: Math.sin(t * 0.8) * 0.04 });
+  sprite(ctx, 'smoke', 1010, top + bh * 0.45 - sm * 60, 220, { a: sm * 0.85, sx: -1, rot: -Math.sin(t * 0.8) * 0.04 });
+
+  // the book: inside page first, then the cover swinging open off the spine
+  sprite(ctx, 'book', BOOK.cx, BOOK.cy, BOOK.w, { shadow: 0.25 });
+  // her three tops rise onto the page
+  [['top-red', 270, 330], ['top-orange', 495, 320], ['top-purple', 690, 360]].forEach(([k, y, tw], i) => {
+    const e = outBack(prog(t, T.tops[i], T.tops[i] + 0.9)); if (e <= 0) return;
+    sprite(ctx, k, BOOK.cx + 30, top + y + (1 - e) * 120 + Math.sin(t * 1.4 + i * 1.7) * 6, tw * clamp01(0.6 + 0.4 * e), { a: clamp01(e * 1.4), rot: Math.sin(t * 1.1 + i) * 1.5 * DEG, shadow: 0.22 }); });
+  const op = inOutCubic(prog(t, T.open, T.open + 1.3));
+  if (op < 1) { const sx = Math.cos(op * Math.PI), hinge = left + BOOK.w * 0.05;
+    ctx.save(); ctx.translate(hinge, 0); ctx.scale(sx, 1); ctx.translate(-hinge, 0);
+    if (sx > 0) { sprite(ctx, 'book', BOOK.cx, BOOK.cy, BOOK.w); ctx.textAlign = 'center';
+      ctx.fillStyle = MAG; ctx.font = '600 92px Head, sans-serif'; ctx.fillText('The Book', BOOK.cx + 25, BOOK.cy - 30); ctx.fillText('of Mas', BOOK.cx + 25, BOOK.cy + 70);
+      ctx.font = '700 28px Ui, sans-serif'; ctx.letterSpacing = '6px'; ctx.fillStyle = GOLD; ctx.fillText('SM THREADS', BOOK.cx + 25, BOOK.cy + 150); ctx.letterSpacing = '0px'; }
+    else { ctx.fillStyle = '#F4E9E4'; ctx.fillRect(left + BOOK.w * 0.05, top, BOOK.w * 0.95, bh); }
+    ctx.restore(); }
+
+  // roses grow out of the corners, horns swing in on top of the page
+  const ro = outCubic(prog(t, T.roses, T.roses + 1.2));
+  sprite(ctx, 'roses', left + BOOK.w + 40, top - 30, 520 * ro, { ax: 0.95, ay: 0.12, a: ro });
+  sprite(ctx, 'roses', left - 40, top + bh + 30, 520 * ro, { ax: 0.95, ay: 0.12, a: ro, rot: Math.PI });
+  const hn = outBack(prog(t, T.horns, T.horns + 1.0));
+  sprite(ctx, 'horn-1', BOOK.cx - 210 - (1 - hn) * 300, top + 30, 250, { a: clamp01(hn * 1.4), rot: (-8 + Math.sin(t * 1.2) * 2) * DEG });
+  sprite(ctx, 'horn-2', BOOK.cx + 210 + (1 - hn) * 300, top + 30, 250, { a: clamp01(hn * 1.4), rot: (8 - Math.sin(t * 1.2) * 2) * DEG });
+  ctx.restore();
+
+  // headline above, while the page builds
+  words(ctx, 'The Book of Mas', t, T.open + 0.6, { y: 250, size: 84, col: PLUM, a: 1 - prog(t, T.gather - 0.3, T.gather + 0.2) });
+  words(ctx, 'Blanc. Sun, Jan 3.', t, T.open + 1.0, { y: 320, size: 40, face: 'Ui', weight: 500, track: 0.02, col: MAG, a: 1 - prog(t, T.gather - 0.3, T.gather + 0.2) });
+}
+
+window.TOTAL = END; window.renderAt = t => frame(t);
+window.EVENTS = [{ name: 'open', t: T.open }, { name: 'logo', t: T.logo }];
+const L = 'layers/';
+window.ready = Promise.all([load('book', L + 'book.png'), load('sun', L + 'sun.png'), load('moon', L + 'moon.png'), load('roses', L + 'roses.png'), load('smoke', L + 'smoke.png'),
+  load('horn-1', L + 'horn-1.png'), load('horn-2', L + 'horn-2.png'), ...[1, 2, 3, 4, 5].map(n => load('cloud-' + n, L + `cloud-${n}.png`)),
+  load('top-red', L + 'top-red.png'), load('top-orange', L + 'top-orange.png'), load('top-purple', L + 'top-purple.png'),
+  load('logo', '../ad/cut/logo.png'), load('pattern', '../ad/cut/pattern.jpg'),
+  document.fonts.load('600 60px Head'), document.fonts.load('400 60px Head'), document.fonts.load('500 30px Ui'), document.fonts.load('700 30px Ui')])
+  .then(() => { if (q.has('t')) frame(parseFloat(q.get('t'))); else (function tick(n) { frame((n / 1000) % END); requestAnimationFrame(tick); })(0); return true; });
+</script></body></html>
