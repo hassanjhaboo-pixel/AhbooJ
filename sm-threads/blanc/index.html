@@ -64,7 +64,7 @@ function frame(t) {
   words(ctx, 'Blanc orders', t, T.cta, { y: 1170, size: 96 });
   words(ctx, 'now open.', t, T.cta + 0.25, { y: 1270, size: 96, col: MAG });
   words(ctx, 'Custom pieces for Jan 3', t, T.cta + 0.8, { y: 1380, size: 40, face: 'Ui', weight: 500, track: 0.01, stagger: 0.05 });
-  words(ctx, 'Orders close Dec 20', t, T.cta + 1.1, { y: 1440, size: 34, face: 'Ui', weight: 500, track: 0.01, stagger: 0.05, col: 'rgba(42,10,28,0.7)' });
+  words(ctx, 'Orders close Dec 22', t, T.cta + 1.1, { y: 1440, size: 34, face: 'Ui', weight: 500, track: 0.01, stagger: 0.05, col: 'rgba(42,10,28,0.7)' });
   words(ctx, 'DM @sm.threads_ to order', t, T.cta + 1.5, { y: 1600, size: 48, face: 'Ui', weight: 700, track: 0.01, stagger: 0.06, col: MAG });
 }
 function star(cx, cy, an, r, s, col) { const x = cx + Math.cos(an) * r, y = cy + Math.sin(an) * r * 1.1; ctx.save(); ctx.translate(x, y); ctx.rotate(an); ctx.fillStyle = col; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? s * 0.25 : s; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); ctx.restore(); }

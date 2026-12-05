@@ -18,3 +18,7 @@
 
 ## Brand exceptions (written down per CLAUDE.md)
 - "the standard." on the card uses a silver metallic fill. Reason: it echoes the silver heart buckle that lifts off the same frame; Hassan asked for white and silver.
+
+## Blanc promo
+- Order deadline: Dec 22 (confirmed). No prices on screen.
+- Orange woman incoming for page two.
