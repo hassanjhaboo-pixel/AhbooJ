@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decky's menu</title>
+<meta name="description" content="Decky's, the lime spot at One Woodbrook Place. Burgers, wings, steaks and cake, open late Tuesday to Sunday.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html" aria-label="Decky's home"><img class="logo-day" src="img/logo.png" alt="Decky's, One Woodbrook Place"><img class="logo-night" src="img/logo-night.png" alt="Decky's, One Woodbrook Place"></a>
+  <nav class="nav" aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="menu.html" aria-current="page">Menu</a>
+    <a href="visit.html">Hours and location</a>
+  </nav>
+</div></header>
+<main>
+<section class="band page-head" style="padding-bottom:40px"><div class="wrap">
+  <h1>Menu</h1>
+  <p class="lede" style="margin-top:16px">39 dishes in three sections. Prices are in TT dollars.</p>
+</div></section>
+<div class="menu-tools"><div class="wrap">
+  <nav class="cats" data-cats aria-label="Menu sections"></nav>
+  <label class="sr" for="q" style="position:absolute;left:-9999px">Search the menu</label>
+  <input class="search" id="q" type="search" placeholder="Search the menu" data-search autocomplete="off">
+</div></div>
+<div class="wrap" data-menu style="padding-bottom:64px"></div>
+<section class="redband band"><div class="wrap">
+  <h2>Pull up at One Woodbrook Place</h2>
+  <dl class="facts">
+    <div><dt>Address</dt><dd>One Woodbrook Place, Port of Spain</dd></div>
+    <div><dt>Phone</dt><dd class="tel"><a href="tel:+18686233325">868 623 3325</a></dd></div>
+    <div><dt>Latest nights</dt><dd>Friday and Saturday till 2 am</dd></div>
+  </dl>
+  <div class="btns" style="margin-top:40px">
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Decky%27s%20One%20Woodbrook%20Place%20Port%20of%20Spain">Get directions</a>
+    <a class="btn tel" href="tel:+18686233325">Call 868 623 3325</a>
+  </div>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">
+  <span>Decky's, One Woodbrook Place. Menu prices in TT$ and may change.</span>
+  <span><a href="menu.html">Menu</a> &nbsp; <a href="visit.html">Hours and location</a></span>
+</div></footer>
+<script src="app.js"></script>
+</body>
+</html>
