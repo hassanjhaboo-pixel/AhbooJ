@@ -29,7 +29,14 @@
   <label class="sr" for="q" style="position:absolute;left:-9999px">Search the menu</label>
   <input class="search" id="q" type="search" placeholder="Search the menu" data-search autocomplete="off">
 </div></div>
-<div class="wrap" data-menu style="padding-bottom:64px"></div>
+<div class="wrap menu-layout">
+  <div data-menu></div>
+  <aside class="dish" aria-live="polite" aria-label="Selected dish">
+    <div class="dish-disc" data-dish-disc><img data-dish-img alt=""><span class="dish-word" data-dish-word></span></div>
+    <p class="dish-name" data-dish-name></p>
+    <p class="dish-price price" data-dish-price></p>
+  </aside>
+</div>
 <section class="redband band"><div class="wrap">
   <h2>Pull up at One Woodbrook Place</h2>
   <dl class="facts">

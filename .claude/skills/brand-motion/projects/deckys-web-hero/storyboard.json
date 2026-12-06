@@ -1,0 +1,565 @@
+{
+  "title": "Decky's web hero",
+  "format": {
+    "w": 1920,
+    "h": 1080,
+    "fps": 30
+  },
+  "bpm": 112,
+  "scenes": [
+    {
+      "id": "belly",
+      "dur": "6b",
+      "bg": "primary",
+      "camera": {
+        "zoom": [
+          1,
+          1.03
+        ]
+      },
+      "elements": [
+        {
+          "type": "circle",
+          "r": 0.47,
+          "fill": "night",
+          "x": 0.71,
+          "y": 0.52,
+          "in": {
+            "fx": "pop",
+            "at": -0.3,
+            "dur": 0.4
+          }
+        },
+        {
+          "type": "image",
+          "src": "../../brand/assets/deckys/beef-burger.jpg",
+          "w": 0.86,
+          "wUnit": "U",
+          "h": 0.86,
+          "mask": "circle",
+          "fit": "cover",
+          "id": "burger",
+          "x": 0.71,
+          "y": 0.5,
+          "in": {
+            "fx": "plop",
+            "at": -0.2,
+            "dur": 0.6
+          },
+          "loop": {
+            "fx": "boil",
+            "amp": 0.5
+          },
+          "moves": [
+            {
+              "at": 1.2,
+              "dur": 2,
+              "rot": -6,
+              "ease": "inOutCubic"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Fill yuh\nbelly",
+          "role": "display",
+          "color": "onPrimary",
+          "size": 0.22,
+          "anchor": "left",
+          "x": 0.07,
+          "y": 0.43,
+          "align": "left",
+          "lineHeight": 0.92,
+          "split": "word",
+          "stagger": 0.09,
+          "in": {
+            "fx": "pop",
+            "at": 0.05,
+            "dur": 0.35,
+            "ease": "outBack"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Beef burger  $85",
+          "role": "title",
+          "color": "onPrimary",
+          "anchor": "left",
+          "x": 0.072,
+          "y": 0.72,
+          "align": "left",
+          "in": {
+            "fx": "mask-up",
+            "at": "1.5b",
+            "dur": 0.35
+          }
+        }
+      ]
+    },
+    {
+      "id": "grill",
+      "dur": "6b",
+      "bg": "bg",
+      "transition": {
+        "type": "iris",
+        "dur": 0.5,
+        "x": 0.71,
+        "y": 0.5,
+        "ring": "primary"
+      },
+      "elements": [
+        {
+          "type": "image",
+          "src": "../../brand/assets/deckys/salmon.jpg",
+          "w": 0.8,
+          "wUnit": "U",
+          "h": 0.8,
+          "mask": "circle",
+          "fit": "cover",
+          "id": "salmon",
+          "x": 0.36,
+          "y": 0.5,
+          "in": {
+            "fx": "zoom-in",
+            "at": 0.1,
+            "dur": 0.5
+          },
+          "loop": {
+            "fx": "float",
+            "period": "4b",
+            "amp": 0.6
+          },
+          "stroke": "primary",
+          "strokeW": 0.02
+        },
+        {
+          "type": "image",
+          "src": "../../brand/assets/deckys/lamb-burger.jpg",
+          "w": 0.42,
+          "wUnit": "U",
+          "h": 0.42,
+          "mask": "circle",
+          "fit": "cover",
+          "x": 0.8,
+          "y": 0.3,
+          "in": {
+            "fx": "pop",
+            "at": "2b",
+            "dur": 0.4
+          },
+          "loop": {
+            "fx": "float",
+            "period": "4b",
+            "amp": 0.6,
+            "phase": 0.5
+          }
+        },
+        {
+          "type": "text",
+          "text": "Grilled salmon  $140",
+          "role": "title",
+          "color": "ink",
+          "anchor": "left",
+          "x": 0.64,
+          "y": 0.66,
+          "align": "left",
+          "in": {
+            "fx": "mask-up",
+            "at": "1b",
+            "dur": 0.35
+          }
+        },
+        {
+          "type": "text",
+          "text": "Lamb burger  $95",
+          "role": "title",
+          "color": "ink",
+          "anchor": "left",
+          "x": 0.64,
+          "y": 0.76,
+          "align": "left",
+          "in": {
+            "fx": "mask-up",
+            "at": "2.5b",
+            "dur": 0.35
+          }
+        }
+      ]
+    },
+    {
+      "id": "peckish",
+      "dur": "6b",
+      "bg": "dark",
+      "elements": [
+        {
+          "type": "image",
+          "src": "../../brand/assets/deckys/grilled-shrimp.jpg",
+          "w": 0.9,
+          "wUnit": "U",
+          "h": 0.9,
+          "mask": "circle",
+          "fit": "cover",
+          "x": 0.7,
+          "y": 0.5,
+          "in": {
+            "fx": "scale",
+            "at": -0.1,
+            "dur": 0.45,
+            "ease": "outBack"
+          },
+          "moves": [
+            {
+              "at": 0.4,
+              "dur": 2.6,
+              "scale": 1.08,
+              "rot": 8,
+              "ease": "inOutQuad"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Feeling\npeckish",
+          "role": "display",
+          "color": "onDark",
+          "size": 0.22,
+          "anchor": "left",
+          "x": 0.07,
+          "y": 0.45,
+          "align": "left",
+          "lineHeight": 0.92,
+          "split": "word",
+          "stagger": 0.09,
+          "in": {
+            "fx": "pop",
+            "at": 0.05,
+            "dur": 0.35,
+            "ease": "outBack"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Grilled shrimp  $80",
+          "role": "title",
+          "color": "onDark",
+          "anchor": "left",
+          "x": 0.072,
+          "y": 0.74,
+          "align": "left",
+          "in": {
+            "fx": "mask-up",
+            "at": "1.5b",
+            "dur": 0.35
+          }
+        }
+      ]
+    },
+    {
+      "id": "sweet",
+      "dur": "5b",
+      "bg": "night",
+      "transition": {
+        "type": "iris",
+        "dur": 0.5,
+        "x": 0.7,
+        "y": 0.5,
+        "ring": "primary"
+      },
+      "elements": [
+        {
+          "type": "circle",
+          "r": 0.44,
+          "fill": "primary",
+          "x": 0.3,
+          "y": 0.5,
+          "in": {
+            "fx": "pop",
+            "at": 0,
+            "dur": 0.35
+          }
+        },
+        {
+          "type": "image",
+          "src": "../../brand/assets/deckys/toco-coco.jpg",
+          "w": 0.78,
+          "wUnit": "U",
+          "h": 0.78,
+          "mask": "circle",
+          "fit": "cover",
+          "x": 0.3,
+          "y": 0.5,
+          "in": {
+            "fx": "drop-near",
+            "at": 0.15,
+            "dur": 0.6
+          },
+          "loop": {
+            "fx": "jelly",
+            "period": "2b",
+            "amp": 0.5
+          }
+        },
+        {
+          "type": "text",
+          "text": "Lil sumptin\nsweet",
+          "role": "display",
+          "color": "onNight",
+          "size": 0.2,
+          "anchor": "left",
+          "x": 0.56,
+          "y": 0.45,
+          "align": "left",
+          "lineHeight": 0.92,
+          "split": "word",
+          "stagger": 0.09,
+          "in": {
+            "fx": "pop",
+            "at": 0.2,
+            "dur": 0.35,
+            "ease": "outBack"
+          }
+        },
+        {
+          "type": "text",
+          "text": "Toco Coco  $45",
+          "role": "title",
+          "color": "onNight",
+          "anchor": "left",
+          "x": 0.562,
+          "y": 0.72,
+          "align": "left",
+          "in": {
+            "fx": "mask-up",
+            "at": "2b",
+            "dur": 0.35
+          }
+        }
+      ]
+    },
+    {
+      "id": "late",
+      "dur": "7b",
+      "bg": "primary",
+      "elements": [
+        {
+          "type": "circle",
+          "r": 0.36,
+          "fill": "bg",
+          "x": 0.28,
+          "y": 0.5,
+          "in": {
+            "fx": "pop",
+            "at": -0.1,
+            "dur": 0.4
+          }
+        },
+        {
+          "type": "repeat",
+          "mode": "radial",
+          "count": 12,
+          "x": 0.28,
+          "y": 0.5,
+          "radius": 0.31,
+          "orient": true,
+          "fills": [
+            "ink"
+          ],
+          "child": {
+            "type": "rect",
+            "w": 0.012,
+            "wUnit": "U",
+            "h": 0.045,
+            "fill": "ink",
+            "in": {
+              "fx": "pop",
+              "at": 0.15,
+              "dur": 0.2
+            }
+          }
+        },
+        {
+          "type": "rect",
+          "w": 0.022,
+          "wUnit": "U",
+          "h": 0.17,
+          "fill": "ink",
+          "radius": 0.01,
+          "anchor": "bottom",
+          "x": 0.28,
+          "y": 0.5,
+          "rot": 120,
+          "moves": [
+            {
+              "at": 0.4,
+              "dur": 2.6,
+              "rot": 420,
+              "ease": "inOutCubic"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "w": 0.014,
+          "wUnit": "U",
+          "h": 0.25,
+          "fill": "primary",
+          "radius": 0.007,
+          "anchor": "bottom",
+          "x": 0.28,
+          "y": 0.5,
+          "rot": 0,
+          "moves": [
+            {
+              "at": 0.4,
+              "dur": 2.6,
+              "rot": 3600,
+              "ease": "inOutCubic"
+            }
+          ]
+        },
+        {
+          "type": "circle",
+          "r": 0.025,
+          "fill": "ink",
+          "x": 0.28,
+          "y": 0.5
+        },
+        {
+          "type": "cycler",
+          "items": [
+            "From",
+            "",
+            "",
+            "Open till"
+          ],
+          "every": 0.65,
+          "at": 0.2,
+          "fx": "cut",
+          "holdLast": true,
+          "role": "display",
+          "size": 0.17,
+          "color": "onPrimary",
+          "anchor": "left",
+          "x": 0.56,
+          "y": 0.3,
+          "align": "left"
+        },
+        {
+          "type": "cycler",
+          "items": [
+            "4 pm",
+            "8 pm",
+            "11 pm",
+            "2 am"
+          ],
+          "every": 0.65,
+          "at": 0.2,
+          "fx": "cut",
+          "holdLast": true,
+          "role": "display",
+          "size": 0.3,
+          "color": "onPrimary",
+          "anchor": "left",
+          "x": 0.56,
+          "y": 0.54,
+          "align": "left"
+        },
+        {
+          "type": "text",
+          "text": "Friday and Saturday",
+          "role": "title",
+          "color": "onPrimary",
+          "anchor": "left",
+          "x": 0.562,
+          "y": 0.78,
+          "align": "left",
+          "in": {
+            "fx": "mask-up",
+            "at": 3.1,
+            "dur": 0.35
+          }
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "dur": "6b",
+      "bg": "bg",
+      "transition": {
+        "type": "iris",
+        "dur": 0.5,
+        "x": 0.28,
+        "y": 0.5,
+        "ring": "primary"
+      },
+      "elements": [
+        {
+          "type": "logo",
+          "w": 0.34,
+          "x": 0.5,
+          "y": 0.42,
+          "in": {
+            "fx": "pop",
+            "at": 0.15,
+            "dur": 0.45,
+            "ease": "outBack"
+          },
+          "loop": {
+            "fx": "float",
+            "period": "4b",
+            "amp": 0.5
+          }
+        },
+        {
+          "type": "text",
+          "text": "The lime spot",
+          "role": "headline",
+          "color": "ink",
+          "x": 0.5,
+          "y": 0.78,
+          "align": "center",
+          "in": {
+            "fx": "mask-up",
+            "at": "1.5b",
+            "dur": 0.35
+          }
+        },
+        {
+          "type": "text",
+          "text": "One Woodbrook Place, Port of Spain",
+          "role": "body",
+          "color": "ink",
+          "x": 0.5,
+          "y": 0.87,
+          "align": "center",
+          "in": {
+            "fx": "mask-up",
+            "at": "2b",
+            "dur": 0.35
+          }
+        },
+        {
+          "type": "dots",
+          "count": 14,
+          "seed": 3,
+          "fill": [
+            "primary"
+          ],
+          "r": 0.012,
+          "area": [
+            0.06,
+            0.1,
+            0.94,
+            0.95
+          ],
+          "motion": "drift",
+          "speed": 0.2,
+          "in": {
+            "at": 0.5,
+            "dur": 0.8
+          }
+        }
+      ]
+    }
+  ]
+}

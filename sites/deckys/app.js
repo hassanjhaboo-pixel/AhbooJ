@@ -151,4 +151,87 @@ paintHours();
 paintPlates();
 paintMenu();
 const tick = setInterval(paintStatus, 60000);
+
+// ---- hero film: muted autoplay, sound on request ----
+const film = document.getElementById("film");
+const soundBtn = document.querySelector("[data-sound]");
+if (film && soundBtn) {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  if (calm.matches) { film.removeAttribute("autoplay"); film.pause(); soundBtn.textContent = "Play film"; }
+  soundBtn.addEventListener("click", () => {
+    const on = film.muted || film.paused;
+    film.muted = !on;
+    if (on) film.play().catch(() => {});
+    soundBtn.setAttribute("aria-pressed", String(on));
+    soundBtn.textContent = on ? "Sound off" : "Sound on";
+  });
+}
+
+// ---- the night: scrolling runs the clock from 4 pm to 2 am ----
+const night = document.querySelector("[data-night]");
+if (night) {
+  night.classList.add("live");
+  const steps = [...night.querySelectorAll(".steps li")];
+  const from = steps.map(li => +li.dataset.from);
+  const hourHand = night.querySelector(".hand-h"), minHand = night.querySelector(".hand-m");
+  const readout = night.querySelector("[data-readout]"), bar = night.querySelector("[data-bar]");
+  const START = 16, END = 26;
+  let last = -1, raf = 0;
+  const clockText = h => {
+    const q = Math.floor(h * 4) / 4, hh = Math.floor(q) % 24, mm = Math.round((q % 1) * 60);
+    return `${hh % 12 || 12}:${String(mm).padStart(2, "0")} ${hh < 12 ? "am" : "pm"}`;
+  };
+  const paint = () => {
+    raf = 0;
+    const r = night.getBoundingClientRect();
+    const run = night.offsetHeight - innerHeight;
+    const p = Math.min(1, Math.max(0, -r.top / (run || 1)));
+    const h = START + p * (END - START);
+    hourHand.style.transform = `rotate(${(h % 12) * 30}deg)`;
+    minHand.style.transform = `rotate(${(h % 1) * 360 + Math.floor(h - START) * 360}deg)`;
+    readout.textContent = clockText(h);
+    bar.style.width = (p * 100).toFixed(1) + "%";
+    let i = 0;
+    while (i + 1 < from.length && h >= from[i + 1]) i++;
+    if (i !== last) {
+      steps.forEach((li, n) => li.classList.toggle("on", n === i));
+      night.dataset.step = String(i);
+      last = i;
+    }
+  };
+  addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
+  addEventListener("resize", paint);
+  paint();
+}
+
+// ---- menu: the dish disc shows what you are reading ----
+const discEl = document.querySelector("[data-dish-disc]");
+if (discEl) {
+  const img = document.querySelector("[data-dish-img]"), word = document.querySelector("[data-dish-word]");
+  const nm = document.querySelector("[data-dish-name]"), pr = document.querySelector("[data-dish-price]");
+  const byId = {};
+  for (const c of MENU) for (const it of c.items) byId[slug(it[0])] = it;
+  let current = null;
+  const show = li => {
+    if (!li || li === current) return;
+    current?.classList.remove("current");
+    current = li; li.classList.add("current");
+    const it = byId[li.id];
+    if (!it) return;
+    if (it[3]) { img.src = "img/" + it[3]; img.alt = it[0]; word.textContent = ""; }
+    else { img.removeAttribute("src"); img.alt = ""; word.textContent = it[0]; }
+    nm.textContent = it[3] ? it[0] : "";
+    pr.textContent = money(it[1]);
+    discEl.classList.remove("swap"); void discEl.offsetWidth; discEl.classList.add("swap");
+  };
+  const host = document.querySelector("[data-menu]");
+  host.addEventListener("pointerover", e => show(e.target.closest(".item")));
+  host.addEventListener("focusin", e => show(e.target.closest(".item")));
+  const io = new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) show(e.target);
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  const watch = () => { io.disconnect(); current = null; host.querySelectorAll(".item").forEach(li => io.observe(li)); show(host.querySelector(".item")); };
+  new MutationObserver(watch).observe(host, { childList: true });
+  watch();
+}
 }

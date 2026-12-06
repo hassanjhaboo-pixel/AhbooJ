@@ -21,7 +21,10 @@
 </div></header>
 <main>
 <section class="hero">
-  <div class="hero-photo"><img src="img/beef-burger.jpg" alt="A Decky's beef burger with fries in a wire basket"></div>
+  <div class="hero-film">
+    <video id="film" src="media/hero.mp4" poster="media/hero-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Decky's in 19 seconds: burgers, salmon, shrimp, Toco Coco cake, and open till 2 am on Friday and Saturday"></video>
+    <button class="sound" type="button" data-sound aria-pressed="false">Sound on</button>
+  </div>
   <div class="wrap">
     <div class="disc" data-status role="status"><span class="state">Open now</span><span class="when"></span></div>
     <div class="hero-text">
@@ -34,10 +37,30 @@
     </div>
   </div>
 </section>
-<section class="band"><div class="wrap">
-  <h2>A few plates from the kitchen</h2>
-  <div class="plates" data-plates></div>
-</div></section>
+<section class="night" data-night aria-label="A night at Decky's, from 4 pm to 2 am">
+  <div class="night-stage">
+    <div class="wrap night-grid">
+      <div class="clock-col">
+        <svg class="clock" viewBox="-100 -100 200 200" aria-hidden="true">
+          <circle r="96" class="face"/>
+          <g class="ticks"><rect x="-2" y="-90" width="4" height="14" transform="rotate(0)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(30)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(60)"/><rect x="-2" y="-90" width="4" height="14" transform="rotate(90)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(120)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(150)"/><rect x="-2" y="-90" width="4" height="14" transform="rotate(180)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(210)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(240)"/><rect x="-2" y="-90" width="4" height="14" transform="rotate(270)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(300)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(330)"/></g>
+          <rect class="hand-h" x="-4" y="-50" width="8" height="54" rx="4"/>
+          <rect class="hand-m" x="-2.5" y="-78" width="5" height="82" rx="2.5"/>
+          <circle r="7" class="pin"/>
+        </svg>
+        <p class="readout" data-readout>4:00 pm</p>
+      </div>
+      <ol class="steps">
+        <li data-from="16"><img src="img/lamb-burger.jpg" alt="Lamb burger with tomato and lettuce"><div><h2>Doors open at 4</h2><p>Tuesday to Saturday from 4 pm, Sunday from 5. Mondays we rest.</p></div></li>
+        <li data-from="18"><img src="img/beef-burger.jpg" alt="Beef burger with fries"><div><h2>Fill yuh belly</h2><p>Burgers, tacos, Sichuan ribs and steak. The beef burger is $85 with fries and house-made pickles.</p></div></li>
+        <li data-from="20.5"><img src="img/grilled-shrimp.jpg" alt="Grilled shrimp on a wooden board"><div><h2>Feeling peckish</h2><p>Wings, truffle fries and shrimp to share. Mudda in law mango wings are $75.</p></div></li>
+        <li data-from="23"><img src="img/toco-coco.jpg" alt="Slice of Toco Coco chocolate cake"><div><h2>Lil sumptin sweet</h2><p>Toco Coco cake, Black Forest, coconut caramel ice cream. Desserts from $20.</p></div></li>
+        <li data-from="24.5"><img src="img/salmon.jpg" alt="Grilled salmon with fries and salad"><div><h2>Still here at 2 am</h2><p>Friday and Saturday we stay open till 2. Tuesday to Thursday till 11:55 pm, Sunday till 11.</p></div></li>
+      </ol>
+    </div>
+    <div class="night-bar" aria-hidden="true"><span data-bar></span></div>
+  </div>
+</section>
 <section class="band" style="padding-top:0"><div class="wrap split">
   <div class="stack-gap">
     <h2>Hours</h2>
