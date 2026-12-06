@@ -9,59 +9,64 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script>(function(){var d=document.documentElement;try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("motion");if(!sessionStorage.getItem("dk-intro"))d.classList.add("intro")}}catch(e){}setTimeout(function(){d.classList.remove("intro")},4000)})()</script>
 </head>
 <body>
+<div class="veil" data-veil aria-hidden="true"><span class="veil-logo"><img src="img/logo.png" alt=""></span><span class="veil-word" data-veil-word></span></div>
 <header class="top"><div class="wrap">
   <a class="brand" href="index.html" aria-label="Decky's home"><img class="logo-day" src="img/logo.png" alt="Decky's, One Woodbrook Place"><img class="logo-night" src="img/logo-night.png" alt="Decky's, One Woodbrook Place"></a>
   <nav class="nav" aria-label="Main">
+    <span class="nav-pill" aria-hidden="true"></span>
     <a href="index.html" aria-current="page">Home</a>
     <a href="menu.html">Menu</a>
     <a href="visit.html">Hours and location</a>
   </nav>
 </div></header>
-<main>
-<section class="hero">
-  <div class="hero-film">
-    <video id="film" src="media/hero.mp4" poster="media/hero-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Decky's in 19 seconds: burgers, salmon, shrimp, Toco Coco cake, and open till 2 am on Friday and Saturday"></video>
-    <button class="sound" type="button" data-sound aria-pressed="false">Sound on</button>
-  </div>
-  <div class="wrap">
-    <div class="disc" data-status role="status"><span class="state">Open now</span><span class="when"></span></div>
-    <div class="hero-text">
+<main data-page="home">
+<section class="hero-scene" data-hero>
+  <div class="hero-stage">
+    <div class="film-wrap" data-film-wrap>
+      <video id="film" src="media/hero.mp4" poster="media/hero-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Decky's in 19 seconds: burgers, salmon, shrimp, Toco Coco cake, and open till 2 am on Friday and Saturday"></video>
+    </div>
+    <span class="ring" data-ring aria-hidden="true"></span>
+    <div class="hero-copy" data-hero-copy>
       <h1>The lime spot at One Woodbrook Place</h1>
       <p class="lede">Burgers, wings, steaks and cake, served into the night from Tuesday to Sunday. Friday and Saturday we stay open till 2 am.</p>
       <div class="btns">
-        <a class="btn red" href="menu.html">See the menu</a>
-        <a class="btn tel" href="tel:+18686233325">Call 868 623 3325</a>
+        <a class="btn light" href="menu.html">See the menu</a>
+        <a class="btn line-light tel" href="tel:+18686233325">Call 868 623 3325</a>
       </div>
     </div>
+    <div class="disc ink" data-status data-anchor role="status"><span class="state">Open now</span><span class="when"></span></div>
+    <button class="sound" type="button" data-sound aria-pressed="false">Sound on</button>
+  </div>
+</section>
+<section class="roll" data-roll aria-label="Five plates from the kitchen">
+  <div class="roll-stage">
+    <h2>Five plates from the kitchen</h2>
+    <div class="roll-track" data-plates></div>
   </div>
 </section>
 <section class="night" data-night aria-label="A night at Decky's, from 4 pm to 2 am">
   <div class="night-stage">
     <div class="wrap night-grid">
-      <div class="clock-col">
-        <svg class="clock" viewBox="-100 -100 200 200" aria-hidden="true">
-          <circle r="96" class="face"/>
-          <g class="ticks"><rect x="-2" y="-90" width="4" height="14" transform="rotate(0)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(30)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(60)"/><rect x="-2" y="-90" width="4" height="14" transform="rotate(90)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(120)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(150)"/><rect x="-2" y="-90" width="4" height="14" transform="rotate(180)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(210)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(240)"/><rect x="-2" y="-90" width="4" height="14" transform="rotate(270)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(300)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(330)"/></g>
-          <rect class="hand-h" x="-4" y="-50" width="8" height="54" rx="4"/>
-          <rect class="hand-m" x="-2.5" y="-78" width="5" height="82" rx="2.5"/>
-          <circle r="7" class="pin"/>
-        </svg>
-        <p class="readout" data-readout>4:00 pm</p>
-      </div>
+      <div class="clock-col"><svg class="clock" viewBox="-100 -100 200 200" aria-hidden="true"><circle r="96" class="face"/><g class="ticks"><rect x="-2" y="-90" width="4" height="14" transform="rotate(0)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(30)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(60)"/><rect x="-2" y="-90" width="4" height="14" transform="rotate(90)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(120)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(150)"/><rect x="-2" y="-90" width="4" height="14" transform="rotate(180)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(210)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(240)"/><rect x="-2" y="-90" width="4" height="14" transform="rotate(270)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(300)"/><rect x="-2" y="-90" width="4" height="9" transform="rotate(330)"/></g><rect class="hand-h" x="-4" y="-50" width="8" height="54" rx="4"/><rect class="hand-m" x="-2.5" y="-78" width="5" height="82" rx="2.5"/><circle r="7" class="pin"/></svg><p class="readout" data-readout>4:00 pm</p></div>
       <ol class="steps">
-        <li data-from="16"><img src="img/lamb-burger.jpg" alt="Lamb burger with tomato and lettuce"><div><h2>Doors open at 4</h2><p>Tuesday to Saturday from 4 pm, Sunday from 5. Mondays we rest.</p></div></li>
-        <li data-from="18"><img src="img/beef-burger.jpg" alt="Beef burger with fries"><div><h2>Fill yuh belly</h2><p>Burgers, tacos, Sichuan ribs and steak. The beef burger is $85 with fries and house-made pickles.</p></div></li>
-        <li data-from="20.5"><img src="img/grilled-shrimp.jpg" alt="Grilled shrimp on a wooden board"><div><h2>Feeling peckish</h2><p>Wings, truffle fries and shrimp to share. Mudda in law mango wings are $75.</p></div></li>
-        <li data-from="23"><img src="img/toco-coco.jpg" alt="Slice of Toco Coco chocolate cake"><div><h2>Lil sumptin sweet</h2><p>Toco Coco cake, Black Forest, coconut caramel ice cream. Desserts from $20.</p></div></li>
-        <li data-from="24.5"><img src="img/salmon.jpg" alt="Grilled salmon with fries and salad"><div><h2>Still here at 2 am</h2><p>Friday and Saturday we stay open till 2. Tuesday to Thursday till 11:55 pm, Sunday till 11.</p></div></li>
+        <li data-from="16" data-bg="bg"><img src="img/lamb-burger.jpg" alt="Lamb burger with tomato and lettuce"><div class="txt"><h2>Doors open at 4</h2><p>Tuesday to Saturday from 4 pm, Sunday from 5. Mondays we rest.</p></div></li>
+        <li data-from="18" data-bg="red"><img src="img/beef-burger.jpg" alt="Beef burger with fries"><div class="txt"><h2>Fill yuh belly</h2><p>Burgers, tacos, Sichuan ribs and steak. The beef burger is $85 with fries and house-made pickles.</p></div></li>
+        <li data-from="20.5" data-bg="black"><img src="img/grilled-shrimp.jpg" alt="Grilled shrimp on a wooden board"><div class="txt"><h2>Feeling peckish</h2><p>Wings, truffle fries and shrimp to share. Mudda in law mango wings are $75.</p></div></li>
+        <li data-from="23" data-bg="night"><img src="img/toco-coco.jpg" alt="Slice of Toco Coco chocolate cake"><div class="txt"><h2>Lil sumptin sweet</h2><p>Toco Coco cake, Black Forest, coconut caramel ice cream. Desserts from $20.</p></div></li>
+        <li data-from="24.5" data-bg="night"><img src="img/salmon.jpg" alt="Grilled salmon with fries and salad"><div class="txt"><h2>Still here at 2 am</h2><p>Friday and Saturday we stay open till 2. Tuesday to Thursday till 11:55 pm, Sunday till 11.</p></div></li>
       </ol>
     </div>
     <div class="night-bar" aria-hidden="true"><span data-bar></span></div>
   </div>
 </section>
-<section class="band" style="padding-top:0"><div class="wrap split">
+<section class="marquee" aria-label="Menu sections">
+  <div class="mq-row" data-mq="-1"></div>
+  <div class="mq-row out" data-mq="1"></div>
+</section>
+<section class="band"><div class="wrap split">
   <div class="stack-gap">
     <h2>Hours</h2>
     <table class="hours" data-hours aria-label="Opening hours"></table>
@@ -73,6 +78,8 @@
     <div class="btns"><a class="btn" href="menu.html">Read the full menu</a></div>
   </div>
 </div></section>
+</main>
+<div class="curtain" data-curtain>
 <section class="redband band"><div class="wrap">
   <h2>Pull up at One Woodbrook Place</h2>
   <dl class="facts">
@@ -80,16 +87,20 @@
     <div><dt>Phone</dt><dd class="tel"><a href="tel:+18686233325">868 623 3325</a></dd></div>
     <div><dt>Latest nights</dt><dd>Friday and Saturday till 2 am</dd></div>
   </dl>
-  <div class="btns" style="margin-top:40px">
-    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Decky%27s%20One%20Woodbrook%20Place%20Port%20of%20Spain">Get directions</a>
-    <a class="btn tel" href="tel:+18686233325">Call 868 623 3325</a>
+  <div class="btns">
+    <a class="btn line-light" href="https://www.google.com/maps/search/?api=1&amp;query=Decky%27s%20One%20Woodbrook%20Place%20Port%20of%20Spain">Get directions</a>
+    <a class="btn line-light tel" href="tel:+18686233325">Call 868 623 3325</a>
   </div>
 </div></section>
-</main>
 <footer class="foot"><div class="wrap">
   <span>Decky's, One Woodbrook Place. Menu prices in TT$ and may change.</span>
   <span><a href="menu.html">Menu</a> &nbsp; <a href="visit.html">Hours and location</a></span>
 </div></footer>
+</div>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/Flip.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

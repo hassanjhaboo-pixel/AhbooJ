@@ -9,34 +9,39 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script>(function(){var d=document.documentElement;try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("motion");if(!sessionStorage.getItem("dk-intro"))d.classList.add("intro")}}catch(e){}setTimeout(function(){d.classList.remove("intro")},4000)})()</script>
 </head>
 <body>
+<div class="veil" data-veil aria-hidden="true"><span class="veil-logo"><img src="img/logo.png" alt=""></span><span class="veil-word" data-veil-word></span></div>
 <header class="top"><div class="wrap">
   <a class="brand" href="index.html" aria-label="Decky's home"><img class="logo-day" src="img/logo.png" alt="Decky's, One Woodbrook Place"><img class="logo-night" src="img/logo-night.png" alt="Decky's, One Woodbrook Place"></a>
   <nav class="nav" aria-label="Main">
+    <span class="nav-pill" aria-hidden="true"></span>
     <a href="index.html">Home</a>
     <a href="menu.html" aria-current="page">Menu</a>
     <a href="visit.html">Hours and location</a>
   </nav>
 </div></header>
-<main>
-<section class="band page-head" style="padding-bottom:40px"><div class="wrap">
-  <h1>Menu</h1>
+<main data-page="menu">
+<section class="page-head"><div class="wrap">
+  <h1 class="mask" data-split><span>Menu</span></h1>
   <p class="lede" style="margin-top:16px">39 dishes in three sections. Prices are in TT dollars.</p>
 </div></section>
 <div class="menu-tools"><div class="wrap">
-  <nav class="cats" data-cats aria-label="Menu sections"></nav>
-  <label class="sr" for="q" style="position:absolute;left:-9999px">Search the menu</label>
+  <nav class="cats" data-cats aria-label="Menu sections"><span class="cat-pill" aria-hidden="true"></span></nav>
+  <label class="sr" for="q">Search the menu</label>
   <input class="search" id="q" type="search" placeholder="Search the menu" data-search autocomplete="off">
 </div></div>
 <div class="wrap menu-layout">
   <div data-menu></div>
   <aside class="dish" aria-live="polite" aria-label="Selected dish">
-    <div class="dish-disc" data-dish-disc><img data-dish-img alt=""><span class="dish-word" data-dish-word></span></div>
+    <div class="dish-disc" data-dish-disc data-anchor><img data-dish-img alt=""><span class="dish-word" data-dish-word></span></div>
     <p class="dish-name" data-dish-name></p>
-    <p class="dish-price price" data-dish-price></p>
+    <p class="dish-price" data-dish-price></p>
   </aside>
 </div>
+</main>
+<div class="curtain" data-curtain>
 <section class="redband band"><div class="wrap">
   <h2>Pull up at One Woodbrook Place</h2>
   <dl class="facts">
@@ -44,16 +49,20 @@
     <div><dt>Phone</dt><dd class="tel"><a href="tel:+18686233325">868 623 3325</a></dd></div>
     <div><dt>Latest nights</dt><dd>Friday and Saturday till 2 am</dd></div>
   </dl>
-  <div class="btns" style="margin-top:40px">
-    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Decky%27s%20One%20Woodbrook%20Place%20Port%20of%20Spain">Get directions</a>
-    <a class="btn tel" href="tel:+18686233325">Call 868 623 3325</a>
+  <div class="btns">
+    <a class="btn line-light" href="https://www.google.com/maps/search/?api=1&amp;query=Decky%27s%20One%20Woodbrook%20Place%20Port%20of%20Spain">Get directions</a>
+    <a class="btn line-light tel" href="tel:+18686233325">Call 868 623 3325</a>
   </div>
 </div></section>
-</main>
 <footer class="foot"><div class="wrap">
   <span>Decky's, One Woodbrook Place. Menu prices in TT$ and may change.</span>
   <span><a href="menu.html">Menu</a> &nbsp; <a href="visit.html">Hours and location</a></span>
 </div></footer>
+</div>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/Flip.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
