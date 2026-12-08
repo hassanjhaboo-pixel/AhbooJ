@@ -1,3 +1,4 @@
 out/shot-list.png
 src/*.mov
 cut/[!g]*.png
+__pycache__/
