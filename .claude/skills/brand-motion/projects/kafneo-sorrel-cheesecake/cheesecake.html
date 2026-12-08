@@ -122,7 +122,20 @@ function pair(){const W=1280,H=720;size(W,H);stageBg(RUBY,.72,.5);bokeh(W,H,true
     capsText:'THE CHRISTMAS PAIRING'});
   logo(true,{width:'84px',left:'72px',top:'40px'})}
 
+// pairing screen built on the generated photo: the scene already holds the cake and the jar, the type sits on the clear left side
+function pairPhoto(){const W=1280,H=720;size(W,H);
+  stage.style.background="#5E1222 url('cut/pairing-scene-3840.jpg') center/cover no-repeat";
+  // the same soft light spots and gold dots as the other screens, kept on the empty left of the photo
+  const r=rng(29);for(let i=0;i<9;i++){const s=(.03+r()*.06)*W;stage.appendChild(el('div','bk',{left:r()*W*.4-s/2+'px',top:r()*H-s/2+'px',width:s+'px',height:s+'px',
+    background:'radial-gradient(circle,rgba(255,240,205,.14) 0%,rgba(255,240,205,.07) 60%,rgba(255,240,205,0) 72%)'}))}
+  for(let i=0;i<34;i++){const s=2+r()*3.5,x=r()*W*.42,y=r()*H;if(x>60&&y>140&&y<790)continue;stage.appendChild(el('div','bk',{left:x+'px',top:y+'px',width:s+'px',height:s+'px',background:'rgba(255,230,168,.7)'}))}
+  text('#FAF6EE',{left:'72px',top:'150px'},{n:84,l:26,d:20,desc:420,caps:16,name:'Sorrel,<br>twice.',
+    lineText:'sorrel cheesecake with a sorrel spritzer.',
+    descText:'A slice of our sorrel cheesecake beside a Sorrel Spritzer, our sorrel topped with sparkling water over ice. Creamy and fizzy, sweet and spiced.',
+    capsText:'THE CHRISTMAS PAIRING'});
+  logo(true,{width:'84px',left:'72px',top:'40px'})}
+
 const v=new URLSearchParams(location.search).get('v')||'post';
-({post,feature,story,card,pair})[v]();
+({post,feature,story,card,pair,pairPhoto})[v]();
 window.ready=Promise.all([document.fonts.load('900 100px Fraunces'),document.fonts.load('600 30px Figtree'),...[...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))]).then(()=>document.querySelectorAll('img[data-floor]').forEach(i=>{i.style.top=(+i.dataset.floor-i.offsetHeight*.985)+'px'}));
 </script></body></html>
