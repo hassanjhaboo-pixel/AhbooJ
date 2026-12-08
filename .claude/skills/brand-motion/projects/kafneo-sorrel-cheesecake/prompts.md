@@ -16,3 +16,11 @@ One slice of the cheesecake in the attached photos, standing upright on its base
 Three or four glossy drops and one short pour of dark ruby sorrel syrup, translucent where thin, frozen in the air, catching a soft highlight. Plain solid mid green background (#3FA34D), no shadow, nothing else in frame. Square, high resolution.
 
 Send the results back and I'll cut them out and drop them into the same layouts.
+
+## 5. Pairing: cheesecake with the Sorrel Spritzer (full scene, landscape)
+Attach: the cake with the slice pulled out (src/ai/hero-slice-out.jpg), the real overhead photo (src/overhead.jpg) and the Sorrel Spritzer jar (brand/assets/kafneo/drinks/iced_sorrel.png).
+This one is a finished scene rather than a cutout: a clear glass jar on green would pick up green through the glass, and the glass catching the cake's colour is what sells the pairing.
+
+Product photograph of the two attached Kafneo items together: the sorrel cheesecake from the attached photos, with one slice pulled a few centimetres out, and the Sorrel Spritzer in the attached Kafneo glass mason jar with handle. Keep both exactly as in the references: the dark ruby glaze, the ring of piped cream rosettes, the dried sorrel flower in the centre, the swirled filling and biscuit crust; the jar's ruby sorrel with ice and fine bubbles, condensation on the glass, the dried orange wheel and cloves on top, and the KAFNEO logo printed on the glass. The cake sits front and slightly left of centre on a matte deep ruby surface (#7E1830); the jar stands just behind it to the right, its base about level with the back edge of the cake, the handle turned toward the cake. Seamless deep ruby backdrop that fades darker at the edges. Camera about 25 degrees above the table, 85mm look, both items sharp. One soft key light from the upper left, a gentle rim light from behind so the drink glows ruby and the glaze shines, soft contact shadows under both. A few dried sorrel flowers and two cinnamon sticks lying on the surface near the cake, slightly out of focus. Keep the left 40% of the frame clear, just backdrop, for text to sit on later. No text, no added logos, no people, no hands, no orange peel. Landscape 16:9, high resolution.
+
+If it comes back with the cake or jar changed, run it again with fewer words about the props and say "keep both items identical to the references".
