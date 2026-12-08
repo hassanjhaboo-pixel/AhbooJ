@@ -1,0 +1,96 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Sorrel Cheesecake Set</title>
+<style>
+@font-face{font-family:"Fraunces";src:url(../../brand/assets/kafneo/fonts/fraunces-900-soft.woff2);font-weight:900}
+@font-face{font-family:"Figtree";src:url(../../brand/assets/kafneo/fonts/figtree-var.woff2);font-weight:300 900}
+html,body{margin:0;background:#111}
+#stage{position:relative;overflow:hidden}
+#stage *{box-sizing:border-box}
+.ab{position:absolute}
+.f{position:absolute;transform-origin:50% 50%;filter:drop-shadow(0 18px 22px rgba(30,12,4,.32))}
+.cake{position:absolute;transform-origin:50% 50%;filter:drop-shadow(0 34px 38px rgba(30,6,12,.45)) drop-shadow(0 8px 10px rgba(30,6,12,.3))}
+.bk{position:absolute;border-radius:50%}
+.name{font:900 var(--n)/.92 Fraunces,serif;letter-spacing:-.01em;margin:0}
+.line{font:600 var(--l)/1.2 Figtree,sans-serif;margin:0}
+.desc{font:450 var(--d)/1.4 Figtree,sans-serif;margin:0}
+</style></head>
+<body><div id="stage"></div>
+<script>
+// Same stage, bokeh and floating ingredients as the Christmas drink graphics (kafneo-xmas-rollout/rollout.html),
+// with the cake cut out of Hassan's photos (cut/g-*.png, made by prep_cuts.py) in place of the drinks.
+const A='../../brand/assets/kafneo/';
+const IMG={sorrel:'ingredients/float_sorrel.png',clove:'ingredients/float_clove.png',peel:'ingredients/float_orangepeel.png',cinnamon:'ingredients/float_cinnamon.png',
+ cream:'ingredients/f_cream_swirl.png',poin:'decor/dec_poinsettia.png',star:'decor/dec_star.png',logoL:'logo/logo-on-light.png',logoC:'logo/logo-cream.png'};
+const RUBY=['#86182F','#C8425C','#4A0C1A'], BLUSH=['#E6B3BC','#FFF1F3','#B96F7E'];
+const C={name:'Sorrel<br>Cheesecake',line:'christmas, by the slice.',
+ desc:'Creamy baked cheesecake swirled with sorrel, under a glossy sorrel glaze and a ring of fresh cream, finished with a sorrel flower.'};
+const stage=document.getElementById('stage');
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const el=(tag,cls,css,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;Object.assign(e.style,css||{});if(html!=null)e.innerHTML=html;return e};
+function img(par,src,css,cls='f'){const e=el('img',cls,css);e.src=src;par.appendChild(e);return e}
+function stageBg(st,cx=.56,cy=.46){stage.style.background=`radial-gradient(ellipse 78% 88% at ${cx*100}% ${cy*100}%, ${st[1]} 0%, ${st[0]} 55%, ${st[2]} 100%)`}
+function bokeh(W,H,dark,seed=3,n=16){const r=rng(seed);for(let i=0;i<n;i++){const s=(.03+r()*.07)*Math.max(W,H);
+  stage.appendChild(el('div','bk',{left:r()*W-s/2+'px',top:r()*H-s/2+'px',width:s+'px',height:s+'px',background:`radial-gradient(circle,rgba(255,240,205,${dark?.20:.45}) 0%,rgba(255,240,205,${dark?.10:.22}) 60%,rgba(255,240,205,0) 72%)`}))}
+  for(let i=0;i<60;i++){const s=2+r()*4;stage.appendChild(el('div','bk',{left:r()*W+'px',top:r()*H+'px',width:s+'px',height:s+'px',background:dark?'rgba(255,230,168,.75)':'rgba(226,170,82,.7)'}))}}
+// a float: x,y its centre as fractions of the stage, w a fraction of the stage width
+function fl(k,W,H,x,y,w,rot=0,o={}){const e=img(stage,A+IMG[k],{width:w*W+'px',left:x*W+'px',top:y*H+'px',transform:`translate(-50%,-50%) rotate(${rot}deg)`,zIndex:o.front?6:1});
+  if(o.blur)e.style.filter=`blur(${o.blur}px) drop-shadow(0 18px 22px rgba(30,12,4,.25))`;if(o.op)e.style.opacity=o.op;return e}
+// the cake: centre x,y in px, width in px
+function cake(f,x,y,w,rot=0,css={}){return img(stage,'cut/g-'+f+'.png',Object.assign({width:w+'px',left:x+'px',top:y+'px',transform:`translate(-50%,-50%) rotate(${rot}deg)`,zIndex:4},css),'cake')}
+function text(ink,css,sz,extra){const b=el('div','ab',Object.assign({color:ink,zIndex:8},css));
+  b.style.setProperty('--n',sz.n+'px');b.style.setProperty('--l',sz.l+'px');b.style.setProperty('--d',(sz.d||20)+'px');
+  b.appendChild(el('h2','name',{},C.name));b.appendChild(el('p','line',{marginTop:sz.l*.55+'px',opacity:.92},sz.lineText||C.line));
+  if(sz.desc)b.appendChild(el('p','desc',{marginTop:sz.l*.7+'px',maxWidth:sz.desc+'px',opacity:.9},C.desc));
+  if(sz.caps)b.appendChild(el('p','',{marginTop:sz.l*.9+'px',font:`800 ${sz.caps}px/1 Figtree,sans-serif`,letterSpacing:'.16em',opacity:.9},sz.capsText||'BY THE SLICE'));
+  stage.appendChild(b);return b}
+function logo(dark,css){return img(stage,A+IMG[dark?'logoC':'logoL'],Object.assign({zIndex:9},css),'ab')}
+function size(W,H){stage.style.width=W+'px';stage.style.height=H+'px'}
+
+// Instagram feed post, 1080 x 1350
+function post(){const W=1080,H=1350;size(W,H);stageBg(RUBY,.56,.64);bokeh(W,H,true,11);
+  fl('poin',W,H,.9,.33,.22,14);
+  fl('sorrel',W,H,.08,.47,.15,-24);
+  fl('clove',W,H,.7,.36,.05,30);
+  fl('peel',W,H,.94,.68,.14,22);
+  cake('overhead',W*.53,H*.665,W*.82,-7);
+  fl('cinnamon',W,H,.07,.92,.24,-14,{front:true,blur:3});
+  fl('sorrel',W,H,.92,.96,.2,30,{front:true,blur:5});
+  text('#FAF6EE',{left:'76px',top:'78px'},{n:112,l:36});
+  logo(true,{width:'104px',right:'64px',top:'64px'})}
+
+// in-store menu screen feature, 1280 x 720 (rendered at 3x for 4K)
+function feature(){const W=1280,H=720;size(W,H);stageBg(RUBY,.7,.5);bokeh(W,H,true,24);
+  fl('poin',W,H,.96,.13,.17,-14);
+  fl('sorrel',W,H,.53,.13,.075,18);
+  fl('clove',W,H,.6,.86,.035,40);
+  fl('peel',W,H,.98,.78,.12,26);
+  cake('overhead',W*.73,H*.52,W*.47,-6);
+  fl('cinnamon',W,H,.5,.92,.13,-10,{front:true});
+  fl('sorrel',W,H,.97,1.0,.16,24,{front:true,blur:4});
+  text('#FAF6EE',{left:'72px',top:'150px'},{n:84,l:26,d:20,desc:430,caps:16});
+  logo(true,{width:'84px',left:'72px',top:'40px'})}
+
+// story, 1080 x 1920: the slice coming out, full width at the top
+function story(){const W=1080,H=1920;size(W,H);stageBg(RUBY,.5,.38);bokeh(W,H,true,31,20);
+  fl('poin',W,H,.9,.07,.2,-12);
+  cake('slice-lift-2',W/2,H*.39,W*1.02,0);
+  fl('sorrel',W,H,.88,.7,.15,22);
+  fl('peel',W,H,.93,.86,.13,-18,{front:true});
+  fl('cinnamon',W,H,.1,.97,.24,-12,{front:true,blur:4});
+  text('#FAF6EE',{left:'72px',top:H*.645+'px'},{n:132,l:40,caps:28,capsText:'ASK FOR A SLICE AT THE COUNTER'});
+  logo(true,{width:'112px',left:'72px',top:'64px'})}
+
+// counter card, 5 x 7 in: 750 x 1050 rendered at 2x = 1500 x 2100 (300 dpi)
+function card(){const W=750,H=1050;size(W,H);stageBg(BLUSH,.5,.36);bokeh(W,H,false,41,12);
+  fl('poin',W,H,.88,.08,.24,14);
+  fl('sorrel',W,H,.08,.12,.15,-20);
+  fl('peel',W,H,.95,.5,.14,24);
+  cake('overhead-2',W*.5,H*.35,W*.76,6);
+  fl('cinnamon',W,H,.06,.58,.18,-30);
+  text('#4A0C1A',{left:'56px',top:H*.69+'px'},{n:70,l:24,d:17,desc:470});
+  logo(false,{width:'92px',right:'50px',top:H*.705+'px'})}
+
+const v=new URLSearchParams(location.search).get('v')||'post';
+({post,feature,story,card})[v]();
+window.ready=Promise.all([document.fonts.load('900 100px Fraunces'),document.fonts.load('600 30px Figtree'),...[...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))]);
+</script></body></html>
