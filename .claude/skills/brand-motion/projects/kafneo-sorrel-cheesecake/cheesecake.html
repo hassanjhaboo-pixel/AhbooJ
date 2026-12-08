@@ -135,7 +135,36 @@ function pairPhoto(){const W=1280,H=720;size(W,H);
     capsText:'THE CHRISTMAS PAIRING'});
   logo(true,{width:'84px',left:'72px',top:'40px'})}
 
+// ---------- bundle special: a slice and a Sorrel Spritzer for $90 ($100 apart) ----------
+function bundleText(css,k){const b=el('div','ab',Object.assign({color:'#FAF6EE',zIndex:8},css));b.style.setProperty('--n',k*84+'px');b.style.setProperty('--l',k*26+'px');
+  b.appendChild(el('h2','name',{},'Sorrel,<br>twice.'));
+  b.appendChild(el('p','line',{marginTop:k*14+'px',opacity:.92},'a slice and a sorrel spritzer.'));
+  const row=el('div','',{display:'flex',alignItems:'center',gap:k*22+'px',marginTop:k*22+'px'});
+  row.appendChild(el('span','',{font:`900 ${k*112}px/1 Fraunces,serif`,letterSpacing:'-.02em'},'$90'));
+  const side=el('div','',{font:`600 ${k*22}px/1.35 Figtree,sans-serif`});
+  side.appendChild(el('div','',{},'for both'));
+  side.appendChild(el('div','',{opacity:.8},'<span style="text-decoration:line-through;text-decoration-thickness:2px">$100</span> apart'));
+  side.appendChild(el('div','',{color:'#E2AA52',fontWeight:800},'save $10'));
+  row.appendChild(side);b.appendChild(row);
+  b.appendChild(el('p','',{margin:k*24+'px 0 0',font:`800 ${k*16}px/1 Figtree,sans-serif`,letterSpacing:'.16em',opacity:.9},'THE CHRISTMAS BUNDLE'));
+  stage.appendChild(b);return b}
+function dots(W,H,x1,skip,seed){const r=rng(seed);for(let i=0;i<9;i++){const s=(.03+r()*.06)*W;stage.appendChild(el('div','bk',{left:r()*W*x1-s/2+'px',top:r()*H-s/2+'px',width:s+'px',height:s+'px',
+    background:'radial-gradient(circle,rgba(255,240,205,.14) 0%,rgba(255,240,205,.07) 60%,rgba(255,240,205,0) 72%)'}))}
+  for(let i=0;i<34;i++){const s=2+r()*3.5,x=r()*W*x1,y=r()*H;if(skip(x,y))continue;stage.appendChild(el('div','bk',{left:x+'px',top:y+'px',width:s+'px',height:s+'px',background:'rgba(255,230,168,.7)'}))}}
+// menu screen, 1280 x 720 (3x for 4K)
+function bundleBoard(){const W=1280,H=720;size(W,H);
+  stage.style.background="#5E1222 url('cut/pairing-scene-3840.jpg') center/cover no-repeat";
+  dots(W,H,.42,(x,y)=>x>60&&y>140&&y<700,29);
+  bundleText({left:'72px',top:'150px'},1);
+  logo(true,{width:'84px',left:'72px',top:'40px'})}
+// Instagram post, 1080 x 1350
+function bundlePost(){const W=1080,H=1350;size(W,H);
+  stage.style.background="#5E1222 url('cut/bundle-post-bg.jpg') center/cover no-repeat";
+  dots(W,H,1,(x,y)=>y>380||x<700,33);
+  bundleText({left:'64px',top:'70px'},1.3);
+  logo(true,{width:'100px',right:'60px',top:'60px'})}
+
 const v=new URLSearchParams(location.search).get('v')||'post';
-({post,feature,story,card,pair,pairPhoto})[v]();
+({post,feature,story,card,pair,pairPhoto,bundleBoard,bundlePost})[v]();
 window.ready=Promise.all([document.fonts.load('900 100px Fraunces'),document.fonts.load('600 30px Figtree'),...[...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))]).then(()=>document.querySelectorAll('img[data-floor]').forEach(i=>{i.style.top=(+i.dataset.floor-i.offsetHeight*.985)+'px'}));
 </script></body></html>
