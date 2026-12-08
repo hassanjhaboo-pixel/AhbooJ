@@ -19,7 +19,7 @@ html,body{margin:0;background:#111}
 // Same stage, bokeh and floating ingredients as the Christmas drink graphics (kafneo-xmas-rollout/rollout.html),
 // with the cake cut out of Hassan's photos (cut/g-*.png, made by prep_cuts.py) in place of the drinks.
 const A='../../brand/assets/kafneo/';
-const IMG={sorrel:'ingredients/float_sorrel.png',clove:'ingredients/float_clove.png',peel:'ingredients/float_orangepeel.png',cinnamon:'ingredients/float_cinnamon.png',
+const IMG={sorrel:'ingredients/float_sorrel.png',clove:'ingredients/float_clove.png',cinnamon:'ingredients/float_cinnamon.png',
  cream:'ingredients/f_cream_swirl.png',poin:'decor/dec_poinsettia.png',star:'decor/dec_star.png',logoL:'logo/logo-on-light.png',logoC:'logo/logo-cream.png'};
 const RUBY=['#86182F','#C8425C','#4A0C1A'], BLUSH=['#E6B3BC','#FFF1F3','#B96F7E'];
 const C={name:'Sorrel<br>Cheesecake',line:'christmas, by the slice.',
@@ -39,8 +39,8 @@ function fl(k,W,H,x,y,w,rot=0,o={}){const e=img(stage,A+IMG[k],{width:w*W+'px',l
 function cake(f,x,y,w,rot=0,css={}){return img(stage,'cut/g-'+f+'.png',Object.assign({width:w+'px',left:x+'px',top:y+'px',transform:`translate(-50%,-50%) rotate(${rot}deg)`,zIndex:4},css),'cake')}
 function text(ink,css,sz,extra){const b=el('div','ab',Object.assign({color:ink,zIndex:8},css));
   b.style.setProperty('--n',sz.n+'px');b.style.setProperty('--l',sz.l+'px');b.style.setProperty('--d',(sz.d||20)+'px');
-  b.appendChild(el('h2','name',{},C.name));b.appendChild(el('p','line',{marginTop:sz.l*.55+'px',opacity:.92},sz.lineText||C.line));
-  if(sz.desc)b.appendChild(el('p','desc',{marginTop:sz.l*.7+'px',maxWidth:sz.desc+'px',opacity:.9},C.desc));
+  b.appendChild(el('h2','name',{},sz.name||C.name));b.appendChild(el('p','line',{marginTop:sz.l*.55+'px',opacity:.92},sz.lineText||C.line));
+  if(sz.desc)b.appendChild(el('p','desc',{marginTop:sz.l*.7+'px',maxWidth:sz.desc+'px',opacity:.9},sz.descText||C.desc));
   if(sz.caps)b.appendChild(el('p','',{marginTop:sz.l*.9+'px',font:`800 ${sz.caps}px/1 Figtree,sans-serif`,letterSpacing:'.16em',opacity:.9},sz.capsText||'BY THE SLICE'));
   stage.appendChild(b);return b}
 function logo(dark,css){return img(stage,A+IMG[dark?'logoC':'logoL'],Object.assign({zIndex:9},css),'ab')}
@@ -63,7 +63,7 @@ function post(){const W=1080,H=1350;size(W,H);stageBg(RUBY,.55,.66);bokeh(W,H,tr
   stand('ai-hero-slice-out',W*.5,H*.95,W*.94);
   drop(4,W,H,.93,.62,.05,0,{front:true});
   fl('cinnamon',W,H,.06,.97,.22,-14,{front:true,blur:3});
-  fl('peel',W,H,.94,.97,.14,24,{front:true,blur:4});
+  fl('sorrel',W,H,.94,.97,.15,24,{front:true,blur:4});
   text('#FAF6EE',{left:'76px',top:'78px'},{n:112,l:36});
   logo(true,{width:'104px',right:'64px',top:'64px'})}
 
@@ -74,7 +74,7 @@ function feature(){const W=1280,H=720;size(W,H);stageBg(RUBY,.7,.5);bokeh(W,H,tr
   drop(1,W,H,.47,.47,.04,8); drop(3,W,H,.57,.8,.028);
   stand('ai-hero-slice-out',W*.73,H*.93,W*.5);
   drop(2,W,H,.96,.5,.03,12);
-  fl('peel',W,H,.98,.86,.11,26,{front:true});
+  fl('sorrel',W,H,.97,.88,.09,-28,{front:true});
   fl('cinnamon',W,H,.5,.95,.11,-10,{front:true});
   text('#FAF6EE',{left:'72px',top:'150px'},{n:84,l:26,d:20,desc:430,caps:16});
   logo(true,{width:'84px',left:'72px',top:'40px'})}
@@ -87,7 +87,7 @@ function story(){const W=1080,H=1920;size(W,H);stageBg(RUBY,.5,.55);bokeh(W,H,tr
   stand('ai-single-slice',W*.5,H*.79,W*.94,.86);
   drop(4,W,H,.2,.85,.05,0,{front:true}); drop(5,W,H,.66,.86,.04,14,{front:true});
   fl('cinnamon',W,H,.07,.98,.24,-12,{front:true,blur:4});
-  fl('peel',W,H,.95,.97,.13,-18,{front:true,blur:3});
+  fl('sorrel',W,H,.94,.97,.14,-18,{front:true,blur:3});
   text('#FAF6EE',{left:'72px',top:'150px'},{n:132,l:40});
   stage.appendChild(el('p','ab',{left:'72px',top:H*.875+'px',margin:0,color:'#FAF6EE',font:'800 28px/1 Figtree,sans-serif',letterSpacing:'.16em',zIndex:8},'ASK FOR A SLICE AT THE COUNTER'));
   logo(true,{width:'104px',right:'72px',top:H*.845+'px'})}
@@ -102,7 +102,27 @@ function card(){const W=750,H=1050;size(W,H);stageBg(BLUSH,.5,.38);bokeh(W,H,fal
   text('#4A0C1A',{left:'56px',top:H*.69+'px'},{n:70,l:24,d:17,desc:470});
   logo(false,{width:'92px',right:'50px',top:H*.705+'px'})}
 
+
+// in-store menu screen, the pairing: the cake in front, the Sorrel Spritzer jar behind it (1280 x 720, 3x for 4K)
+function pair(){const W=1280,H=720;size(W,H);stageBg(RUBY,.72,.5);bokeh(W,H,true,27);
+  fl('poin',W,H,.97,.42,.13,-14);
+  fl('sorrel',W,H,.55,.14,.07,18);
+  fl('clove',W,H,.66,.24,.03,40);
+  drop(1,W,H,.45,.5,.036,8); drop(3,W,H,.55,.83,.026);
+  const jh=H*.72, jx=W*.82, jf=H*.86;
+  stage.appendChild(el('div','ab',{left:jx-jh*.24+'px',top:jf-jh*.04+'px',width:jh*.48+'px',height:jh*.08+'px',borderRadius:'50%',zIndex:2,
+    background:'radial-gradient(ellipse at 50% 50%,rgba(30,6,12,.5),rgba(30,6,12,0) 70%)'}));
+  img(stage,A+'drinks/iced_sorrel.png',{height:jh+'px',left:jx+'px',top:jf-jh+'px',transform:'translateX(-50%)',zIndex:3},'cake');
+  stand('ai-hero-slice-out',W*.625,H*.95,W*.42);
+  fl('sorrel',W,H,.99,.95,.1,-24,{front:true,blur:3});
+  fl('cinnamon',W,H,.5,.95,.11,-10,{front:true});
+  text('#FAF6EE',{left:'72px',top:'150px'},{n:84,l:26,d:20,desc:420,caps:16,name:'Sorrel,<br>twice.',
+    lineText:'sorrel cheesecake with a sorrel spritzer.',
+    descText:'A slice of our sorrel cheesecake beside a Sorrel Spritzer, our sorrel topped with sparkling water over ice. Creamy and fizzy, sweet and spiced.',
+    capsText:'THE CHRISTMAS PAIRING'});
+  logo(true,{width:'84px',left:'72px',top:'40px'})}
+
 const v=new URLSearchParams(location.search).get('v')||'post';
-({post,feature,story,card})[v]();
+({post,feature,story,card,pair})[v]();
 window.ready=Promise.all([document.fonts.load('900 100px Fraunces'),document.fonts.load('600 30px Figtree'),...[...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))]).then(()=>document.querySelectorAll('img[data-floor]').forEach(i=>{i.style.top=(+i.dataset.floor-i.offsetHeight*.985)+'px'}));
 </script></body></html>

@@ -17,7 +17,7 @@ const server = http.createServer((req, res) => {
 }).listen(0);
 const outDir = path.join(here, 'out', 'set'); fs.mkdirSync(outDir, { recursive: true });
 const JOBS = [['post', 1, 'instagram-post-1080x1350'], ['feature', 3, 'menu-board-3840x2160'], ['feature', 1.5, 'menu-board-1920x1080'],
-  ['story', 1, 'story-1080x1920'], ['card', 2, 'counter-card-5x7']];
+  ['pair', 3, 'menu-board-pairing-3840x2160'], ['pair', 1.5, 'menu-board-pairing-1920x1080'], ['story', 1, 'story-1080x1920'], ['card', 2, 'counter-card-5x7']];
 const browser = await chromium.launch();
 for (const [v, scale, name] of JOBS) {
   const page = await browser.newPage({ viewport: { width: 1400, height: 2000 }, deviceScaleFactor: scale });
