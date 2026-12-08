@@ -46,51 +46,63 @@ function text(ink,css,sz,extra){const b=el('div','ab',Object.assign({color:ink,z
 function logo(dark,css){return img(stage,A+IMG[dark?'logoC':'logoL'],Object.assign({zIndex:9},css),'ab')}
 function size(W,H){stage.style.width=W+'px';stage.style.height=H+'px'}
 
+// shadow under a standing cake, and the cake standing with its base on y=floor
+function stand(f,cx,floor,w,sh=.82){const im=new Image();im.src='cut/g-'+f+'.png';
+  stage.appendChild(el('div','ab',{left:cx-w*sh/2+'px',top:floor-w*.075+'px',width:w*sh+'px',height:w*.15+'px',borderRadius:'50%',zIndex:3,
+    background:'radial-gradient(ellipse at 50% 50%,rgba(30,6,12,.55),rgba(30,6,12,0) 70%)'}));
+  const e=img(stage,'cut/g-'+f+'.png',{width:w+'px',left:cx-w/2+'px',zIndex:4},'cake');e.dataset.floor=floor;return e}
+// glaze drops: d is 1 (long pour) .. 5
+function drop(d,W,H,x,y,w,rot=0,o={}){const e=img(stage,'cut/g-drop-'+d+'.png',{width:w*W+'px',left:x*W+'px',top:y*H+'px',transform:`translate(-50%,-50%) rotate(${rot}deg)`,zIndex:o.front?6:2},'f');
+  if(o.blur)e.style.filter=`blur(${o.blur}px)`;return e}
+
 // Instagram feed post, 1080 x 1350
-function post(){const W=1080,H=1350;size(W,H);stageBg(RUBY,.56,.64);bokeh(W,H,true,11);
-  fl('poin',W,H,.9,.33,.22,14);
-  fl('sorrel',W,H,.08,.47,.15,-24);
-  fl('clove',W,H,.7,.36,.05,30);
-  fl('peel',W,H,.94,.68,.14,22);
-  cake('overhead',W*.53,H*.665,W*.82,-7);
-  fl('cinnamon',W,H,.07,.92,.24,-14,{front:true,blur:3});
-  fl('sorrel',W,H,.92,.96,.2,30,{front:true,blur:5});
+function post(){const W=1080,H=1350;size(W,H);stageBg(RUBY,.55,.66);bokeh(W,H,true,11);
+  fl('poin',W,H,.9,.29,.21,14);
+  fl('sorrel',W,H,.66,.27,.1,-24);
+  drop(2,W,H,.08,.4,.055,-8); drop(3,W,H,.5,.31,.04);
+  stand('ai-hero-slice-out',W*.5,H*.95,W*.94);
+  drop(4,W,H,.93,.62,.05,0,{front:true});
+  fl('cinnamon',W,H,.06,.97,.22,-14,{front:true,blur:3});
+  fl('peel',W,H,.94,.97,.14,24,{front:true,blur:4});
   text('#FAF6EE',{left:'76px',top:'78px'},{n:112,l:36});
   logo(true,{width:'104px',right:'64px',top:'64px'})}
 
 // in-store menu screen feature, 1280 x 720 (rendered at 3x for 4K)
 function feature(){const W=1280,H=720;size(W,H);stageBg(RUBY,.7,.5);bokeh(W,H,true,24);
-  fl('poin',W,H,.96,.13,.17,-14);
-  fl('sorrel',W,H,.53,.13,.075,18);
-  fl('clove',W,H,.6,.86,.035,40);
-  fl('peel',W,H,.98,.78,.12,26);
-  cake('overhead',W*.73,H*.52,W*.47,-6);
-  fl('cinnamon',W,H,.5,.92,.13,-10,{front:true});
-  fl('sorrel',W,H,.97,1.0,.16,24,{front:true,blur:4});
+  fl('poin',W,H,.96,.12,.15,-14);
+  fl('sorrel',W,H,.55,.13,.07,18);
+  drop(1,W,H,.47,.47,.04,8); drop(3,W,H,.57,.8,.028);
+  stand('ai-hero-slice-out',W*.73,H*.93,W*.5);
+  drop(2,W,H,.96,.5,.03,12);
+  fl('peel',W,H,.98,.86,.11,26,{front:true});
+  fl('cinnamon',W,H,.5,.95,.11,-10,{front:true});
   text('#FAF6EE',{left:'72px',top:'150px'},{n:84,l:26,d:20,desc:430,caps:16});
   logo(true,{width:'84px',left:'72px',top:'40px'})}
 
-// story, 1080 x 1920: the slice coming out, full width at the top
-function story(){const W=1080,H=1920;size(W,H);stageBg(RUBY,.5,.38);bokeh(W,H,true,31,20);
+// story, 1080 x 1920: one slice, the layers at eye level, the glaze pouring onto it
+function story(){const W=1080,H=1920;size(W,H);stageBg(RUBY,.5,.55);bokeh(W,H,true,31,20);
   fl('poin',W,H,.9,.07,.2,-12);
-  cake('slice-lift-2',W/2,H*.39,W*1.02,0);
-  fl('sorrel',W,H,.88,.7,.15,22);
-  fl('peel',W,H,.93,.86,.13,-18,{front:true});
-  fl('cinnamon',W,H,.1,.97,.24,-12,{front:true,blur:4});
-  text('#FAF6EE',{left:'72px',top:H*.645+'px'},{n:132,l:40,caps:28,capsText:'ASK FOR A SLICE AT THE COUNTER'});
-  logo(true,{width:'112px',left:'72px',top:'64px'})}
+  drop(1,W,H,.6,.29,.075,4);
+  drop(2,W,H,.12,.42,.065,-10); drop(3,W,H,.9,.46,.05);
+  stand('ai-single-slice',W*.5,H*.79,W*.94,.86);
+  drop(4,W,H,.2,.85,.05,0,{front:true}); drop(5,W,H,.66,.86,.04,14,{front:true});
+  fl('cinnamon',W,H,.07,.98,.24,-12,{front:true,blur:4});
+  fl('peel',W,H,.95,.97,.13,-18,{front:true,blur:3});
+  text('#FAF6EE',{left:'72px',top:'150px'},{n:132,l:40});
+  stage.appendChild(el('p','ab',{left:'72px',top:H*.875+'px',margin:0,color:'#FAF6EE',font:'800 28px/1 Figtree,sans-serif',letterSpacing:'.16em',zIndex:8},'ASK FOR A SLICE AT THE COUNTER'));
+  logo(true,{width:'104px',right:'72px',top:H*.845+'px'})}
 
 // counter card, 5 x 7 in: 750 x 1050 rendered at 2x = 1500 x 2100 (300 dpi)
-function card(){const W=750,H=1050;size(W,H);stageBg(BLUSH,.5,.36);bokeh(W,H,false,41,12);
-  fl('poin',W,H,.88,.08,.24,14);
-  fl('sorrel',W,H,.08,.12,.15,-20);
-  fl('peel',W,H,.95,.5,.14,24);
-  cake('overhead-2',W*.5,H*.35,W*.76,6);
-  fl('cinnamon',W,H,.06,.58,.18,-30);
+function card(){const W=750,H=1050;size(W,H);stageBg(BLUSH,.5,.38);bokeh(W,H,false,41,12);
+  fl('poin',W,H,.88,.07,.22,14);
+  fl('sorrel',W,H,.09,.09,.14,-20);
+  drop(2,W,H,.24,.17,.05,-8); drop(3,W,H,.73,.12,.04);
+  stand('ai-hero-whole',W*.5,H*.62,W*.86);
+  fl('cinnamon',W,H,.05,.64,.16,-30,{front:true});
   text('#4A0C1A',{left:'56px',top:H*.69+'px'},{n:70,l:24,d:17,desc:470});
   logo(false,{width:'92px',right:'50px',top:H*.705+'px'})}
 
 const v=new URLSearchParams(location.search).get('v')||'post';
 ({post,feature,story,card})[v]();
-window.ready=Promise.all([document.fonts.load('900 100px Fraunces'),document.fonts.load('600 30px Figtree'),...[...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))]);
+window.ready=Promise.all([document.fonts.load('900 100px Fraunces'),document.fonts.load('600 30px Figtree'),...[...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))]).then(()=>document.querySelectorAll('img[data-floor]').forEach(i=>{i.style.top=(+i.dataset.floor-i.offsetHeight*.985)+'px'}));
 </script></body></html>
