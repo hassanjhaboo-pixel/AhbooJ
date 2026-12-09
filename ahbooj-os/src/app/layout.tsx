@@ -1,7 +1,5 @@
 import type { Metadata } from 'next'
-import { SidebarProvider } from '@/contexts/SidebarContext'
-import { Sidebar } from '@/components/layout/Sidebar'
-import { Header } from '@/components/layout/Header'
+import { AppShell } from '@/components/layout/AppShell'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -17,15 +15,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full antialiased">
       <body className="h-full">
-        <SidebarProvider>
-          <div className="flex h-full overflow-hidden">
-            <Sidebar />
-            <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-              <Header />
-              {children}
-            </div>
-          </div>
-        </SidebarProvider>
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   )

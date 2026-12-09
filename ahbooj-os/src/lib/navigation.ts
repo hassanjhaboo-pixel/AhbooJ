@@ -11,6 +11,7 @@ import {
   Megaphone,
   Bot,
   Layers,
+  Stamp,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -28,6 +29,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Products',   href: '/products',   icon: Tag },
   { label: 'Orders',     href: '/orders',     icon: ShoppingCart },
   { label: 'CRM',        href: '/crm',        icon: Users },
+  { label: 'Loyalty',    href: '/loyalty',    icon: Stamp },
   { label: 'Partners',   href: '/partners',   icon: Building2 },
   { label: 'Finance',     href: '/finance',     icon: BarChart2 },
   { label: 'Marketing',   href: '/marketing',   icon: Megaphone },
