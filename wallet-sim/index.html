@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wallet Card Simulator</title>
+<meta name="claude:search" content="An interactive mock-up of a loyalty card in Apple Wallet and Google Wallet, shown on two phones beside a business owner's dashboard. Pick which services the card offers, stamp a customer, send a message and watch the cards change and the notification drop down. Works like a product demo or prototype of a digital stamp card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a sales demo bench, calm and exact, the phones do the talking
+   IDEA two real phones lying on a shop counter next to the owner's laptop screen
+   PICTURE the iPhone and Android, live, with Apple and Google style passes that flip, stack and receive banners
+   COLOUR warm white page, charcoal counter band, one vermilion accent for page controls; cards take the business colour
+   TYPE Manrope for the page, system San Francisco stack on the iPhone, Roboto on the Android
+   LAYOUT laptop: phones left on the counter band, dashboard right; 720 to 1180: phones above, dashboard below; phone: one phone at a time */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#151311);--ink:light-dark(#1b1917,#f1ede7);--soft:light-dark(#5d5750,#b9b1a7);--line:light-dark(#e4dfd7,#34302b);--panel:light-dark(#ffffff,#1e1b18);--tint:light-dark(#f3efe8,#262220);--accent:#d9481f;--counter:#262220}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1{font-size:clamp(26px,3.2vw,34px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding:20px max(3vw,16px) 16px}
+.top p{margin:4px 0 0;color:var(--soft);max-width:60ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1180px){.stage{grid-template-columns:auto minmax(0,1fr);align-items:start}.counter{position:sticky;top:0;min-height:100vh}}
+.counter{background:var(--counter);padding:24px max(2vw,16px) 28px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.ptabs{display:none;gap:6px;background:#3a342f;padding:4px;border-radius:12px}
+.ptabs button{border:0;background:none;color:#e9e4dc;padding:8px 16px;border-radius:9px;min-height:40px;cursor:pointer}
+.ptabs button[aria-pressed=true]{background:#fff;color:#1b1917;font-weight:700}
+.phones{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+.pw{display:flex;flex-direction:column;align-items:center;gap:10px}
+.pw>span{color:#d8d1c7;font-size:13px}
+@media(max-width:719px){.ptabs{display:flex}.pw[hidden]{display:none}}
+.phone{width:300px;height:624px;border-radius:46px;background:#0d0d0d;padding:10px;box-shadow:0 0 0 2px #45403b,0 24px 40px rgba(0,0,0,.35);flex:none}
+@media(max-width:340px){.phone{transform:scale(.9);transform-origin:top center;margin-bottom:-60px}}
+.scr{position:relative;height:100%;border-radius:37px;overflow:hidden;background:#f2f2f7;color:#111}
+.ios{font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
+.and{font-family:Roboto,Arial,sans-serif;background:#fff;border-radius:30px}
+.and .scr{border-radius:30px}
+.phone.andp{border-radius:36px}
+.sb{display:flex;justify-content:space-between;align-items:center;height:44px;padding:0 26px 0 30px;font-size:14px;font-weight:600;position:relative;z-index:3}
+.island{position:absolute;left:50%;top:10px;width:92px;height:27px;margin-left:-46px;background:#000;border-radius:20px}
+.cam{position:absolute;left:50%;top:12px;width:12px;height:12px;margin-left:-6px;background:#111;border-radius:50%}
+.sbi{display:flex;gap:5px;align-items:center}
+.view{position:absolute;inset:44px 0 0;overflow-y:auto;scrollbar-width:none;padding-bottom:30px}
+.view::-webkit-scrollbar{display:none}
+.wt{display:flex;justify-content:space-between;align-items:center;padding:6px 18px 10px}
+.wt b{font-size:30px;letter-spacing:-.02em}
+.wt i{font-style:normal;display:flex;gap:10px}
+.dot{width:30px;height:30px;border-radius:50%;background:#e3e3e8;display:grid;place-items:center;font-size:18px;color:#0a84ff}
+.ghost{margin:0 14px -150px;height:170px;border-radius:14px;position:relative}
+.pass{margin:0 14px;border-radius:14px;position:relative;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .35s}
+.pass .ph{display:flex;align-items:center;gap:8px;padding:12px 12px 8px}
+.logo{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.ph .nm{font-size:15px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hf{text-align:right}
+.lb{font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;opacity:.8;font-weight:600}
+.vl{font-size:15px;font-weight:500;white-space:nowrap}
+.hf .vl{font-size:19px}
+.strip{min-height:96px;display:flex;align-items:center;align-content:center;justify-content:center;flex-wrap:wrap;gap:6px;padding:10px 12px}
+.st{width:25px;height:25px;flex:none;border-radius:50%;border:2px dashed currentColor;opacity:.55;display:grid;place-items:center;font-size:9px;font-weight:700}
+.st.on{opacity:1;border-style:solid;background:currentColor}
+.st.on svg{display:block}
+.st svg{display:none}
+.st.free{width:auto;padding:0 6px;border-radius:13px}
+.pts{text-align:center}.pts b{font-size:36px;letter-spacing:-.02em;display:block;line-height:1}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.3);margin-top:8px;width:180px;overflow:hidden}.bar i{display:block;height:100%;background:currentColor}
+.sec .vl{white-space:normal;font-size:14px;line-height:1.25}
+.sec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:8px 14px 4px}
+.qrb{display:flex;flex-direction:column;align-items:center;padding:10px 0 14px;gap:4px}
+.qrb .q{background:#fff;padding:7px;border-radius:8px;line-height:0}
+.qrb small{font-size:10px;opacity:.8}
+.more{position:absolute;right:10px;bottom:10px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.25);color:#fff;border:0;font-weight:700;cursor:pointer}
+.ready{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 4px rgba(255,214,90,.9)}}
+.peek{margin:10px 14px 0;border-radius:14px;padding:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:13px;font-weight:600}
+.coupon{background:#f4b63f;color:#2b1d00}.ticket{background:#2b2b31;color:#fff}
+.sheet{position:absolute;inset:0;background:#f2f2f7;z-index:6;overflow-y:auto;scrollbar-width:none;padding:54px 14px 24px;animation:up .3s ease-out}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet h3{margin:0 0 4px;font-size:18px}
+.grp{background:#fff;border-radius:12px;margin:10px 0;overflow:hidden}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid #e5e5ea;font-size:13px}
+.row:last-child{border:0}
+.row span:first-child{color:#6c6c70}
+.row.st2{flex-direction:column;gap:2px}
+.tog{width:40px;height:24px;border-radius:12px;background:#34c759;position:relative;flex:none}.tog::after{content:"";position:absolute;right:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff}
+.close{position:absolute;top:50px;right:14px;border:0;background:#e3e3e8;border-radius:14px;padding:4px 12px;font-weight:600;cursor:pointer;color:#0a84ff}
+.ban{position:absolute;left:8px;right:8px;top:48px;z-index:9;border-radius:18px;padding:10px 12px;display:flex;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:drop .45s cubic-bezier(.2,.9,.3,1.2);font-size:13px;line-height:1.3}
+.ban.out{transition:transform .35s,opacity .35s;transform:translateY(-120%);opacity:0}
+@keyframes drop{from{transform:translateY(-130%)}}
+.ios .ban{background:#f6f6f6;color:#111}
+.and .ban{background:#fff;color:#1f1f1f;border-radius:16px;top:40px}
+.bi{width:34px;height:34px;border-radius:8px;flex:none;display:grid;place-items:center}
+.and .bi{width:24px;height:24px;border-radius:50%;font-size:11px;font-weight:700;color:#fff}
+.ban .meta{display:flex;justify-content:space-between;color:#6c6c70;font-size:11.5px}
+.ban b{display:block}
+.lock{position:absolute;inset:0;z-index:8;background:linear-gradient(#3b4c66,#9a7f8f);color:#fff;text-align:center;padding-top:70px;animation:fade .3s}
+@keyframes fade{from{opacity:0}}
+.lock .clock{font-size:64px;font-weight:600;line-height:1}
+.lock .tile{margin:150px 12px 0;background:rgba(255,255,255,.85);color:#111;border-radius:18px;padding:10px;text-align:left;display:flex;gap:10px;align-items:center;cursor:pointer;font-size:13px}
+.web{background:#fff;min-height:100%}
+.url{margin:2px 12px 8px;background:#e9e9ee;border-radius:10px;padding:7px 10px;font-size:12px;text-align:center;color:#3a3a3c}
+.and .url{border-radius:20px;background:#f1f3f4}
+.jp{padding:14px 18px;font-size:13px}
+.jp h4{font-size:20px;margin:10px 0 4px;letter-spacing:-.01em}
+.jp label{display:block;margin-top:10px;font-weight:600;font-size:12px}
+.jp .f{border:1px solid #c7c7cc;border-radius:10px;padding:9px 10px;margin-top:4px;font-size:14px}
+.blk{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px;border:0;border-radius:12px;padding:12px;background:#000;color:#fff;font-weight:600;cursor:pointer;font-size:14px}
+.lnk{display:block;text-align:center;margin-top:12px;color:#0a64d6;background:none;border:0;width:100%;cursor:pointer;font-size:13px}
+.addh{display:flex;justify-content:space-between;padding:0 4px 12px;font-weight:600}
+.addh button{border:0;background:none;color:#0a84ff;font-size:15px;cursor:pointer}
+.gt{display:flex;justify-content:space-between;align-items:center;padding:6px 18px 12px;font-size:22px}
+.av{width:32px;height:32px;border-radius:50%;background:#7b5ea7;color:#fff;font-size:14px;display:grid;place-items:center}
+.gp{margin:0 14px;border-radius:22px;overflow:hidden;cursor:pointer}
+.gp .gh{display:flex;align-items:center;gap:10px;padding:14px 16px 6px;font-size:14px}
+.gp .gn{font-size:22px;padding:0 16px 10px;line-height:1.2}
+.gf{display:flex;flex-wrap:wrap;gap:10px 22px;padding:0 16px 12px}
+.gf .lb{text-transform:none;letter-spacing:0;font-size:11px;font-weight:500}
+.tier{display:inline-block;margin:0 16px 10px;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,.22);font-size:12px;font-weight:500}
+.gq{background:#fff;margin:4px 16px 16px;border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;color:#333;font-size:11px;gap:4px}
+.gd{margin:14px 14px 0;font-size:13px}
+.gd h5{font-size:14px;margin:0 0 6px;font-weight:500}
+.gd .row{padding:10px 2px;border-bottom:1px solid #eee}
+.gpk{margin:10px 14px 0;border-radius:18px;padding:12px 16px;font-size:13px;font-weight:500;display:flex;justify-content:space-between;cursor:pointer}
+.snack{position:absolute;left:12px;right:12px;bottom:24px;background:#303030;color:#fff;border-radius:6px;padding:12px 14px;font-size:13px;z-index:9;animation:fade .3s}
+.nav{position:absolute;left:50%;bottom:7px;width:110px;margin-left:-55px;height:4px;border-radius:2px;background:#111;z-index:9}
+.desk{padding:20px max(3vw,16px) 40px;max-width:900px;width:100%}
+.dt{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.dt button{border:0;background:none;padding:10px 14px;min-height:44px;cursor:pointer;border-bottom:3px solid transparent;color:var(--soft);font-weight:600}
+.dt button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 10px;letter-spacing:-.01em}
+.card h3{font-size:14px;margin:14px 0 6px;color:var(--soft)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.fld label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.fld input,.fld select,textarea{width:100%;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px;min-height:44px}
+textarea{min-height:84px;resize:vertical}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:34px;height:34px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--tint);border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;background:none;padding:8px 14px;border-radius:8px;cursor:pointer;min-height:40px;font-weight:600;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.svc label{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+.svc label:has(input:checked){background:var(--tint);border-color:var(--ink)}
+.svc input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.svc small{display:block;color:var(--soft);font-size:13px;line-height:1.35}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.b{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:10px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:700;transition:background .15s,border-color .15s,transform .1s}
+.b:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.b:active{transform:translateY(1px)}
+.b.o{background:none;color:var(--ink)}
+.b.o:hover{background:var(--tint);color:var(--ink);border-color:var(--ink)}
+.b:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chips button{border:1px solid var(--line);background:var(--tint);border-radius:16px;padding:6px 12px;cursor:pointer;font-size:13px;min-height:36px}
+.note{font-size:13px;color:var(--soft);margin:8px 0 0}
+.quota{display:flex;gap:4px;align-items:center;font-size:13px;margin-top:8px}
+.quota i{width:12px;height:12px;border-radius:50%;background:var(--accent)}.quota i.u{background:var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stats div{background:var(--tint);border-radius:10px;padding:12px}
+.stats b{display:block;font-size:26px;letter-spacing:-.02em;line-height:1.1}
+.stats span{font-size:13px;color:var(--soft)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:13px;color:var(--soft);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.sel td{background:var(--tint)}
+tbody tr{cursor:pointer}
+.pill{font-size:12px;padding:2px 8px;border-radius:10px;font-weight:600}
+.p-r{background:#dff3e4;color:#1d5b2c}.p-d{background:#fff1cc;color:#6b4c00}.p-q{background:#fde0db;color:#7a2413}
+.log{list-style:none;margin:0;padding:0;font-size:13px;max-height:220px;overflow:auto}
+.log li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+.log time{color:var(--soft);flex:none;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+<div><h1>Wallet card simulator</h1><p>Choose what the card offers, run the counter, send a message, and watch both phones react. Tap a card to open its back.</p></div>
+<div class="seg" id="presets" role="group" aria-label="Business type"></div>
+</header>
+<main class="stage">
+<section class="counter" aria-label="Customer phones">
+<div class="ptabs" role="group" aria-label="Phone"><button data-p="ios" aria-pressed="true">iPhone</button><button data-p="and" aria-pressed="false">Android</button></div>
+<div class="phones">
+<div class="pw" id="pw-ios"><div class="phone"><div class="scr ios" id="ios"></div></div><span>iPhone, Apple Wallet</span></div>
+<div class="pw" id="pw-and"><div class="phone andp"><div class="scr and" id="and"></div></div><span>Android, Google Wallet</span></div>
+</div>
+</section>
+<section class="desk" aria-label="Business dashboard">
+<div class="dt" role="tablist">
+<button role="tab" data-t="setup" aria-selected="true">Card setup</button>
+<button role="tab" data-t="counter" aria-selected="false">Counter</button>
+<button role="tab" data-t="msg" aria-selected="false">Messages</button>
+<button role="tab" data-t="over" aria-selected="false">Overview</button>
+</div>
+<div id="tab-setup">
+<div class="card"><h2>Brand</h2>
+<div class="g2">
+<div class="fld"><label for="f-name">Business name</label><input id="f-name"></div>
+<div class="fld"><label for="f-prog">Card name</label><input id="f-prog"></div>
+<div class="fld"><label for="f-rew">Reward</label><input id="f-rew"></div>
+<div class="fld"><label for="f-need">Stamps for a reward</label><select id="f-need"></select></div>
+</div>
+<h3>Card colour</h3><div class="sw" id="sw"></div>
+</div>
+<div class="card"><h2>Services on this card</h2><div id="svcs"></div>
+<p class="note">Stamp card and points card are either-or. Everything else can be mixed.</p></div>
+</div>
+<div id="tab-counter" hidden>
+<div class="card"><h2>At the counter</h2>
+<div class="fld" style="max-width:320px"><label for="f-cust">Customer</label><select id="f-cust"></select></div>
+<div class="btns" style="margin-top:12px" id="cbtns"></div>
+<p class="note" id="cnote"></p></div>
+<div class="card"><h2>Moments</h2>
+<div class="btns" id="mbtns"></div>
+<p class="note">Join flow shows what a new customer sees after scanning the QR code or tapping the NFC sticker. The web card is what a phone with no wallet app gets.</p></div>
+</div>
+<div id="tab-msg" hidden>
+<div class="card"><h2>Send a message to the card</h2>
+<div class="chips" id="tpl"></div>
+<div class="fld"><label for="f-msg">Message</label><textarea id="f-msg" maxlength="140"></textarea></div>
+<div class="btns" style="margin-top:10px"><button class="b" id="send1">Send to this customer</button><button class="b o" id="sendall">Send to all cardholders</button></div>
+<div class="quota" id="quota"></div>
+<p class="note">On iPhone the message arrives as a change to the card, so it shows on the lock screen. Google allows 3 notifications per card in 24 hours; after that the card still updates, quietly.</p></div>
+</div>
+<div id="tab-over" hidden>
+<div class="card"><h2 id="ovh">This month</h2><div class="stats" id="stats"></div><p class="note">Sample business and customers. Numbers move as you use the counter.</p></div>
+<div class="card"><h2>Customers</h2><div class="scroll"><table><thead><tr><th>Name</th><th id="thc">Stamps</th><th>Last visit</th><th>Status</th></tr></thead><tbody id="ctab"></tbody></table></div></div>
+<div class="card"><h2>Activity</h2><ul class="log" id="log"></ul></div>
+</div>
+</section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PRE={
+ nails:{label:'Nail studio',name:'Polish & Co.',prog:'Polish Club',color:'#a8325e',reward:'Free gel manicure',need:6,addr:'14 Sample Rd, Chaguanas',hours:'Tue to Sat, 9am to 6pm',svc:['stamps','welcome','referral','birthday','rebook','info','review','winback'],event:'Nail art masterclass, Sat 10am',coupon:'20% off a pedicure, ends Sunday'},
+ hair:{label:'Hair salon',name:'Crown Room Salon',prog:'Crown Rewards',color:'#1f5a51',reward:'Free wash and blow-dry',need:5,addr:'3 Sample Ave, St Augustine',hours:'Mon to Sat, 8am to 7pm',svc:['stamps','tiers','package','birthday','rebook','info','winback','coupon','appt'],event:'Curl care clinic, Thu 6pm',coupon:'Free deep condition with any colour'},
+ cafe:{label:'Coffee lounge',name:'Desk & Bean Lounge',prog:'Bean Card',color:'#4a2c1a',reward:'Free coffee of your choice',need:9,addr:'Sample Plaza, Port of Spain',hours:'Mon to Fri, 7am to 7pm',svc:['stamps','membership','event','info','location','partner','welcome','winback'],event:'Founders breakfast, Fri 8am',coupon:'Pastry half price before 9am'}};
+const SV=[['Rewards',[['stamps','Stamp card','Buy a set number, get one free'],['points','Points card','1 point per TT$1, reward at 500'],['tiers','Tiers','Silver and Gold levels'],['welcome','Welcome reward','First stamp free on joining'],['birthday','Birthday treat','A gift in their birthday month'],['referral','Referral code','Both get a bonus stamp'],['streak','Streak bonus','Double stamp if back within 21 days'],['winback','Win-back offer','A nudge after 60 days away']]],
+ ['Money and offers',[['package','Prepaid package','Sessions left shown on the card'],['credit','Store credit','Balance shown on the card'],['coupon','Coupon','A one-off offer pass'],['membership','Membership','Plan and expiry on the card'],['partner','Partner perk','A discount next door']]],
+ ['Messages',[['rebook','Rebooking reminder','Nudge when they are due back'],['appt','Appointment-day prompt','Card surfaces on the day'],['location','Near-the-shop prompt','Card appears when nearby (iPhone)'],['review','Review request','Ask after each visit'],['info','Back-of-card info','Hours, WhatsApp, booking link']]],
+ ['Access',[['event','Event ticket','A workshop or launch pass']]]];
+const COLORS=['#a8325e','#1f5a51','#4a2c1a','#1d3c78','#c4512a','#111111','#e8c9a8','#6b4fa0'];
+const base=()=>[{n:'Aaliyah Mohammed',s:3,p:340,tier:'Gold',last:12,pk:4,credit:50,since:'Mar 2026',bday:false},{n:'Keisha Baptiste',s:5,p:470,tier:'Gold',last:24,pk:2,credit:0,since:'Jan 2026',bday:true},{n:'Ria Ramdass',s:1,p:120,tier:'Silver',last:64,pk:6,credit:0,since:'Aug 2026',bday:false},{n:'Shanice Charles',s:0,p:60,tier:'Silver',last:3,pk:5,credit:20,since:'Nov 2026',bday:false},{n:'Daniel Ali',s:2,p:210,tier:'Silver',last:45,pk:3,credit:0,since:'May 2026',bday:false}];
+let S={pre:'nails',b:{},on:new Set(),cs:base(),ci:0,ios:{v:'wallet',front:'main',sheet:null},and:{v:'wallet',front:'main',det:false},quota:{},hist:[],log:[],tab:'setup',phone:'ios',stat:{joins:0,visits:0,red:0,msgs:0}};
+const on=k=>S.on.has(k), C=()=>S.cs[S.ci], first=()=>C().n.split(' ')[0];
+const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+const fg=h=>lum(h)>.62?'#1b1917':'#ffffff';
+const shade=(h,a)=>{const n=parseInt(h.slice(1),16),f=c=>Math.max(0,Math.min(255,Math.round(c*(1+a))));return'#'+[n>>16,n>>8&255,n&255].map(c=>f(c).toString(16).padStart(2,'0')).join('')};
+const now=()=>{const d=new Date();return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0')};
+const initials=n=>n.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+function qr(seed,px){let s=seed*7919+13;const r=()=>(s=s*16807%2147483647)/2147483647;const N=21,u=px/N;let o='';const fin=(x,y)=>x<7&&y<7||x>N-8&&y<7||x<7&&y>N-8;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v;if(fin(x,y)){const fx=x<7?x:x-(N-7),fy=y<7?y:y-(N-7);v=fx==0||fx==6||fy==0||fy==6||(fx>1&&fx<5&&fy>1&&fy<5)}else v=r()>.5;if(v)o+=`<rect x="${(x*u).toFixed(2)}" y="${(y*u).toFixed(2)}" width="${(u+.3).toFixed(2)}" height="${(u+.3).toFixed(2)}"/>`}
+ return`<svg width="${px}" height="${px}" viewBox="0 0 ${px} ${px}" fill="#000" aria-label="QR code">${o}</svg>`}
+const check='<svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 7.5l2.6 2.6L11 4.5" fill="none" stroke="VAR" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const dueTxt=c=>{const d=21-c.last;return d<=0?'Now':'In '+d+' days'};
+function front(c){const B=S.b,f=[];
+ if(on('stamps'))f.push(['Reward',c.s>=B.need?'Ready now':B.reward]);else f.push(['Next reward',(500-c.p%500)+' pts to go']);
+ if(on('tiers'))f.push(['Tier',c.tier]);if(on('package'))f.push(['Package',c.pk+' of 6 left']);if(on('credit'))f.push(['Credit','TT$'+c.credit]);
+ if(on('membership'))f.push(['Member until','31 Jan 2027']);if(on('rebook'))f.push(['Due back',dueTxt(c)]);return f.slice(0,4)}
+function back(c){const B=S.b,f=[['Member',c.n],['Member since',c.since]];
+ if(on('stamps'))f.push(['How it works','Collect '+B.need+' stamps, get '+B.reward.toLowerCase().replace(/^free /,'a free ')+'.']);else f.push(['How it works','Earn 1 point per TT$1. 500 points gets '+B.reward.toLowerCase().replace(/^free /,'a free ')+'.']);
+ if(on('welcome'))f.push(['Welcome gift','Your first stamp is on us']);if(on('referral'))f.push(['Your referral code',initials(c.n)+'-'+(c.n.length*7)+'  (you and a friend both get a stamp)']);
+ if(on('birthday'))f.push(['Birthday treat','A gift waits for you in your birthday month']);if(on('streak'))f.push(['Streak bonus','Come back within 21 days for a double stamp']);
+ if(on('partner'))f.push(['Partner perk','10% off at the shop next door with this card']);if(on('membership'))f.push(['Plan','Hot desk, 10 days a month']);
+ if(on('info'))f.push(['Address',B.addr],['Hours',B.hours],['WhatsApp','(868) 555-0142'],['Book online','tap to open the booking page']);
+ if(on('review'))f.push(['Enjoyed your visit?','Leave us a Google review']);f.push(['Terms','One reward per visit. Not exchangeable for cash.']);return f}
+const tc=()=>fg(S.b.color);
+function stripHTML(c,big){const B=S.b,t=tc();if(on('points')){const pct=(c.p%500)/5;return`<div class="pts" style="color:${t}"><b>${c.p}</b>points<div class="bar"><i style="width:${pct}%"></i></div></div>`}
+ let o='';for(let i=0;i<B.need;i++){const last=i==B.need-1,onn=i<c.s;o+=`<div class="st ${onn?'on':''} ${last&&!onn?'free':''}" style="color:${t}">${last&&!onn?'FREE':''}${check.replace('VAR',S.b.color)}</div>`}return o}
+function applePass(c){const B=S.b,t=tc(),ready=on('stamps')&&c.s>=B.need;const hv=on('stamps')?[ 'Stamps',c.s+'/'+B.need]:['Points',c.p];
+ return`<div class="pass ${ready?'ready':''}" data-a="flip" style="background:${B.color};color:${t}">
+ <div class="ph"><div class="logo" style="background:${t};color:${B.color}">${esc(initials(B.name))}</div><div class="nm">${esc(B.name)}</div><div class="hf"><div class="lb">${hv[0]}</div><div class="vl">${hv[1]}</div></div></div>
+ <div class="strip" style="background:${shade(B.color,-.18)}">${stripHTML(c)}</div>
+ <div class="sec">${front(c).map(x=>`<div><div class="lb">${esc(x[0])}</div><div class="vl">${esc(x[1])}</div></div>`).join('')}</div>
+ <div class="qrb"><div class="q">${qr(S.ci+3,84)}</div><small>${esc(initials(c.n))}-${String(1000+S.ci*137).slice(-4)}</small></div>
+ <button class="more" data-a="flip" aria-label="Card details">i</button></div>`}
+function extraPass(kind){const B=S.b;return kind=='coupon'?`<div class="lb" style="opacity:.9">Coupon</div><div style="font-size:15px">${esc(B.coupon)}</div>`:`<div class="lb" style="opacity:.9">Event ticket</div><div style="font-size:15px">${esc(B.event)}</div>`}
+function iosWallet(){const c=C(),st=S.ios;let extras=[];if(on('coupon'))extras.push('coupon');if(on('event'))extras.push('ticket');
+ let main;if(st.front=='main')main=applePass(c);else{const k=st.front;main=`<div class="pass ${k}" style="padding:16px;min-height:300px" data-a="flip">${extraPass(k=='coupon'?'coupon':'ticket')}<div class="qrb" style="margin-top:40px"><div class="q">${qr(k.length+S.ci,110)}</div><small>Show at the counter</small></div></div>`}
+ const peeks=(st.front=='main'?extras:['main',...extras.filter(e=>e!=st.front)]).map(k=>k=='main'?`<div class="peek" data-a="front" data-k="main" style="background:${S.b.color};color:${tc()}"><span>${esc(S.b.prog)}</span><span>${on('stamps')?C().s+'/'+S.b.need:C().p+' pts'}</span></div>`:`<div class="peek ${k}" data-a="front" data-k="${k}"><span>${k=='coupon'?'Coupon':'Event ticket'}</span><span>${esc(S.b.name)}</span></div>`).join('');
+ return`<div class="wt"><b>Wallet</b><i><span class="dot">+</span><span class="dot">&middot;&middot;&middot;</span></i></div>
+ <div class="ghost" style="background:#c9c9cf"></div><div class="ghost" style="background:#8e8e93;margin-bottom:-140px"></div>${main}${peeks}
+ <p style="text-align:center;font-size:12px;color:#8e8e93;margin:16px">Tap the card for details</p>`}
+function iosSheet(){const c=C();return`<div class="sheet"><button class="close" data-a="close">Done</button><h3>${esc(S.b.prog)}</h3><div style="font-size:13px;color:#6c6c70">${esc(S.b.name)}, updated just now</div>
+ <div class="grp"><div class="row"><span style="color:#111">Automatic updates</span><span class="tog"></span></div><div class="row"><span style="color:#111">Allow notifications</span><span class="tog"></span></div>${on('location')?'<div class="row"><span style="color:#111">Suggest on Lock Screen</span><span class="tog"></span></div>':''}</div>
+ <div class="grp">${back(c).map(x=>`<div class="row st2"><span>${esc(x[0])}</span><span>${esc(x[1])}</span></div>`).join('')}</div>
+ <div class="grp"><div class="row" style="justify-content:center;color:#ff3b30">Remove pass</div></div></div>`}
+function joinPage(os){const B=S.b;return`<div class="web"><div class="url">join.${esc(B.name.toLowerCase().replace(/[^a-z]/g,''))}.example</div><div class="jp">
+ <div class="logo" style="background:${B.color};color:${tc()};width:44px;height:44px;font-size:16px">${esc(initials(B.name))}</div>
+ <h4>Join ${esc(B.prog)}</h4><div>${on('stamps')?'Collect '+B.need+' stamps and get '+esc(B.reward.toLowerCase())+'.':'Earn points on every visit.'}${on('welcome')?' Your first stamp is free today.':''}</div>
+ <label>Your name</label><div class="f">${esc(C().n)}</div><label>WhatsApp number</label><div class="f">(868) 555-0199</div>
+ <div style="margin-top:10px;font-size:12px;color:#555">&#9745; Send me card updates and reminders</div>
+ <button class="blk" data-a="add">${os=='ios'?'<span style="font-size:16px">&#9635;</span> Add to Apple Wallet':'<span style="font-size:16px">&#9635;</span> Add to Google Wallet'}</button>
+ <button class="lnk" data-a="webcard">Keep my card in this browser instead</button></div></div>`}
+function webCard(os){const c=C(),B=S.b;return`<div class="web"><div class="url">card.${esc(B.name.toLowerCase().replace(/[^a-z]/g,''))}.example/a9F2k</div><div class="jp">
+ <div style="background:${B.color};color:${tc()};border-radius:16px;padding:16px"><div style="font-weight:700">${esc(B.prog)}</div><div style="font-size:12px;opacity:.85">${esc(c.n)}</div><div class="strip" style="height:auto;padding:14px 0">${stripHTML(c)}</div><div style="font-size:13px">${on('stamps')?(B.need-c.s>0?(B.need-c.s)+' more to go. '+esc(B.reward)+'.':'Your reward is ready.'):c.p+' points'}</div></div>
+ <div style="text-align:center;margin:14px 0">${qr(S.ci+9,100)}</div>
+ <div style="font-size:12px;color:#555;text-align:center">No wallet app needed. Add this page to your Home Screen to keep it handy. Reminders come by WhatsApp.</div>
+ <button class="lnk" data-a="home">Back to ${os=='ios'?'Wallet':'Google Wallet'}</button></div></div>`}
+function googlePass(c){const B=S.b,t=tc();const ff=front(c);const hv=on('stamps')?['Stamps',c.s+' of '+B.need]:['Points',c.p];
+ return`<div class="gp" data-a="det" style="background:${B.color};color:${t}"><div class="gh"><div class="logo" style="background:${t};color:${B.color};width:28px;height:28px;font-size:12px">${esc(initials(B.name))}</div>${esc(B.name)}</div>
+ <div class="gn">${esc(B.prog)}</div>${on('tiers')?`<span class="tier">${esc(c.tier)} member</span>`:''}
+ <div class="gf"><div><div class="lb">${hv[0]}</div><div class="vl" style="font-size:18px">${hv[1]}</div></div>${ff.map(x=>`<div><div class="lb">${esc(x[0])}</div><div class="vl">${esc(x[1])}</div></div>`).join('')}</div>
+ ${on('stamps')?`<div class="strip" style="height:auto;padding:4px 16px 12px;justify-content:flex-start">${stripHTML(c)}</div>`:''}
+ <div class="gq">${qr(S.ci+5,96)}<span>${esc(initials(c.n))}-${String(1000+S.ci*137).slice(-4)}</span></div></div>`}
+function andWallet(){const c=C(),st=S.and;let x='';if(on('coupon'))x+=`<div class="gpk coupon" data-a="none"><span>Offer</span><span>${esc(S.b.coupon)}</span></div>`;if(on('event'))x+=`<div class="gpk ticket" data-a="none"><span>Event</span><span>${esc(S.b.event)}</span></div>`;
+ return`<div class="gt"><span>Wallet</span><span class="av">${esc(initials(c.n)[0])}</span></div>${googlePass(c)}${x}
+ <div class="gd"><h5>Pass details ${st.det?'':'<span style="color:#1a73e8;font-size:12px">(tap the pass)</span>'}</h5>${st.det?back(c).map(r=>`<div class="row st2"><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join(''):''}</div>`}
+const sbar=os=>os=='ios'?`<div class="sb"><span>9:41</span><span class="island"></span><span class="sbi">&#9679;&#9679;&#9679; &#9646;</span></div>`:`<div class="sb" style="padding:0 20px;font-weight:500;font-size:13px"><span>9:41</span><span class="cam"></span><span class="sbi">&#9650; &#9646;</span></div>`;
+function renderPhone(os){const el=$('#'+os),st=S[os];let body;
+ if(st.v=='join')body=joinPage(os);else if(st.v=='web')body=webCard(os);else body=os=='ios'?iosWallet():andWallet();
+ let over='';if(os=='ios'&&st.sheet=='back')over=iosSheet();if(os=='ios'&&st.sheet=='add')over=`<div class="sheet"><div class="addh"><button data-a="cancel">Cancel</button><span>${esc(S.b.prog)}</span><button data-a="confirm">Add</button></div>${applePass(C())}</div>`;
+ if(st.sheet=='lock')over=os=='ios'?`<div class="lock"><div style="font-size:15px">Wednesday, 9 December</div><div class="clock">9:41</div><div class="tile" data-a="unlock"><div class="logo" style="background:${S.b.color};color:${tc()}">${esc(initials(S.b.name))}</div><div><b>${esc(S.b.prog)}</b><br>${esc(st.lockMsg)}</div></div></div>`:'';
+ const sc=el.querySelector('.view')?.scrollTop||0;
+ el.innerHTML=sbar(os)+`<div class="view">${body}</div>`+over+(os=='and'?'<div class="nav"></div>':'');el.querySelector('.view').scrollTop=sc}
+function render(){renderPhone('ios');renderPhone('and');renderDesk()}
+function banner(os,title,msg){const el=$('#'+os);const d=document.createElement('div');d.className='ban';
+ d.innerHTML=os=='ios'?`<div class="bi" style="background:#111"><svg width="20" height="16" viewBox="0 0 20 16"><rect width="20" height="4" rx="1" fill="#ff9f0a"/><rect y="5" width="20" height="4" rx="1" fill="#30d158"/><rect y="10" width="20" height="6" rx="1" fill="#0a84ff"/></svg></div><div style="flex:1"><div class="meta"><span>WALLET</span><span>now</span></div><b>${esc(title)}</b>${esc(msg)}</div>`
+ :`<div class="bi" style="background:${S.b.color};color:${tc()}">${esc(initials(S.b.name)[0])}</div><div style="flex:1"><div class="meta"><span>Google Wallet &middot; now</span></div><b>${esc(title)}</b>${esc(msg)}</div>`;
+ el.appendChild(d);S['last_'+os]={t:Date.now(),title,msg};setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),400)},4200)}
+function log(t){S.log.unshift([now(),t]);S.log=S.log.slice(0,30)}
+function qleft(){return 3-(S.quota[S.ci]||0)}
+function notify(msg,{title=S.b.name,quiet=false}={}){
+ if(S.ios.v=='wallet'&&!S.ios.sheet)banner('ios',title,msg);
+ if(S.and.v=='wallet'){if(qleft()>0){S.quota[S.ci]=(S.quota[S.ci]||0)+1;banner('and',title,msg)}else log('Google limit reached for '+C().n+': card updated quietly on Android')}
+ log(title+': '+msg)}
+function act(k){const c=C(),B=S.b;S.hist.push(JSON.stringify(c));
+ if(k=='stamp'){if(on('points')){c.p+=120;c.last=0;S.stat.visits++;render();notify('Visit recorded: +120 points. You now have '+c.p+'.')}else{if(c.s>=B.need){S.hist.pop();log('Card is full: redeem first');renderDesk();return}
+  const inc=on('streak')&&c.last<=21?2:1;c.s=Math.min(B.need,c.s+inc);c.last=0;S.stat.visits++;render();
+  notify(c.s>=B.need?'Your reward is ready: '+B.reward+'.':(inc==2?'Streak bonus! ':'')+'You now have '+c.s+' of '+B.need+' stamps.');}
+  if(on('review'))setTimeout(()=>notify('Thanks for coming in today. Got a minute for a quick review?'),5200)}
+ else if(k=='redeem'){if(on('points')){if(c.p<500){S.hist.pop();log('Not enough points to redeem');renderDesk();return}c.p-=500}else{if(c.s<B.need){S.hist.pop();log('Reward not ready yet');renderDesk();return}c.s=0}S.stat.red++;render();notify('Enjoy your '+B.reward.toLowerCase().replace(/^free /,'')+'! Your new card starts now.')}
+ else if(k=='pkg'){if(c.pk<1){S.hist.pop();return}c.pk--;render();notify('Session used. '+c.pk+' of 6 left on your package.')}
+ else if(k=='credit'){c.credit+=50;render();notify('TT$50 credit added. Balance: TT$'+c.credit+'.')}}
+function undo(){const h=S.hist.pop();if(!h)return;S.cs[S.ci]=JSON.parse(h);log('Last action undone for '+C().n+' (no notification sent)');render()}
+function tpls(){const f=first(),B=S.b,t=[];if(on('rebook'))t.push(['Rebook','Hi '+f+', it has been 3 weeks. Want your usual slot this week? Tap to book.']);
+ if(on('birthday'))t.push(['Birthday','Happy birthday '+f+'! Your treat is waiting at '+B.name+' this month.']);t.push(['Quiet day','Tuesday only: book today and get a bonus stamp.']);
+ if(on('winback'))t.push(['Win-back','We miss you, '+f+'. Come back this month for 2 stamps on your next visit.']);if(on('event'))t.push(['Event',B.event+'. Your ticket is in your Wallet.']);
+ if(on('membership'))t.push(['Renewal','Your plan renews on 31 Jan. Reply on WhatsApp to change it.']);return t}
+function renderDesk(){const c=C(),B=S.b;
+ $('#f-cust').innerHTML=S.cs.map((x,i)=>`<option value="${i}" ${i==S.ci?'selected':''}>${esc(x.n)}</option>`).join('');
+ const cb=[['stamp',on('points')?'Record a TT$120 visit':'Add a stamp'],['redeem','Redeem reward']];if(on('package'))cb.push(['pkg','Use a package session']);if(on('credit'))cb.push(['credit','Add TT$50 credit']);
+ $('#cbtns').innerHTML=cb.map(x=>`<button class="b ${x[0]=='stamp'?'':'o'}" data-c="${x[0]}">${x[1]}</button>`).join('')+`<button class="b o" data-c="undo" ${S.hist.length?'':'disabled'}>Undo last</button>`;
+ $('#cnote').textContent=c.n+': '+(on('points')?c.p+' points':c.s+' of '+B.need+' stamps')+', last visit '+(c.last==0?'today':c.last+' days ago')+'.';
+ const mb=[['join','Customer joins'],['web','Phone with no wallet app']];if(on('location'))mb.push(['walk','Walk past the shop']);if(on('appt'))mb.push(['appt','Appointment day']);if(on('birthday'))mb.push(['bday','Birthday month']);
+ $('#mbtns').innerHTML=mb.map(x=>`<button class="b o" data-m="${x[0]}">${x[1]}</button>`).join('');
+ $('#tpl').innerHTML=tpls().map((x,i)=>`<button data-tp="${i}">${x[0]}</button>`).join('');
+ const q=qleft();$('#quota').innerHTML='Google alerts left today for '+esc(first())+': '+[0,1,2].map(i=>`<i class="${i<q?'':'u'}"></i>`).join('')+' '+q+' of 3';
+ const tot=148+S.stat.joins;$('#stats').innerHTML=[[tot,'Cardholders'],[312+S.stat.visits,'Visits this month'],[27+S.stat.red,'Rewards redeemed'],[18,'Came back after a reminder'],[S.cs.filter(x=>x.last>=60).length+9,'Gone quiet (60+ days)']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ $('#thc').textContent=on('points')?'Points':'Stamps';
+ $('#ctab').innerHTML=S.cs.map((x,i)=>{const s=x.last>=60?['Gone quiet','q']:x.last>=21?['Due back','d']:['Regular','r'];return`<tr data-i="${i}" class="${i==S.ci?'sel':''}"><td>${esc(x.n)}</td><td class="n">${on('points')?x.p:x.s+'/'+B.need}</td><td>${x.last==0?'Today':x.last+' days ago'}</td><td><span class="pill p-${s[1]}">${s[0]}</span></td></tr>`}).join('');
+ $('#log').innerHTML=S.log.length?S.log.map(l=>`<li><time>${l[0]}</time><span>${esc(l[1])}</span></li>`).join(''):'<li>Nothing yet. Stamp a customer or send a message.</li>';
+ $('#svcs').innerHTML=SV.map(g=>`<h3>${g[0]}</h3><div class="svc">${g[1].map(s=>`<label><input type="checkbox" data-s="${s[0]}" ${on(s[0])?'checked':''}><span>${s[1]}<small>${s[2]}</small></span></label>`).join('')}</div>`).join('');
+ $('#sw').innerHTML=COLORS.map(h=>`<button style="background:${h}" aria-label="Colour ${h}" aria-pressed="${h==B.color}" data-col="${h}"></button>`).join('');
+ $('#presets').innerHTML=Object.entries(PRE).map(([k,p])=>`<button data-pre="${k}" aria-pressed="${k==S.pre}">${p.label}</button>`).join('')}
+function loadPre(k){const p=PRE[k];S.pre=k;S.b={...p};S.on=new Set(p.svc);S.cs=base();S.ci=0;S.hist=[];S.quota={};S.ios={v:'wallet',front:'main',sheet:null};S.and={v:'wallet',front:'main',det:false};
+ $('#f-name').value=p.name;$('#f-prog').value=p.prog;$('#f-rew').value=p.reward;$('#f-need').innerHTML=[5,6,7,8,9,10].map(n=>`<option ${n==p.need?'selected':''}>${n}</option>`).join('');$('#f-msg').value='';render()}
+function phoneClick(os,e){const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,st=S[os];
+ if(a=='flip'){if(os=='ios'){st.sheet='back'}}else if(a=='close'||a=='cancel'){st.sheet=null}
+ else if(a=='front'){st.front=t.dataset.k=='main'?'main':t.dataset.k}
+ else if(a=='det'){st.det=!st.det}
+ else if(a=='add'){if(os=='ios'){st.sheet='add'}else{st.v='wallet';finishJoin(os);const s=document.createElement('div');s.className='snack';s.textContent='Pass saved to Google Wallet';$('#and').appendChild(s);setTimeout(()=>s.remove(),2600);return}}
+ else if(a=='confirm'){st.sheet=null;st.v='wallet';finishJoin(os);return}
+ else if(a=='webcard'){st.v='web';log(C().n+' kept the card in the browser')}
+ else if(a=='home'){st.v='wallet'}
+ else if(a=='unlock'){st.sheet='back'}
+ renderPhone(os)}
+function finishJoin(os){const c=C();if(!S['joined_'+os]){S['joined_'+os]=1;S.stat.joins++}renderPhone(os);renderDesk();
+ setTimeout(()=>{if(os=='ios')banner('ios',S.b.name,on('welcome')?'Welcome to '+S.b.prog+'. Your first stamp is on us.':'Welcome to '+S.b.prog+'. Show this card at the counter.');else if(qleft()>0){S.quota[S.ci]=(S.quota[S.ci]||0)+1;banner('and',S.b.name,on('welcome')?'Welcome! Your first stamp is on us.':'Welcome to '+S.b.prog+'.');renderDesk()}},700);log(c.n+' added the card on '+(os=='ios'?'iPhone':'Android'))}
+function moment(m){const c=C();
+ if(m=='join'){if(on('welcome')&&on('stamps'))c.s=Math.max(c.s,0);c.s=on('welcome')?1:0;c.p=0;['ios','and'].forEach(o=>{S[o].v='join';S[o].sheet=null;S['joined_'+o]=0});log('Join flow started for '+c.n);render()}
+ else if(m=='web'){S.ios.v='web';S.and.v='web';S.ios.sheet=null;log('Showing the web card a no-wallet phone gets');render()}
+ else if(m=='walk'){S.ios.sheet='lock';S.ios.lockMsg='You are near '+S.b.name+'. Tap to show your card.';renderPhone('ios');log('Near-the-shop prompt shown on iPhone lock screen (Google: no equivalent shown here)')}
+ else if(m=='appt'){S.ios.sheet='lock';S.ios.lockMsg='Your appointment is today at 2:30pm.';renderPhone('ios');if(S.and.v=='wallet'&&qleft()>0){S.quota[S.ci]=(S.quota[S.ci]||0)+1;banner('and',S.b.name,'Your appointment is today at 2:30pm.')}log('Appointment-day prompt for '+c.n);renderDesk()}
+ else if(m=='bday'){notify('Happy birthday '+first()+'! Your treat is waiting this month.');renderDesk()}}
+$('#ios').addEventListener('click',e=>phoneClick('ios',e));$('#and').addEventListener('click',e=>phoneClick('and',e));
+document.addEventListener('click',e=>{const t=e.target.closest('button,tr');if(!t)return;const d=t.dataset;
+ if(d.pre){loadPre(d.pre);return}if(d.col){S.b.color=d.col;render();return}
+ if(d.c){d.c=='undo'?undo():act(d.c);renderDesk();return}if(d.m){moment(d.m);return}
+ if(d.tp){$('#f-msg').value=tpls()[d.tp][1];return}
+ if(d.i!==undefined&&t.tagName=='TR'){S.ci=+d.i;S.hist=[];render();return}
+ if(d.t){S.tab=d.t;document.querySelectorAll('.dt button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==d.t));['setup','counter','msg','over'].forEach(x=>$('#tab-'+x).hidden=x!=d.t);return}
+ if(d.p){S.phone=d.p;document.querySelectorAll('.ptabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==d.p));$('#pw-ios').hidden=d.p!='ios';$('#pw-and').hidden=d.p!='and';const l=S['last_'+d.p];if(l&&Date.now()-l.t<9000)banner(d.p,l.title,l.msg);return}});
+$('#send1').addEventListener('click',()=>{const m=$('#f-msg').value.trim();if(!m)return;S.stat.msgs++;notify(m);renderDesk()});
+$('#sendall').addEventListener('click',()=>{const m=$('#f-msg').value.trim();if(!m)return;S.stat.msgs++;notify(m);log('Also sent to '+(147+S.stat.joins)+' other cardholders');renderDesk()});
+$('#svcs').addEventListener('change',e=>{const k=e.target.dataset.s;if(!k)return;if(e.target.checked){S.on.add(k);if(k=='stamps')S.on.delete('points');if(k=='points')S.on.delete('stamps')}else{S.on.delete(k);if(k=='stamps')S.on.add('points');if(k=='points')S.on.add('stamps')}if(!on('coupon')&&S.ios.front=='coupon'||!on('event')&&S.ios.front=='ticket')S.ios.front='main';render()});
+$('#f-cust').addEventListener('change',e=>{S.ci=+e.target.value;S.hist=[];render()});
+[['#f-name','name'],['#f-prog','prog'],['#f-rew','reward']].forEach(([id,k])=>$(id).addEventListener('input',e=>{S.b[k]=e.target.value||' ';renderPhone('ios');renderPhone('and')}));
+$('#f-need').addEventListener('change',e=>{S.b.need=+e.target.value;S.cs.forEach(c=>c.s=Math.min(c.s,S.b.need));render()});
+if(matchMedia('(max-width:719px)').matches)$('#pw-and').hidden=true;
+loadPre('nails');
+setTimeout(()=>{banner('ios','Polish & Co.','You now have 3 of 6 stamps.');if(qleft()>0){S.quota[0]=1;banner('and','Polish & Co.','You now have 3 of 6 stamps.');renderDesk()}},900);
+}
+</script>
+</body>
+</html>
