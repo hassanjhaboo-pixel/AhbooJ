@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "firecrawl-build": {
+      "commit": "f23a7803fe4c7443b1434753063ee6e83be20165",
+      "computedHash": "fb5196c2140986eaa6f6f6853fbcc5c59aec89a6e9dc6c235aefa3d0c6379348",
+      "skillPath": "skills/build/firecrawl-build/SKILL.md",
+      "source": "firecrawl/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
