@@ -1,0 +1,33 @@
+# Build plan
+
+Seven steps. Each one ships something usable on its own, and Apple and Google
+Wallet come last because they need paid developer accounts and rest on everything before them.
+
+| Step | What it adds | Status |
+|---|---|---|
+| 1. Foundations | Database tables, the card rules (stamps, halfway reward, levels), server-only data access | Done |
+| 2. Join and web card | `/j/<business>` join page, `/c/<token>` card with QR, share link, business info | Done |
+| 3. Counter | Staff PIN login, camera scan of the card QR, stamp, redeem, undo, find by phone, staff notes, referral and surprise stamps | Next |
+| 4. Owner dashboard | Due back and gone quiet lists, card setup (colours, rewards, perks), contrast check on colours | |
+| 5. Messages | Rebook, aftercare and win-back messages, sent as WhatsApp click-to-send from the counter | |
+| 6. Operator console | Clients, plans, trials, contractors and their 25% / 75% commission, leads, payments | |
+| 7. Apple and Google Wallet | Signed Apple passes and Google Wallet objects that update when the card changes | |
+
+## Decisions so far
+
+- **Own database, server only.** Every table is closed to Supabase's browser keys.
+  Pages read and write through server code with `DATABASE_URL`, so one place decides
+  who sees what.
+- **Card events, not a counter.** Each stamp, reward and undo is a row in `card_events`.
+  The `customer_state` view adds them up. Undo is a `void` row, so nothing is ever erased
+  and every change can be traced.
+- **Two codes per customer.** The card link holds a long secret token. The QR holds a
+  short scan code that only lets staff stamp, so a photo of someone's QR does not open their card.
+- **Joining with a number that already has a card does not reveal it.** The customer is
+  told to ask at the counter, where staff can resend the link (step 3).
+- **Owner-typed links are only shown if they are plain `https://` links.**
+
+## Still to decide
+
+- Owner and operator login (step 3): Supabase Auth or the app's own sessions.
+- Rate limiting on the join form before launch.

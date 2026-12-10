@@ -1,0 +1,27 @@
+'use server'
+
+import { redirect } from 'next/navigation'
+import { joinCustomer } from '@/lib/cards'
+
+export type JoinState = { error: string | null }
+
+export async function joinAction(_prev: JoinState, form: FormData): Promise<JoinState> {
+  const text = (key: string) => {
+    const v = form.get(key)
+    return typeof v === 'string' ? v : ''
+  }
+  if (text('consent') !== 'yes') {
+    return { error: 'Please tick the box so the business can message you about your card.' }
+  }
+  const result = await joinCustomer({
+    slug: text('slug'),
+    name: text('name'),
+    phone: text('phone'),
+    birthdayMonth: text('birthday_month') || undefined,
+    birthdayDay: text('birthday_day') || undefined,
+    consent: true,
+    ref: text('ref') || undefined,
+  })
+  if (!result.ok) return { error: result.error }
+  redirect(`/c/${result.token}`)
+}

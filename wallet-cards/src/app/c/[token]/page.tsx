@@ -1,0 +1,146 @@
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import QRCode from 'qrcode'
+import { getCard } from '@/lib/cards'
+import { levelOf, levelPerk, midReady, nextLine, rewardReady, stampBoxes } from '@/lib/ladder'
+
+type Props = { params: Promise<{ token: string }> }
+
+export const metadata: Metadata = {
+  title: 'Your card',
+  robots: { index: false, follow: false },
+}
+
+// Owners type these links in; only ever render plain https ones.
+const https = (u: string | null) => (u && /^https:\/\/[^\s"<>]+$/.test(u) ? u : null)
+
+const appUrl = () => (process.env.APP_URL ?? 'http://localhost:3000').replace(/\/$/, '')
+
+export default async function CardPage({ params }: Props) {
+  const { token } = await params
+  const card = await getCard(token)
+  if (!card) notFound()
+  const { business, program, customer, state } = card
+
+  const level = levelOf(program, state)
+  const perk = levelPerk(program, level)
+  const boxes = stampBoxes(program, state)
+  const ready = rewardReady(program, state)
+  const halfway = midReady(program, state)
+
+  // The QR holds only the short scan code, not the card link: a photo of the
+  // QR lets staff stamp the card, but does not open it for anyone else.
+  const qrSvg = await QRCode.toString(customer.scan_code, {
+    type: 'svg',
+    margin: 0,
+    errorCorrectionLevel: 'M',
+    color: { dark: '#000000', light: '#ffffff' },
+  })
+
+  const joinLink = `${appUrl()}/j/${business.slug}?ref=${customer.referral_code}`
+  const shareText = `I get rewards at ${business.name} with this card. Join here and we both get a bonus: ${joinLink}`
+  const shareHref = `https://wa.me/?text=${encodeURIComponent(shareText)}`
+  const businessWa = business.whatsapp ? `https://wa.me/${business.whatsapp.replace(/\D/g, '')}` : null
+  const booking = https(business.booking_url)
+  const logo = https(business.logo_url)
+  const firstName = customer.name.split(' ')[0]
+  // Up to 6 stamps sit on one row; more split over two even rows (7 at most per row).
+  const n = program.stamps_needed
+  const cols = n <= 6 ? n : Math.min(7, Math.ceil(n / 2))
+
+  return (
+    <main className="page">
+      <section
+        className="card"
+        aria-label={`${business.name} loyalty card`}
+        style={{
+          ['--card-bg' as string]: business.bg_color,
+          ['--card-fg' as string]: business.fg_color,
+          ['--card-label' as string]: business.label_color,
+        }}
+      >
+        <div className="card-head">
+          {logo && <img className="card-logo" src={logo} alt="" />}
+          <span className="card-business">{business.name}</span>
+        </div>
+
+        <div className="card-row">
+          <div>
+            <div className="card-label">Name</div>
+            <div className="card-value">{customer.name}</div>
+          </div>
+          {level && (
+            <div style={{ textAlign: 'right' }}>
+              <div className="card-label">Level</div>
+              <div className="card-value">{level}</div>
+            </div>
+          )}
+        </div>
+
+        <div>
+          <div className="card-label" style={{ marginBottom: 'var(--s2)' }}>
+            Stamps {Math.min(state.stamps, program.stamps_needed)} of {program.stamps_needed}
+          </div>
+          <div className="stamps" style={{ ['--cols' as string]: cols }}>
+            {boxes.map((b, i) => (
+              <span
+                key={i}
+                className={`stamp${b.filled ? ' filled' : ''}${b.mid ? ' mid' : ''}${b.last ? ' last' : ''}`}
+                aria-hidden="true"
+              >
+                {!b.filled && b.mid ? '½' : !b.filled && b.last ? '★' : ''}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <p className="next" aria-live="polite">{nextLine(program, state)}</p>
+        {perk && <p className="perk">{level} perk: {perk}</p>}
+
+        <div className="qr">
+          <div dangerouslySetInnerHTML={{ __html: qrSvg }} role="img" aria-label="Your scan code" />
+          <span className="qr-code">{customer.scan_code}</span>
+        </div>
+      </section>
+
+      {(ready || halfway) && (
+        <p className="muted">Show this screen at the counter and they will mark it as used.</p>
+      )}
+
+      <section className="panel">
+        <h2>Bring a friend</h2>
+        <p className="muted">
+          {program.referral_bonus > 0
+            ? `When a friend joins with your link and comes in, you both get ${program.referral_bonus} bonus stamp${program.referral_bonus === 1 ? '' : 's'}.`
+            : 'Send your friends the card so they can collect stamps too.'}
+        </p>
+        <a className="btn" href={shareHref} target="_blank" rel="noopener noreferrer">
+          Share on WhatsApp
+        </a>
+      </section>
+
+      <section className="panel">
+        <h2>Keep this card handy</h2>
+        <p className="muted">
+          On iPhone, tap Share then Add to Home Screen. On Android, tap the menu then Add to Home screen.
+        </p>
+      </section>
+
+      <section className="panel">
+        <h2>{business.name}</h2>
+        <dl>
+          {business.address && (<><dt>Address</dt><dd>{business.address}</dd></>)}
+          {business.hours && (<><dt>Hours</dt><dd>{business.hours}</dd></>)}
+          {businessWa && (<><dt>WhatsApp</dt><dd><a href={businessWa}>Message {business.name}</a></dd></>)}
+          {booking && (<><dt>Bookings</dt><dd><a href={booking}>Book a visit</a></dd></>)}
+          {business.instagram && (
+            <><dt>Instagram</dt><dd><a href={`https://instagram.com/${business.instagram.replace(/^@/, '')}`}>@{business.instagram.replace(/^@/, '')}</a></dd></>
+          )}
+        </dl>
+        <p className="muted small">
+          Thanks for coming in, {firstName}. From {program.signer}.
+        </p>
+      </section>
+    </main>
+  )
+}
