@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wallet Card Simulator</title>
-<meta name="claude:search" content="An interactive mock-up of a loyalty card in Apple Wallet and Google Wallet, shown on two phones beside a business owner's dashboard. Pick which services the card offers, stamp a customer, send a message and watch the cards change and the notification drop down. Works like a product demo or prototype of a digital stamp card.">
+<meta name="claude:search" content="An interactive mock-up of a loyalty card in Apple Wallet and Google Wallet, shown on two phones beside a business owner's dashboard. Pick which services the card offers, stamp a customer, send a message and watch the cards change and the notification drop down. Works like a product demo or prototype of a digital stamp card. A second view shows an operator console for someone running the card service for several salons, with client health, billing and campaign roll-outs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -13,6 +13,7 @@
    PICTURE the iPhone and Android, live, with Apple and Google style passes that flip, stack and receive banners
    COLOUR warm white page, charcoal counter band, one vermilion accent for page controls; cards take the business colour
    TYPE Manrope for the page, system San Francisco stack on the iPhone, Roboto on the Android
+   SECOND VIEW the operator console: clients, health, billing, campaigns, in the same calm table style
    LAYOUT laptop: phones left on the counter band, dashboard right; 720 to 1180: phones above, dashboard below; phone: one phone at a time */
 :root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#151311);--ink:light-dark(#1b1917,#f1ede7);--soft:light-dark(#5d5750,#b9b1a7);--line:light-dark(#e4dfd7,#34302b);--panel:light-dark(#ffffff,#1e1b18);--tint:light-dark(#f3efe8,#262220);--accent:#d9481f;--counter:#262220}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -99,6 +100,8 @@ h1{font-size:clamp(26px,3.2vw,34px);line-height:1.05;letter-spacing:-.02em;margi
 .lock{position:absolute;inset:0;z-index:8;background:linear-gradient(#3b4c66,#9a7f8f);color:#fff;text-align:center;padding-top:70px;animation:fade .3s}
 @keyframes fade{from{opacity:0}}
 .lock .clock{font-size:64px;font-weight:600;line-height:1}
+.lock .unl{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);border:0;background:rgba(255,255,255,.28);color:#fff;border-radius:16px;padding:8px 18px;cursor:pointer;font-size:13px}
+.vf.done::after{display:none}
 .lock .tile{margin:150px 12px 0;background:rgba(255,255,255,.85);color:#111;border-radius:18px;padding:10px;text-align:left;display:flex;gap:10px;align-items:center;cursor:pointer;font-size:13px}
 .web{background:#fff;min-height:100%}
 .url{margin:2px 12px 8px;background:#e9e9ee;border-radius:10px;padding:7px 10px;font-size:12px;text-align:center;color:#3a3a3c}
@@ -172,21 +175,59 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
 tr.sel td{background:var(--tint)}
 tbody tr{cursor:pointer}
-.pill{font-size:12px;padding:2px 8px;border-radius:10px;font-weight:600}
+.pill{white-space:nowrap;font-size:12px;padding:2px 8px;border-radius:10px;font-weight:600}
 .p-r{background:#dff3e4;color:#1d5b2c}.p-d{background:#fff1cc;color:#6b4c00}.p-q{background:#fde0db;color:#7a2413}
 .log{list-style:none;margin:0;padding:0;font-size:13px;max-height:220px;overflow:auto}
 .log li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
 .log time{color:var(--soft);flex:none;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.who{color:#d8d1c8;font-size:14px;margin:0;text-align:center;max-width:620px}
+.who b{color:#fff}
+.abar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.abar .addr{flex:1 1 240px;background:var(--tint);border-radius:20px;padding:9px 14px;font-size:14px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abar .addr b{color:var(--ink);font-weight:600}
+.abar select{font-size:16px;min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:0 10px}
+.pend{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:middle}
+.ask{border:2px solid var(--ink)}
+.scan{margin-top:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.vf{position:relative;width:118px;height:118px;border-radius:12px;background:#111;display:grid;place-items:center;overflow:hidden;flex:none}
+.vf::after{content:"";position:absolute;left:8px;right:8px;height:2px;background:var(--accent);top:10px;animation:scanl .9s ease-in-out infinite alternate}
+@keyframes scanl{to{top:106px}}
+.vf .q{background:#fff;padding:5px;border-radius:6px;line-height:0}
+.remember{margin-top:10px;padding:10px 12px;background:var(--tint);border-radius:10px;font-size:14px}
+.cnt{font-size:13px;color:var(--soft);text-align:right;margin-top:4px}
+.goto{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);border:0;border-radius:22px;padding:10px 18px;min-height:44px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}
+.goto:hover{background:var(--accent);color:#fff}
+.ops{max-width:1240px;margin:0 auto;padding:8px max(3vw,16px) 48px}
+.ogrid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:1000px){.ogrid{grid-template-columns:minmax(0,1fr)}}
+.alert{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.alert:last-child{border:0}
+.alert p{margin:0;flex:1 1 260px}
+.alert p small{display:block;color:var(--soft);font-size:13px}
+#otab td{white-space:normal;font-size:14px}
+@media(max-width:600px){.ot thead{display:none}.ot tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}.ot td,.ot td.n{border:0;padding:2px 0;text-align:left}.ot td:first-child{grid-column:1/-1}.ot td[data-l]::before{content:attr(data-l) ": ";color:var(--soft);font-size:13px}}
+.hb{display:grid;grid-template-columns:9em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px;margin:8px 0}
+.hb .tr{height:14px;background:var(--tint);border-radius:7px;overflow:hidden}.hb .tr i{display:block;height:100%;background:var(--ink)}
+.hb .tr i.lo{background:var(--accent)}
+.hb b{text-align:right;font-variant-numeric:tabular-nums}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:2px 12px;margin:8px 0 10px}
+.clist label{display:flex;gap:8px;align-items:center;min-height:40px;font-size:14px;cursor:pointer}
+.clist input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.kv:last-child{border:0}.kv span:first-child{color:var(--soft)}.kv span:last-child{text-align:right}
+.ban .wa{background:#25d366;color:#fff;font-weight:800;font-size:13px}
+.p-n{background:#e3e9f6;color:#1d3c78}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="top">
-<div><h1>Wallet card simulator</h1><p>Choose what the card offers, run the counter, send a message, and watch both phones react. Tap a card to open its back.</p></div>
-<div class="seg" id="presets" role="group" aria-label="Business type"></div>
+<div><h1 id="h1">Wallet card simulator</h1><p id="hp">Choose what the card offers, run the counter, send a message, and watch both phones react. Tap a card to open its back.</p></div>
+<div class="seg" id="views" role="group" aria-label="View"><button data-v="biz" aria-pressed="true">One business</button><button data-v="ops" aria-pressed="false">My clients</button></div>
 </header>
-<main class="stage">
+<main class="stage" id="biz">
 <section class="counter" aria-label="Customer phones">
+<p class="who" id="who"></p>
 <div class="ptabs" role="group" aria-label="Phone"><button data-p="ios" aria-pressed="true">iPhone</button><button data-p="and" aria-pressed="false">Android</button></div>
 <div class="phones">
 <div class="pw" id="pw-ios"><div class="phone"><div class="scr ios" id="ios"></div></div><span>iPhone, Apple Wallet</span></div>
@@ -194,10 +235,11 @@ tbody tr{cursor:pointer}
 </div>
 </section>
 <section class="desk" aria-label="Business dashboard">
+<div class="abar"><div class="addr" id="appurl"></div><button class="b o" id="backops" data-v="ops" hidden>All my clients</button><select id="f-biz" aria-label="Business"></select></div>
 <div class="dt" role="tablist">
 <button role="tab" data-t="setup" aria-selected="true">Card setup</button>
 <button role="tab" data-t="counter" aria-selected="false">Counter</button>
-<button role="tab" data-t="msg" aria-selected="false">Messages</button>
+<button role="tab" data-t="msg" aria-selected="false">Messages<span id="tpend"></span></button>
 <button role="tab" data-t="over" aria-selected="false">Overview</button>
 </div>
 <div id="tab-setup">
@@ -215,17 +257,20 @@ tbody tr{cursor:pointer}
 </div>
 <div id="tab-counter" hidden>
 <div class="card"><h2>At the counter</h2>
-<div class="fld" style="max-width:320px"><label for="f-cust">Customer</label><select id="f-cust"></select></div>
+<div class="btns"><button class="b" id="scanb">Scan their card</button></div>
+<div class="scan" id="scan" hidden></div>
+<div class="fld" style="max-width:320px;margin-top:12px"><label for="f-cust">Or pick by name</label><select id="f-cust"></select></div>
 <div class="btns" style="margin-top:12px" id="cbtns"></div>
-<p class="note" id="cnote"></p></div>
+<p class="note" id="cnote"></p><div id="remember"></div></div>
 <div class="card"><h2>Moments</h2>
 <div class="btns" id="mbtns"></div>
 <p class="note">Join flow shows what a new customer sees after scanning the QR code or tapping the NFC sticker. The web card is what a phone with no wallet app gets.</p></div>
 </div>
 <div id="tab-msg" hidden>
+<div id="askbox"></div>
 <div class="card"><h2>Send a message to the card</h2>
 <div class="chips" id="tpl"></div>
-<div class="fld"><label for="f-msg">Message</label><textarea id="f-msg" maxlength="140"></textarea></div>
+<div class="fld"><label for="f-msg">Message</label><textarea id="f-msg" maxlength="140"></textarea><div class="cnt" id="cnt">0 of 140</div></div>
 <div class="btns" style="margin-top:10px"><button class="b" id="send1">Send to this customer</button><button class="b o" id="sendall">Send to all cardholders</button></div>
 <div class="quota" id="quota"></div>
 <p class="note">On iPhone the message arrives as a change to the card, so it shows on the lock screen. Google allows 3 notifications per card in 24 hours; after that the card still updates, quietly.</p></div>
@@ -237,22 +282,58 @@ tbody tr{cursor:pointer}
 </div>
 </section>
 </main>
+<main class="ops" id="ops" hidden>
+<div class="card"><h2 id="oh"></h2><div class="stats" id="ostats"></div><p class="note">Five sample salon clients. Figures are made up to show the layout.</p></div>
+<div class="ogrid">
+<div>
+<div class="card"><h2>Needs you today</h2><div id="alerts"></div></div>
+<div class="card"><h2>Clients</h2><div class="scroll"><table class="ot"><thead><tr><th>Business</th><th>Plan</th><th>Cards</th><th>Visits (30 d)</th><th>Last scan</th><th>Billing</th><th>Status</th></tr></thead><tbody id="otab"></tbody></table></div><p class="note">Click a client to open their dashboard as they see it.</p></div>
+<div class="card"><h2>Activity across clients</h2><ul class="log" id="olog"></ul></div>
+</div>
+<div>
+<div class="card"><h2 id="rh"></h2><div id="bars"></div><p class="note">Share of customers who came back within 60 days. Fade Club is too new to count.</p></div>
+<div class="card"><h2>Roll out a campaign</h2>
+<div class="fld"><label for="f-camp">Campaign</label><select id="f-camp"></select></div>
+<p class="note" id="cprev"></p>
+<div class="clist" id="clist"></div>
+<button class="b" id="rollout">Send to owners for approval</button>
+<p class="note">Owners approve it in their own dashboard before any customer gets a message.</p></div>
+<div class="card"><h2>Platform</h2><div id="plat"></div></div>
+</div></div>
+</main>
+<button class="goto" id="goto" hidden></button>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PRE={
- nails:{label:'Nail studio',name:'Polish & Co.',prog:'Polish Club',color:'#a8325e',reward:'Free gel manicure',need:6,addr:'14 Sample Rd, Chaguanas',hours:'Tue to Sat, 9am to 6pm',svc:['stamps','welcome','referral','birthday','rebook','info','review','winback'],event:'Nail art masterclass, Sat 10am',coupon:'20% off a pedicure, ends Sunday'},
- hair:{label:'Hair salon',name:'Crown Room Salon',prog:'Crown Rewards',color:'#1f5a51',reward:'Free wash and blow-dry',need:5,addr:'3 Sample Ave, St Augustine',hours:'Mon to Sat, 8am to 7pm',svc:['stamps','tiers','package','birthday','rebook','info','winback','coupon','appt'],event:'Curl care clinic, Thu 6pm',coupon:'Free deep condition with any colour'},
- cafe:{label:'Coffee lounge',name:'Desk & Bean Lounge',prog:'Bean Card',color:'#4a2c1a',reward:'Free coffee of your choice',need:9,addr:'Sample Plaza, Port of Spain',hours:'Mon to Fri, 7am to 7pm',svc:['stamps','membership','event','info','location','partner','welcome','winback'],event:'Founders breakfast, Fri 8am',coupon:'Pastry half price before 9am'}};
+ nails:{label:'Nail studio',name:'Polish & Co.',prog:'Polish Club',color:'#a8325e',reward:'Free gel manicure',need:6,addr:'14 Sample Rd, Chaguanas',hours:'Tue to Sat, 9am to 6pm',svc:['stamps','welcome','referral','birthday','rebook','info','review','notes','signed','aftercare'],event:'Nail art masterclass, Sat 10am',coupon:'20% off a pedicure, ends Sunday',tech:'Kim',care:'How are your nails holding up? A drop of cuticle oil at night stops gel lifting.',
+  notes:[['Almond shape, nude gel','Getting married in March, ask about a bridal set'],['Short square, bright colours','Daughter Mia just started school'],['Pedicure with the gentle remover','Sensitive skin, no acetone'],['Builder gel with a French tip','First came in November from Instagram'],['Pedicure only, quiet chair','Brings his own playlist']]},
+ hair:{label:'Hair salon',name:'Crown Room Salon',prog:'Crown Rewards',color:'#1f5a51',reward:'Free wash and blow-dry',need:5,addr:'3 Sample Ave, St Augustine',hours:'Mon to Sat, 8am to 7pm',svc:['stamps','tiers','package','birthday','rebook','info','winback','coupon','appt','signed'],event:'Curl care clinic, Thu 6pm',coupon:'Free deep condition with any colour',tech:'Andrea',care:'How is the colour settling? Wait 48 hours before the first wash and rinse with cool water.',
+  notes:[['Silk press, trim every 6 weeks','Starting a new job in January'],['Knotless braids, mid-back','Usually 10 minutes late, book a buffer'],['Low-lights, ammonia-free colour','Scalp is sensitive to bleach'],['Wash and go, curl cream','Training for a 10K'],['Skin fade, number 1 on the sides','Prefers Saturday mornings']]},
+ lash:{label:'Lash studio',name:'Lash Lab Arima',prog:'Lash Lab Card',color:'#1d3c78',reward:'Free lash fill',need:5,addr:'22 Sample St, Arima',hours:'Tue to Sat, 10am to 6pm',svc:['stamps','welcome','rebook','appt','birthday','referral','info','review','aftercare'],event:'Lash care night, Wed 6pm',coupon:'TT$50 off a full set',tech:'Simone',care:'How are your lashes settling? Skip oil cleansers for 48 hours and brush them each morning.',
+  notes:[['Classic set, 11 mm','Wedding guest on 20 Dec'],['Hybrid volume, natural curl','Wears contact lenses'],['Lash lift and tint','Use the sensitive glue'],['Wispy volume','Works night shifts, books mornings'],['Brow lamination only','Comes in with her sister']]},
+ barber:{label:'Barber',name:'Fade Club Barbers',prog:'Fade Club',color:'#111111',reward:'Free cut',need:8,addr:'5 Sample Rd, Curepe',hours:'Mon to Sat, 8am to 8pm',svc:['stamps','streak','referral','rebook','info','winback','package','signed','surprise'],event:'Father and son cut day, Sat 9am',coupon:'Free beard trim with any cut',tech:'Marcus',care:'Cut still sharp? A quick line-up any weekday takes 15 minutes.',
+  notes:[['Mid fade, beard line-up','Son turns 5 next month'],['Low taper, hard part','Plays cricket on Sundays'],['Shape-up and beard trim','Job interview on Friday'],['Buzz cut, number 2','New to the area'],['Fade with a design','Liverpool fan, ask about the match']]},
+ skin:{label:'Skin studio',name:'Glow Skin Studio',prog:'Glow Circle',color:'#c4512a',reward:'Free express facial',need:6,addr:'Sample Mall, Couva',hours:'Tue to Sun, 9am to 5pm',svc:['points','tiers','birthday','package','credit','rebook','info','review','event','notes'],event:'Skin check clinic, Sun 11am',coupon:'Free LED add-on this week',tech:'Priya',care:'How does your skin feel today? Keep up the SPF and skip scrubs until the weekend.',
+  notes:[['Hydrating facial, fragrance-free','Getting married in March'],['Acne care plan, month 3','Was nervous on the first visit'],['Brightening peel every 4 weeks','Prefers no retinol products'],['Express facial at lunch','Works across the road'],['Beard and skin care','Shaves daily']]},
+ cafe:{label:'Coffee lounge',name:'Desk & Bean Lounge',prog:'Bean Card',color:'#4a2c1a',reward:'Free coffee of your choice',need:9,addr:'Sample Plaza, Port of Spain',hours:'Mon to Fri, 7am to 7pm',svc:['stamps','membership','event','info','location','partner','welcome','winback'],event:'Founders breakfast, Fri 8am',coupon:'Pastry half price before 9am',tech:'Jason',care:'Thanks for working with us yesterday. The window desk is free tomorrow morning.',
+  notes:[['Oat flat white, window desk','Launching a startup in February'],['Black coffee, meeting room B','Takes client calls at 10'],['Iced chai, quiet zone','Studying for the bar exam'],['Espresso and a pastry','Brings a laptop and a dog'],['Green tea, standing desk','Runs a team in Canada']]}};
+const OPS=[{k:'nails',plan:'Founding',fee:250,holders:148,v30:312,back:41,scan:'Today',bill:'Paid'},{k:'hair',plan:'Plus',fee:450,holders:236,v30:401,back:38,scan:'Today',bill:'Overdue 6 days'},{k:'lash',plan:'Starter',fee:300,holders:64,v30:52,back:22,scan:'6 days ago',bill:'Paid'},{k:'barber',plan:'Starter',fee:300,holders:18,v30:21,back:null,scan:'Yesterday',bill:'First bill 15 Dec'},{k:'skin',plan:'Plus',fee:400,holders:121,v30:140,back:35,scan:'Today',bill:'Paid'}];
+const CAMP=[['Christmas gift cards','Give a treat this Christmas. Buy a gift card in store and we add TT$50 on top.'],['Carnival prep','Carnival is coming. Book your Carnival week slot now before the diary fills.'],["Mother's Day",'Bring Mum in this May and you both get a stamp.'],['Win-back','We have missed you. Come back this month and your visit counts double.']];
+const NEW=['Jada Thomas','Kerry-Ann Joseph','Nikhil Persad','Tricia Mohan'];
 const SV=[['Rewards',[['stamps','Stamp card','Buy a set number, get one free'],['points','Points card','1 point per TT$1, reward at 500'],['tiers','Tiers','Silver and Gold levels'],['welcome','Welcome reward','First stamp free on joining'],['birthday','Birthday treat','A gift in their birthday month'],['referral','Referral code','Both get a bonus stamp'],['streak','Streak bonus','Double stamp if back within 21 days'],['winback','Win-back offer','A nudge after 60 days away']]],
+ ['Personal touch',[['notes','Client notes','Staff see their usual and one personal detail'],['signed','Signed by their tech','Messages come from a person, not the shop'],['aftercare','Next-day check-in','A care tip the day after, no selling'],['head','Head start','New cards begin with 2 stamps'],['surprise','Surprise stamp','An unannounced bonus every third visit'],['second','Second-visit push','A reason to come back a second time'],['milestone','Card anniversary','A thank-you on their one-year mark']]],
  ['Money and offers',[['package','Prepaid package','Sessions left shown on the card'],['credit','Store credit','Balance shown on the card'],['coupon','Coupon','A one-off offer pass'],['membership','Membership','Plan and expiry on the card'],['partner','Partner perk','A discount next door']]],
  ['Messages',[['rebook','Rebooking reminder','Nudge when they are due back'],['appt','Appointment-day prompt','Card surfaces on the day'],['location','Near-the-shop prompt','Card appears when nearby (iPhone)'],['review','Review request','Ask after each visit'],['info','Back-of-card info','Hours, WhatsApp, booking link']]],
  ['Access',[['event','Event ticket','A workshop or launch pass']]]];
 const COLORS=['#a8325e','#1f5a51','#4a2c1a','#1d3c78','#c4512a','#111111','#e8c9a8','#6b4fa0'];
 const base=()=>[{n:'Aaliyah Mohammed',s:3,p:340,tier:'Gold',last:12,pk:4,credit:50,since:'Mar 2026',bday:false},{n:'Keisha Baptiste',s:5,p:470,tier:'Gold',last:24,pk:2,credit:0,since:'Jan 2026',bday:true},{n:'Ria Ramdass',s:1,p:120,tier:'Silver',last:64,pk:6,credit:0,since:'Aug 2026',bday:false},{n:'Shanice Charles',s:0,p:60,tier:'Silver',last:3,pk:5,credit:20,since:'Nov 2026',bday:false},{n:'Daniel Ali',s:2,p:210,tier:'Silver',last:45,pk:3,credit:0,since:'May 2026',bday:false}];
-let S={pre:'nails',b:{},on:new Set(),cs:base(),ci:0,ios:{v:'wallet',front:'main',sheet:null},and:{v:'wallet',front:'main',det:false},quota:{},hist:[],log:[],tab:'setup',phone:'ios',stat:{joins:0,visits:0,red:0,msgs:0}};
+let S={pre:'nails',b:{},on:new Set(),cs:base(),ci:0,ios:{v:'wallet',front:'main',sheet:null},and:{v:'wallet',front:'main',det:false},quota:{},hist:[],log:[],olog:[],tab:'setup',phone:'ios',stat:{joins:0,visits:0,red:0,msgs:0},newi:0,pend:{},ops:{},view:'biz',fromOps:false,pvis:true};
 const on=k=>S.on.has(k), C=()=>S.cs[S.ci], first=()=>C().n.split(' ')[0];
+const who=()=>on('signed')?S.b.tech+' at '+S.b.name:S.b.name;
+const OP=k=>OPS.find(o=>o.k==k)||{holders:150,v30:313};
+const welcomeMsg=()=>'Welcome to '+S.b.prog+'. '+(on('head')?'You start with 2 stamps already.':on('welcome')?'Your first stamp is on us.':'Show this card at the counter.');
 const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
 const fg=h=>lum(h)>.62?'#1b1917':'#ffffff';
 const shade=(h,a)=>{const n=parseInt(h.slice(1),16),f=c=>Math.max(0,Math.min(255,Math.round(c*(1+a))));return'#'+[n>>16,n>>8&255,n&255].map(c=>f(c).toString(16).padStart(2,'0')).join('')};
@@ -267,7 +348,7 @@ function front(c){const B=S.b,f=[];
  if(on('stamps'))f.push(['Reward',c.s>=B.need?'Ready now':B.reward]);else f.push(['Next reward',(500-c.p%500)+' pts to go']);
  if(on('tiers'))f.push(['Tier',c.tier]);if(on('package'))f.push(['Package',c.pk+' of 6 left']);if(on('credit'))f.push(['Credit','TT$'+c.credit]);
  if(on('membership'))f.push(['Member until','31 Jan 2027']);if(on('rebook'))f.push(['Due back',dueTxt(c)]);return f.slice(0,4)}
-function back(c){const B=S.b,f=[['Member',c.n],['Member since',c.since]];
+function back(c){const B=S.b,f=[['Member',c.n],['Member since',c.since]];if(on('notes')&&c.note)f.push(['Your usual',c.note[0]]);
  if(on('stamps'))f.push(['How it works','Collect '+B.need+' stamps, get '+B.reward.toLowerCase().replace(/^free /,'a free ')+'.']);else f.push(['How it works','Earn 1 point per TT$1. 500 points gets '+B.reward.toLowerCase().replace(/^free /,'a free ')+'.']);
  if(on('welcome'))f.push(['Welcome gift','Your first stamp is on us']);if(on('referral'))f.push(['Your referral code',initials(c.n)+'-'+(c.n.length*7)+'  (you and a friend both get a stamp)']);
  if(on('birthday'))f.push(['Birthday treat','A gift waits for you in your birthday month']);if(on('streak'))f.push(['Streak bonus','Come back within 21 days for a double stamp']);
@@ -286,7 +367,7 @@ function applePass(c){const B=S.b,t=tc(),ready=on('stamps')&&c.s>=B.need;const h
  <button class="more" data-a="flip" aria-label="Card details">i</button></div>`}
 function extraPass(kind){const B=S.b;return kind=='coupon'?`<div class="lb" style="opacity:.9">Coupon</div><div style="font-size:15px">${esc(B.coupon)}</div>`:`<div class="lb" style="opacity:.9">Event ticket</div><div style="font-size:15px">${esc(B.event)}</div>`}
 function iosWallet(){const c=C(),st=S.ios;let extras=[];if(on('coupon'))extras.push('coupon');if(on('event'))extras.push('ticket');
- let main;if(st.front=='main')main=applePass(c);else{const k=st.front;main=`<div class="pass ${k}" style="padding:16px;min-height:300px" data-a="flip">${extraPass(k=='coupon'?'coupon':'ticket')}<div class="qrb" style="margin-top:40px"><div class="q">${qr(k.length+S.ci,110)}</div><small>Show at the counter</small></div></div>`}
+ let main;if(st.front=='main')main=applePass(c);else{const k=st.front;main=`<div class="pass ${k}" style="padding:16px;min-height:300px" data-a="none">${extraPass(k=='coupon'?'coupon':'ticket')}<div class="qrb" style="margin-top:40px"><div class="q">${qr(k.length+S.ci,110)}</div><small>Show at the counter</small></div></div>`}
  const peeks=(st.front=='main'?extras:['main',...extras.filter(e=>e!=st.front)]).map(k=>k=='main'?`<div class="peek" data-a="front" data-k="main" style="background:${S.b.color};color:${tc()}"><span>${esc(S.b.prog)}</span><span>${on('stamps')?C().s+'/'+S.b.need:C().p+' pts'}</span></div>`:`<div class="peek ${k}" data-a="front" data-k="${k}"><span>${k=='coupon'?'Coupon':'Event ticket'}</span><span>${esc(S.b.name)}</span></div>`).join('');
  return`<div class="wt"><b>Wallet</b><i><span class="dot">+</span><span class="dot">&middot;&middot;&middot;</span></i></div>
  <div class="ghost" style="background:#c9c9cf"></div><div class="ghost" style="background:#8e8e93;margin-bottom:-140px"></div>${main}${peeks}
@@ -297,7 +378,7 @@ function iosSheet(){const c=C();return`<div class="sheet"><button class="close" 
  <div class="grp"><div class="row" style="justify-content:center;color:#ff3b30">Remove pass</div></div></div>`}
 function joinPage(os){const B=S.b;return`<div class="web"><div class="url">join.${esc(B.name.toLowerCase().replace(/[^a-z]/g,''))}.example</div><div class="jp">
  <div class="logo" style="background:${B.color};color:${tc()};width:44px;height:44px;font-size:16px">${esc(initials(B.name))}</div>
- <h4>Join ${esc(B.prog)}</h4><div>${on('stamps')?'Collect '+B.need+' stamps and get '+esc(B.reward.toLowerCase())+'.':'Earn points on every visit.'}${on('welcome')?' Your first stamp is free today.':''}</div>
+ <h4>Join ${esc(B.prog)}</h4><div>${on('stamps')?'Collect '+B.need+' stamps and get a '+esc(B.reward.replace(/^Free /,'free '))+'.':'Earn points on every visit.'}${on('head')?' We start you off with 2 stamps today.':on('welcome')?' Your first stamp is free today.':''}</div>
  <label>Your name</label><div class="f">${esc(C().n)}</div><label>WhatsApp number</label><div class="f">(868) 555-0199</div>
  <div style="margin-top:10px;font-size:12px;color:#555">&#9745; Send me card updates and reminders</div>
  <button class="blk" data-a="add">${os=='ios'?'<span style="font-size:16px">&#9635;</span> Add to Apple Wallet':'<span style="font-size:16px">&#9635;</span> Add to Google Wallet'}</button>
@@ -306,7 +387,7 @@ function webCard(os){const c=C(),B=S.b;return`<div class="web"><div class="url">
  <div style="background:${B.color};color:${tc()};border-radius:16px;padding:16px"><div style="font-weight:700">${esc(B.prog)}</div><div style="font-size:12px;opacity:.85">${esc(c.n)}</div><div class="strip" style="height:auto;padding:14px 0">${stripHTML(c)}</div><div style="font-size:13px">${on('stamps')?(B.need-c.s>0?(B.need-c.s)+' more to go. '+esc(B.reward)+'.':'Your reward is ready.'):c.p+' points'}</div></div>
  <div style="text-align:center;margin:14px 0">${qr(S.ci+9,100)}</div>
  <div style="font-size:12px;color:#555;text-align:center">No wallet app needed. Add this page to your Home Screen to keep it handy. Reminders come by WhatsApp.</div>
- <button class="lnk" data-a="home">Back to ${os=='ios'?'Wallet':'Google Wallet'}</button></div></div>`}
+ <button class="lnk" data-a="home">Back to the wallet demo</button></div></div>`}
 function googlePass(c){const B=S.b,t=tc();const ff=front(c);const hv=on('stamps')?['Stamps',c.s+' of '+B.need]:['Points',c.p];
  return`<div class="gp" data-a="det" style="background:${B.color};color:${t}"><div class="gh"><div class="logo" style="background:${t};color:${B.color};width:28px;height:28px;font-size:12px">${esc(initials(B.name))}</div>${esc(B.name)}</div>
  <div class="gn">${esc(B.prog)}</div>${on('tiers')?`<span class="tier">${esc(c.tier)} member</span>`:''}
@@ -320,50 +401,60 @@ const sbar=os=>os=='ios'?`<div class="sb"><span>9:41</span><span class="island">
 function renderPhone(os){const el=$('#'+os),st=S[os];let body;
  if(st.v=='join')body=joinPage(os);else if(st.v=='web')body=webCard(os);else body=os=='ios'?iosWallet():andWallet();
  let over='';if(os=='ios'&&st.sheet=='back')over=iosSheet();if(os=='ios'&&st.sheet=='add')over=`<div class="sheet"><div class="addh"><button data-a="cancel">Cancel</button><span>${esc(S.b.prog)}</span><button data-a="confirm">Add</button></div>${applePass(C())}</div>`;
- if(st.sheet=='lock')over=os=='ios'?`<div class="lock"><div style="font-size:15px">Wednesday, 9 December</div><div class="clock">9:41</div><div class="tile" data-a="unlock"><div class="logo" style="background:${S.b.color};color:${tc()}">${esc(initials(S.b.name))}</div><div><b>${esc(S.b.prog)}</b><br>${esc(st.lockMsg)}</div></div></div>`:'';
+ if(st.sheet=='lock')over=os=='ios'?`<div class="lock"><div style="font-size:15px">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div><div class="clock">9:41</div><div class="tile" data-a="unlock"><div class="logo" style="background:${S.b.color};color:${tc()}">${esc(initials(S.b.name))}</div><div><b>${esc(S.b.prog)}</b><br>${esc(st.lockMsg)}</div></div><button class="unl" data-a="close">Tap to unlock</button></div>`:'';
  const sc=el.querySelector('.view')?.scrollTop||0;
  el.innerHTML=sbar(os)+`<div class="view">${body}</div>`+over+(os=='and'?'<div class="nav"></div>':'');el.querySelector('.view').scrollTop=sc}
 function render(){renderPhone('ios');renderPhone('and');renderDesk()}
-function banner(os,title,msg){const el=$('#'+os);const d=document.createElement('div');d.className='ban';
- d.innerHTML=os=='ios'?`<div class="bi" style="background:#111"><svg width="20" height="16" viewBox="0 0 20 16"><rect width="20" height="4" rx="1" fill="#ff9f0a"/><rect y="5" width="20" height="4" rx="1" fill="#30d158"/><rect y="10" width="20" height="6" rx="1" fill="#0a84ff"/></svg></div><div style="flex:1"><div class="meta"><span>WALLET</span><span>now</span></div><b>${esc(title)}</b>${esc(msg)}</div>`
+function banner(os,title,msg,kind){const el=$('#'+os);el.querySelectorAll('.ban').forEach(x=>x.remove());const d=document.createElement('div');d.className='ban';
+ d.innerHTML=kind=='wa'?`<div class="bi wa">WA</div><div style="flex:1"><div class="meta"><span>WHATSAPP</span><span>now</span></div><b>${esc(title)}</b>${esc(msg)}</div>`:os=='ios'?`<div class="bi" style="background:#111"><svg width="20" height="16" viewBox="0 0 20 16"><rect width="20" height="4" rx="1" fill="#ff9f0a"/><rect y="5" width="20" height="4" rx="1" fill="#30d158"/><rect y="10" width="20" height="6" rx="1" fill="#0a84ff"/></svg></div><div style="flex:1"><div class="meta"><span>WALLET</span><span>now</span></div><b>${esc(title)}</b>${esc(msg)}</div>`
  :`<div class="bi" style="background:${S.b.color};color:${tc()}">${esc(initials(S.b.name)[0])}</div><div style="flex:1"><div class="meta"><span>Google Wallet &middot; now</span></div><b>${esc(title)}</b>${esc(msg)}</div>`;
- el.appendChild(d);S['last_'+os]={t:Date.now(),title,msg};setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),400)},4200)}
+ el.appendChild(d);S['last_'+os]={t:Date.now(),title,msg,kind};setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),400)},4200)}
 function log(t){S.log.unshift([now(),t]);S.log=S.log.slice(0,30)}
 function qleft(){return 3-(S.quota[S.ci]||0)}
-function notify(msg,{title=S.b.name,quiet=false}={}){
- if(S.ios.v=='wallet'&&!S.ios.sheet)banner('ios',title,msg);
- if(S.and.v=='wallet'){if(qleft()>0){S.quota[S.ci]=(S.quota[S.ci]||0)+1;banner('and',title,msg)}else log('Google limit reached for '+C().n+': card updated quietly on Android')}
- log(title+': '+msg)}
+function notify(msg,{title=who()}={}){
+ ['ios','and'].forEach(os=>{const v=S[os].v;if(v=='web')banner(os,title,msg,'wa');else if(v=='wallet'){if(os=='ios')banner('ios',title,msg);else if(qleft()>0){S.quota[S.ci]=(S.quota[S.ci]||0)+1;banner('and',title,msg)}else log('Google limit reached for '+C().n+': card updated quietly on Android')}});
+ log(title+': '+msg);nudge()}
+function nudge(){const g=$('#goto');const r=$('.phones').getBoundingClientRect();if(r.top>-60&&r.top<innerHeight-160||S.view!='biz'){g.hidden=true;return}g.textContent='Card updated on '+first()+"'s phone. Show me";g.hidden=false;clearTimeout(S.gt);S.gt=setTimeout(()=>g.hidden=true,6000)}
 function act(k){const c=C(),B=S.b;S.hist.push(JSON.stringify(c));
  if(k=='stamp'){if(on('points')){c.p+=120;c.last=0;S.stat.visits++;render();notify('Visit recorded: +120 points. You now have '+c.p+'.')}else{if(c.s>=B.need){S.hist.pop();log('Card is full: redeem first');renderDesk();return}
-  const inc=on('streak')&&c.last<=21?2:1;c.s=Math.min(B.need,c.s+inc);c.last=0;S.stat.visits++;render();
-  notify(c.s>=B.need?'Your reward is ready: '+B.reward+'.':(inc==2?'Streak bonus! ':'')+'You now have '+c.s+' of '+B.need+' stamps.');}
-  if(on('review'))setTimeout(()=>notify('Thanks for coming in today. Got a minute for a quick review?'),5200)}
+  const inc=on('streak')&&c.last>0&&c.last<=21?2:1;S.stat.visits++;const bon=on('surprise')&&S.stat.visits%3==0?1:0;c.s=Math.min(B.need,c.s+inc+bon);c.last=0;render();
+  notify(c.s>=B.need?'Your reward is ready: '+B.reward+'.':(bon?'A little extra today: a bonus stamp, just because. ':'')+(inc==2?'Streak bonus! ':'')+'You now have '+c.s+' of '+B.need+' stamps.');}
+  const ci=S.ci;let t=5200;
+  if(on('aftercare')){setTimeout(()=>{if(S.ci==ci)notify('Next day: Hi '+first()+'. '+B.care)},t);t+=5600}
+  if(on('review'))setTimeout(()=>{if(S.ci==ci)notify('Thanks for coming in. Got a minute for a quick review?')},t)}
  else if(k=='redeem'){if(on('points')){if(c.p<500){S.hist.pop();log('Not enough points to redeem');renderDesk();return}c.p-=500}else{if(c.s<B.need){S.hist.pop();log('Reward not ready yet');renderDesk();return}c.s=0}S.stat.red++;render();notify('Enjoy your '+B.reward.toLowerCase().replace(/^free /,'')+'! Your new card starts now.')}
  else if(k=='pkg'){if(c.pk<1){S.hist.pop();return}c.pk--;render();notify('Session used. '+c.pk+' of 6 left on your package.')}
  else if(k=='credit'){c.credit+=50;render();notify('TT$50 credit added. Balance: TT$'+c.credit+'.')}}
 function undo(){const h=S.hist.pop();if(!h)return;S.cs[S.ci]=JSON.parse(h);log('Last action undone for '+C().n+' (no notification sent)');render()}
 function tpls(){const f=first(),B=S.b,t=[];if(on('rebook'))t.push(['Rebook','Hi '+f+', it has been 3 weeks. Want your usual slot this week? Tap to book.']);
  if(on('birthday'))t.push(['Birthday','Happy birthday '+f+'! Your treat is waiting at '+B.name+' this month.']);t.push(['Quiet day','Tuesday only: book today and get a bonus stamp.']);
+ if(on('second'))t.push(['Second visit','Hi '+f+', thanks for trying us. Your second visit this month earns a double stamp.']);if(on('aftercare'))t.push(['Aftercare','Hi '+f+'. '+B.care]);
  if(on('winback'))t.push(['Win-back','We miss you, '+f+'. Come back this month for 2 stamps on your next visit.']);if(on('event'))t.push(['Event',B.event+'. Your ticket is in your Wallet.']);
  if(on('membership'))t.push(['Renewal','Your plan renews on 31 Jan. Reply on WhatsApp to change it.']);return t}
 function renderDesk(){const c=C(),B=S.b;
+ $('#who').innerHTML='These are <b>'+esc(c.n)+'</b>\'s phones. Pick another customer in the dashboard.';
+ $('#appurl').innerHTML='app.yourbrand.tt/<b>'+esc(B.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))+'</b>, signed in as the owner';
+ $('#backops').hidden=!S.fromOps;
+ $('#f-biz').innerHTML=Object.entries(PRE).map(([k,p])=>`<option value="${k}" ${k==S.pre?'selected':''}>${esc(p.name)} (${p.label.toLowerCase()})</option>`).join('');
+ $('#remember').innerHTML=on('notes')&&c.note?`<div class="remember"><b>Remember:</b> ${esc(c.note[1])}. Their usual: ${esc(c.note[0])}.</div>`:'';
+ const pd=S.pend[S.pre];$('#tpend').innerHTML=pd!=null?'<span class="pend" aria-label="Approval waiting"></span>':'';
+ $('#askbox').innerHTML=pd!=null?`<div class="card ask"><h2>Your account manager suggests: ${esc(CAMP[pd][0])}</h2><p style="margin:0 0 10px">"${esc(CAMP[pd][1])}"</p><div class="btns"><button class="b" data-ap="1">Approve and send to all</button><button class="b o" data-ap="0">Not now</button></div></div>`:'';
  $('#f-cust').innerHTML=S.cs.map((x,i)=>`<option value="${i}" ${i==S.ci?'selected':''}>${esc(x.n)}</option>`).join('');
  const cb=[['stamp',on('points')?'Record a TT$120 visit':'Add a stamp'],['redeem','Redeem reward']];if(on('package'))cb.push(['pkg','Use a package session']);if(on('credit'))cb.push(['credit','Add TT$50 credit']);
  $('#cbtns').innerHTML=cb.map(x=>`<button class="b ${x[0]=='stamp'?'':'o'}" data-c="${x[0]}">${x[1]}</button>`).join('')+`<button class="b o" data-c="undo" ${S.hist.length?'':'disabled'}>Undo last</button>`;
  $('#cnote').textContent=c.n+': '+(on('points')?c.p+' points':c.s+' of '+B.need+' stamps')+', last visit '+(c.last==0?'today':c.last+' days ago')+'.';
- const mb=[['join','Customer joins'],['web','Phone with no wallet app']];if(on('location'))mb.push(['walk','Walk past the shop']);if(on('appt'))mb.push(['appt','Appointment day']);if(on('birthday'))mb.push(['bday','Birthday month']);
+ const mb=[['join','Customer joins'],['web','Phone with no wallet app']];if(on('location'))mb.push(['walk','Walk past the shop']);if(on('appt'))mb.push(['appt','Appointment day']);if(on('birthday'))mb.push(['bday','Birthday month']);if(on('milestone'))mb.push(['anniv','Card anniversary']);
  $('#mbtns').innerHTML=mb.map(x=>`<button class="b o" data-m="${x[0]}">${x[1]}</button>`).join('');
  $('#tpl').innerHTML=tpls().map((x,i)=>`<button data-tp="${i}">${x[0]}</button>`).join('');
  const q=qleft();$('#quota').innerHTML='Google alerts left today for '+esc(first())+': '+[0,1,2].map(i=>`<i class="${i<q?'':'u'}"></i>`).join('')+' '+q+' of 3';
- const tot=148+S.stat.joins;$('#stats').innerHTML=[[tot,'Cardholders'],[312+S.stat.visits,'Visits this month'],[27+S.stat.red,'Rewards redeemed'],[18,'Came back after a reminder'],[S.cs.filter(x=>x.last>=60).length+9,'Gone quiet (60+ days)']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ const o=OP(S.pre),tot=o.holders+S.stat.joins;$('#stats').innerHTML=[[tot,'Cardholders'],[o.v30+S.stat.visits,'Visits this month'],[27+S.stat.red,'Rewards redeemed'],[18,'Came back after a reminder'],[S.cs.filter(x=>x.last>=60).length+9,'Gone quiet (60+ days)']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
  $('#thc').textContent=on('points')?'Points':'Stamps';
  $('#ctab').innerHTML=S.cs.map((x,i)=>{const s=x.last>=60?['Gone quiet','q']:x.last>=21?['Due back','d']:['Regular','r'];return`<tr data-i="${i}" class="${i==S.ci?'sel':''}"><td>${esc(x.n)}</td><td class="n">${on('points')?x.p:x.s+'/'+B.need}</td><td>${x.last==0?'Today':x.last+' days ago'}</td><td><span class="pill p-${s[1]}">${s[0]}</span></td></tr>`}).join('');
  $('#log').innerHTML=S.log.length?S.log.map(l=>`<li><time>${l[0]}</time><span>${esc(l[1])}</span></li>`).join(''):'<li>Nothing yet. Stamp a customer or send a message.</li>';
  $('#svcs').innerHTML=SV.map(g=>`<h3>${g[0]}</h3><div class="svc">${g[1].map(s=>`<label><input type="checkbox" data-s="${s[0]}" ${on(s[0])?'checked':''}><span>${s[1]}<small>${s[2]}</small></span></label>`).join('')}</div>`).join('');
  $('#sw').innerHTML=COLORS.map(h=>`<button style="background:${h}" aria-label="Colour ${h}" aria-pressed="${h==B.color}" data-col="${h}"></button>`).join('');
- $('#presets').innerHTML=Object.entries(PRE).map(([k,p])=>`<button data-pre="${k}" aria-pressed="${k==S.pre}">${p.label}</button>`).join('')}
-function loadPre(k){const p=PRE[k];S.pre=k;S.b={...p};S.on=new Set(p.svc);S.cs=base();S.ci=0;S.hist=[];S.quota={};S.ios={v:'wallet',front:'main',sheet:null};S.and={v:'wallet',front:'main',det:false};
+ $('#cnt').textContent=$('#f-msg').value.length+' of 140'}
+function loadPre(k){const p=PRE[k];S.pre=k;S.b={...p};S.on=new Set(p.svc);S.cs=base();S.cs.forEach((c,i)=>c.note=p.notes[i]);S.stat={joins:0,visits:0,red:0,msgs:0};S.log=[];$('#scan').hidden=true;S.ci=0;S.hist=[];S.quota={};S.ios={v:'wallet',front:'main',sheet:null};S.and={v:'wallet',front:'main',det:false};
  $('#f-name').value=p.name;$('#f-prog').value=p.prog;$('#f-rew').value=p.reward;$('#f-need').innerHTML=[5,6,7,8,9,10].map(n=>`<option ${n==p.need?'selected':''}>${n}</option>`).join('');$('#f-msg').value='';render()}
 function phoneClick(os,e){const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,st=S[os];
  if(a=='flip'){if(os=='ios'){st.sheet='back'}}else if(a=='close'||a=='cancel'){st.sheet=null}
@@ -376,30 +467,75 @@ function phoneClick(os,e){const t=e.target.closest('[data-a]');if(!t)return;cons
  else if(a=='unlock'){st.sheet='back'}
  renderPhone(os)}
 function finishJoin(os){const c=C();if(!S['joined_'+os]){S['joined_'+os]=1;S.stat.joins++}renderPhone(os);renderDesk();
- setTimeout(()=>{if(os=='ios')banner('ios',S.b.name,on('welcome')?'Welcome to '+S.b.prog+'. Your first stamp is on us.':'Welcome to '+S.b.prog+'. Show this card at the counter.');else if(qleft()>0){S.quota[S.ci]=(S.quota[S.ci]||0)+1;banner('and',S.b.name,on('welcome')?'Welcome! Your first stamp is on us.':'Welcome to '+S.b.prog+'.');renderDesk()}},700);log(c.n+' added the card on '+(os=='ios'?'iPhone':'Android'))}
+ setTimeout(()=>{if(os=='ios')banner('ios',who(),welcomeMsg());else if(qleft()>0){S.quota[S.ci]=(S.quota[S.ci]||0)+1;banner('and',who(),welcomeMsg());renderDesk()}},700);log(c.n+' added the card on '+(os=='ios'?'iPhone':'Android'))}
 function moment(m){const c=C();
- if(m=='join'){if(on('welcome')&&on('stamps'))c.s=Math.max(c.s,0);c.s=on('welcome')?1:0;c.p=0;['ios','and'].forEach(o=>{S[o].v='join';S[o].sheet=null;S['joined_'+o]=0});log('Join flow started for '+c.n);render()}
+ if(m=='join'){const nm=NEW[S.newi++%NEW.length];S.cs.push({n:nm,s:on('head')?2:on('welcome')?1:0,p:on('welcome')?50:0,tier:'Silver',last:0,pk:6,credit:0,since:'Dec 2026',note:['Not noted yet','First visit today, ask what brought them in']});S.ci=S.cs.length-1;S.hist=[];$('#scan').hidden=true;['ios','and'].forEach(o=>{S[o].v='join';S[o].sheet=null;S['joined_'+o]=0});log('New customer '+nm+' scanned the join code');render()}
  else if(m=='web'){S.ios.v='web';S.and.v='web';S.ios.sheet=null;log('Showing the web card a no-wallet phone gets');render()}
  else if(m=='walk'){S.ios.sheet='lock';S.ios.lockMsg='You are near '+S.b.name+'. Tap to show your card.';renderPhone('ios');log('Near-the-shop prompt shown on iPhone lock screen (Google: no equivalent shown here)')}
  else if(m=='appt'){S.ios.sheet='lock';S.ios.lockMsg='Your appointment is today at 2:30pm.';renderPhone('ios');if(S.and.v=='wallet'&&qleft()>0){S.quota[S.ci]=(S.quota[S.ci]||0)+1;banner('and',S.b.name,'Your appointment is today at 2:30pm.')}log('Appointment-day prompt for '+c.n);renderDesk()}
- else if(m=='bday'){notify('Happy birthday '+first()+'! Your treat is waiting this month.');renderDesk()}}
+ else if(m=='bday'){notify('Happy birthday '+first()+'! Your treat is waiting this month.');renderDesk()}
+ else if(m=='anniv'){notify('One year with '+S.b.name+' today, '+first()+'. Thank you. Your next visit comes with a small gift from us.');renderDesk()}}
 $('#ios').addEventListener('click',e=>phoneClick('ios',e));$('#and').addEventListener('click',e=>phoneClick('and',e));
 document.addEventListener('click',e=>{const t=e.target.closest('button,tr');if(!t)return;const d=t.dataset;
- if(d.pre){loadPre(d.pre);return}if(d.col){S.b.color=d.col;render();return}
- if(d.c){d.c=='undo'?undo():act(d.c);renderDesk();return}if(d.m){moment(d.m);return}
- if(d.tp){$('#f-msg').value=tpls()[d.tp][1];return}
- if(d.i!==undefined&&t.tagName=='TR'){S.ci=+d.i;S.hist=[];render();return}
- if(d.t){S.tab=d.t;document.querySelectorAll('.dt button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==d.t));['setup','counter','msg','over'].forEach(x=>$('#tab-'+x).hidden=x!=d.t);return}
- if(d.p){S.phone=d.p;document.querySelectorAll('.ptabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==d.p));$('#pw-ios').hidden=d.p!='ios';$('#pw-and').hidden=d.p!='and';const l=S['last_'+d.p];if(l&&Date.now()-l.t<9000)banner(d.p,l.title,l.msg);return}});
+ if(d.v){setView(d.v);return}if(d.o){openBiz(d.o,'setup');return}if(d.al){alertAct(d.al);return}if(d.ap!==undefined){approve(d.ap=='1');return}if(d.col){S.b.color=d.col;render();return}
+ if(d.c){$('#scan').hidden=true;d.c=='undo'?undo():act(d.c);renderDesk();return}if(d.m){moment(d.m);return}
+ if(d.tp){$('#f-msg').value=tpls()[d.tp][1];$('#cnt').textContent=$('#f-msg').value.length+' of 140';return}
+ if(d.i!==undefined&&t.tagName=='TR'){S.ci=+d.i;S.hist=[];$('#scan').hidden=true;render();return}
+ if(d.t){setTab(d.t);return}
+ if(d.p){S.phone=d.p;document.querySelectorAll('.ptabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==d.p));$('#pw-ios').hidden=d.p!='ios';$('#pw-and').hidden=d.p!='and';const l=S['last_'+d.p];if(l&&Date.now()-l.t<9000)banner(d.p,l.title,l.msg,l.kind);return}});
 $('#send1').addEventListener('click',()=>{const m=$('#f-msg').value.trim();if(!m)return;S.stat.msgs++;notify(m);renderDesk()});
-$('#sendall').addEventListener('click',()=>{const m=$('#f-msg').value.trim();if(!m)return;S.stat.msgs++;notify(m);log('Also sent to '+(147+S.stat.joins)+' other cardholders');renderDesk()});
+$('#sendall').addEventListener('click',()=>{const m=$('#f-msg').value.trim();if(!m)return;S.stat.msgs++;notify(m);log('Also sent to '+(OP(S.pre).holders-1+S.stat.joins)+' other cardholders');renderDesk()});
 $('#svcs').addEventListener('change',e=>{const k=e.target.dataset.s;if(!k)return;if(e.target.checked){S.on.add(k);if(k=='stamps')S.on.delete('points');if(k=='points')S.on.delete('stamps')}else{S.on.delete(k);if(k=='stamps')S.on.add('points');if(k=='points')S.on.add('stamps')}if(!on('coupon')&&S.ios.front=='coupon'||!on('event')&&S.ios.front=='ticket')S.ios.front='main';render()});
-$('#f-cust').addEventListener('change',e=>{S.ci=+e.target.value;S.hist=[];render()});
+$('#f-cust').addEventListener('change',e=>{S.ci=+e.target.value;S.hist=[];$('#scan').hidden=true;render()});
 [['#f-name','name'],['#f-prog','prog'],['#f-rew','reward']].forEach(([id,k])=>$(id).addEventListener('input',e=>{S.b[k]=e.target.value||' ';renderPhone('ios');renderPhone('and')}));
 $('#f-need').addEventListener('change',e=>{S.b.need=+e.target.value;S.cs.forEach(c=>c.s=Math.min(c.s,S.b.need));render()});
+function setTab(t){S.tab=t;document.querySelectorAll('.dt button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==t));['setup','counter','msg','over'].forEach(x=>$('#tab-'+x).hidden=x!=t)}
+function setView(v){S.view=v;$('#biz').hidden=v!='biz';$('#ops').hidden=v!='ops';$('#goto').hidden=true;document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v));
+ $('#h1').textContent=v=='ops'?'My clients':'Wallet card simulator';
+ $('#hp').textContent=v=='ops'?'Your view as the person running the card service for five salons: who needs help, who owes you, and what to roll out next.':'Choose what the card offers, run the counter, send a message, and watch both phones react. Tap a card to open its back.';
+ if(v=='ops')renderOps();else S.fromOps=false,renderDesk();scrollTo(0,0)}
+function openBiz(k,tab){loadPre(k);S.view='biz';setView('biz');S.fromOps=true;setTab(tab);renderDesk();olog('Opened '+PRE[k].name+"'s dashboard")}
+function olog(t){S.olog.unshift([now(),t]);S.olog=S.olog.slice(0,30)}
+function alerts(){const A=[],x=S.ops;
+ if(S.pend.skin==null&&!x.skinDone)A.push(['skin','Glow Skin Studio has 22 customers gone quiet','No visit in 60 days or more. A win-back message usually wakes a few up.','Suggest a win-back']);
+ if(S.pend.skin!=null)A.push(['none','Glow Skin Studio: win-back waiting for the owner','Sent for approval. Nothing goes to customers until they say yes.','']);
+ A.push(['lash','Lash Lab Arima has not scanned a card in 6 days','Bookings look normal, so staff may have stopped scanning. Worth a call.','Open their counter']);
+ if(!x.paid)A.push(['hair',x.remind?'Crown Room Salon: reminder sent today':'Crown Room Salon is 6 days overdue',x.remind?'Follow up on Friday if it is still open.':'TT$450 for December. A friendly WhatsApp usually sorts it.',x.remind?'Mark as paid':'Send a reminder']);
+ if(!x.google)A.push(['barber','Fade Club: Google has not approved the card yet','Android customers see TEST ONLY on the pass until approval. iPhone cards work now.','Mark as approved']);
+ return A}
+function alertAct(k){const x=S.ops;
+ if(k=='skin'){S.pend.skin=3;olog('Win-back suggested to Glow Skin Studio, waiting for approval')}
+ else if(k=='lash'){openBiz('lash','counter');return}
+ else if(k=='hair'){if(x.remind){x.paid=1;OPS[1].bill='Paid';olog('Crown Room Salon paid TT$450')}else{x.remind=1;olog('Payment reminder sent to Crown Room Salon on WhatsApp')}}
+ else if(k=='barber'){x.google=1;olog('Google approved the Fade Club card. Android passes no longer say TEST ONLY')}
+ renderOps()}
+function approve(yes){const k=S.pre,pd=S.pend[k];if(pd==null)return;delete S.pend[k];
+ if(yes){notify(CAMP[pd][1]);log('Approved "'+CAMP[pd][0]+'" and sent it to all '+(OP(k).holders+S.stat.joins)+' cardholders');olog(PRE[k].name+' approved "'+CAMP[pd][0]+'"');if(k=='skin')S.ops.skinDone=1}
+ else{log('"'+CAMP[pd][0]+'" skipped for now');olog(PRE[k].name+' said not now to "'+CAMP[pd][0]+'"');if(k=='skin')S.ops.skinDone=1}renderDesk()}
+function status(o){if(S.pend[o.k]!=null)return['Approval pending','n'];if(o.k=='lash')return['At risk','q'];if(o.k=='barber')return['New','n'];if(o.k=='hair'&&!S.ops.paid||o.k=='skin'&&!S.ops.skinDone)return['Needs attention','d'];return['Healthy','r']}
+function renderOps(){const inc=OPS.reduce((a,o)=>a+o.fee,0),A=alerts();
+ $('#oh').textContent='TT$'+inc.toLocaleString('en-US')+' a month from '+OPS.length+' salons';
+ $('#ostats').innerHTML=[['TT$'+inc.toLocaleString('en-US'),'Monthly income'],[OPS.reduce((a,o)=>a+o.holders,0),'Cards in wallets'],[OPS.reduce((a,o)=>a+o.v30,0),'Visits in 30 days'],[A.filter(a=>a[3]).length,'Need you today']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ $('#alerts').innerHTML=A.map(a=>`<div class="alert"><p><b>${esc(a[1])}</b><small>${esc(a[2])}</small></p>${a[3]?`<button class="b o" data-al="${a[0]}">${a[3]}</button>`:''}</div>`).join('');
+ $('#otab').innerHTML=OPS.map(o=>{const st=status(o),p=PRE[o.k];return`<tr data-o="${o.k}"><td><b>${esc(p.name)}</b><br><span style="color:var(--soft);font-size:13px">${p.label}</span></td><td data-l="Plan">${o.plan}, TT$${o.fee}</td><td class="n" data-l="Cards">${o.holders}</td><td class="n" data-l="Visits">${o.v30}</td><td data-l="Last scan">${o.scan}</td><td data-l="Billing">${o.bill}</td><td><span class="pill p-${st[1]}">${st[0]}</span></td></tr>`}).join('');
+ const R=OPS.filter(o=>o.back!=null).sort((a,b)=>b.back-a.back),hi=R[0],lo=R[R.length-1];
+ $('#rh').textContent=PRE[lo.k].name+' keeps '+lo.back+'% of customers. '+PRE[hi.k].name+' keeps '+hi.back+'%.';
+ $('#bars').innerHTML=R.map(o=>`<div class="hb"><span>${esc(PRE[o.k].name)}</span><span class="tr"><i class="${o.back<30?'lo':''}" style="width:${o.back/50*100}%"></i></span><b>${o.back}%</b></div>`).join('');
+ if(!$('#f-camp').options.length)$('#f-camp').innerHTML=CAMP.map((c,i)=>`<option value="${i}">${esc(c[0])}</option>`).join('');
+ $('#cprev').textContent='Customers would get: "'+CAMP[+$('#f-camp').value][1]+'"';
+ if(!$('#clist').children.length)$('#clist').innerHTML=OPS.map(o=>`<label><input type="checkbox" value="${o.k}" checked>${esc(PRE[o.k].name)}</label>`).join('');
+ $('#plat').innerHTML=[['Apple Developer membership','Renews 14 Mar 2027, US$99 a year'],['Google Wallet issuer',S.ops.google?'Live, all 5 card designs approved':'Live, 4 of 5 card designs approved'],['WhatsApp Business number','Connected, for customers with no wallet app'],['Logins','5 owners, 11 staff']].map(r=>`<div class="kv"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
+ $('#olog').innerHTML=S.olog.length?S.olog.map(l=>`<li><time>${l[0]}</time><span>${esc(l[1])}</span></li>`).join(''):'<li>Nothing yet today.</li>'}
+$('#f-camp').addEventListener('change',renderOps);
+$('#rollout').addEventListener('click',()=>{const ci=+$('#f-camp').value,ks=[...document.querySelectorAll('#clist input:checked')].map(i=>i.value);if(!ks.length)return;const busy=ks.filter(k=>S.pend[k]!=null&&S.pend[k]!=ci),go=ks.filter(k=>!busy.includes(k));go.forEach(k=>S.pend[k]=ci);if(go.length)olog('"'+CAMP[ci][0]+'" sent to '+go.length+' owner'+(go.length>1?'s':'')+' for approval');busy.forEach(k=>olog(PRE[k].name+' already has a suggestion waiting, so this one was held back'));renderOps()});
+$('#f-biz').addEventListener('change',e=>{loadPre(e.target.value);S.fromOps=false;renderDesk()});
+$('#f-msg').addEventListener('input',e=>$('#cnt').textContent=e.target.value.length+' of 140');
+$('#scanb').addEventListener('click',()=>{const c=C(),sc=$('#scan');sc.hidden=false;sc.innerHTML=`<div class="vf"><div class="q">${qr(S.ci+3,70)}</div></div><div id="sres">Hold the customer's card up to the camera...</div>`;
+ setTimeout(()=>{const r=$('#sres');if(!r)return;sc.querySelector('.vf').style.setProperty('--x','0');sc.querySelector('.vf').classList.add('done');r.innerHTML=`<b>Found ${esc(c.n)}</b><br>${on('points')?c.p+' points':c.s+' of '+S.b.need+' stamps'}. Now add the stamp or redeem.`},1100)});
+$('#goto').addEventListener('click',()=>{$('#goto').hidden=true;$('.counter').scrollIntoView({behavior:'smooth'})});
 if(matchMedia('(max-width:719px)').matches)$('#pw-and').hidden=true;
 loadPre('nails');
-setTimeout(()=>{banner('ios','Polish & Co.','You now have 3 of 6 stamps.');if(qleft()>0){S.quota[0]=1;banner('and','Polish & Co.','You now have 3 of 6 stamps.');renderDesk()}},900);
+setTimeout(()=>{const m='You now have '+C().s+' of '+S.b.need+' stamps.';banner('ios',who(),m);if(qleft()>0){S.quota[0]=1;banner('and',who(),m);renderDesk()}},900);
 }
 </script>
 </body>
