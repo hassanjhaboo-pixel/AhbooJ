@@ -12,8 +12,12 @@ See `BUILD-PLAN.md` for the seven build steps and what each one adds.
    In its SQL Editor, run `db/001_core.sql`. To try it out, also run `db/seed_demo.sql`.
 2. **Connection string.** In Supabase, open Connect, choose the Transaction pooler
    (port 6543) and copy the URI. That is `DATABASE_URL`.
-3. **Hosting.** In Vercel, add a new project from this repo with Root Directory
-   set to `wallet-cards`. Add the environment variables below.
+3. **Hosting.** In Vercel, import this repo as a new project and add `DATABASE_URL`
+   (Production and Preview). The import screen only lists folders on the repo's
+   default branch, so after the first deploy open Settings and set:
+   - Build and Deployment, Root Directory: `wallet-cards`
+   - Environments, Production, branch: the branch this app is built on
+   A push to that branch then builds the app. Add `APP_URL` once the address is known.
 
 | Variable | What it is |
 |---|---|
