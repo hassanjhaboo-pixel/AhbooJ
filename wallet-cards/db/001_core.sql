@@ -105,7 +105,8 @@ CREATE INDEX IF NOT EXISTS idx_events_business ON card_events(business_id, creat
 -- ============================================================
 -- 5. Card state per customer, worked out from the ledger
 -- ============================================================
-CREATE OR REPLACE VIEW customer_state AS
+-- security_invoker: the view obeys the same RLS as its tables, so it is never a way around them.
+CREATE OR REPLACE VIEW customer_state WITH (security_invoker = true) AS
 WITH live AS (
   -- events that have not been voided (void rows themselves are excluded)
   SELECT e.*
