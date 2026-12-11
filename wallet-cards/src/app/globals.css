@@ -215,3 +215,25 @@ fieldset.group legend { font-weight: 700; padding: 0 var(--s1); }
 .stamp.ink { border-color: var(--ink); }
 .stamp.ink.filled { background: var(--ink); }
 details.panel summary { cursor: pointer; }
+
+/* ---------- Step 4: owner lists and card setup ---------- */
+.tabs { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.tab {
+  border: 2px solid var(--ink); border-radius: 999px; padding: var(--s1) var(--s3);
+  color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; background: #fff;
+}
+.tab:hover { box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.15); }
+.tab.on { background: var(--ink); color: #fff; }
+.list-item.person { align-items: flex-start; }
+.person-main { display: grid; gap: 2px; min-width: 0; }
+.person-side { display: grid; gap: var(--s1); justify-items: end; text-align: right; flex: none; }
+.person-side a { color: var(--ink); }
+.tag.plain { background: var(--paper); color: var(--ink-2); }
+.hint { font-size: 13px; color: var(--ink-2); margin: 0; }
+.colour-fields { display: grid; gap: var(--s3); }
+.card.mini { padding: var(--s4); gap: var(--s3); box-shadow: none; }
+.card.mini .stamps { max-width: 260px; }
+.check-ok, .check-bad { margin: 0; font-size: 14px; font-weight: 600; }
+.check-ok { color: #14532d; }
+.check-bad { color: #8a1111; }
+.nowrap { white-space: nowrap; }

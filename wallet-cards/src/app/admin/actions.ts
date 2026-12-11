@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { createBusiness, getBusinessRow, setStatus } from '@/lib/businesses'
 import { createInvite } from '@/lib/accounts'
+import { saveCardSetup } from '@/lib/cardsetup'
 import { appUrl, requireOperator } from '@/lib/session'
 import type { FormState } from '@/components/StateForm'
 
@@ -46,4 +47,13 @@ export async function statusAction(businessId: string, _prev: FormState, form: F
   await setStatus(businessId, text(form, 'status'))
   revalidatePath(`/admin/b/${businessId}`)
   return { error: null, message: 'Status saved.' }
+}
+
+export async function saveCardAdminAction(businessId: string, _prev: FormState, form: FormData): Promise<FormState> {
+  await requireOperator()
+  const fields = Object.fromEntries([...form.entries()].map(([k, v]) => [k, typeof v === 'string' ? v : '']))
+  const result = await saveCardSetup(businessId, fields, { levelsOn: form.get('levels_on') === 'on' })
+  if (!result.ok) return { error: result.error }
+  revalidatePath(`/admin/b/${businessId}`, 'layout')
+  return { error: null, message: 'Saved. Every customer’s card shows the change now.' }
 }

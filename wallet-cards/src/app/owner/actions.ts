@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { addStaff, removeStaff } from '@/lib/accounts'
+import { saveCardSetup } from '@/lib/cardsetup'
 import { requireOwner } from '@/lib/session'
 import type { FormState } from '@/components/StateForm'
 
@@ -19,4 +20,13 @@ export async function removeStaffAction(staffId: string): Promise<void> {
   const me = await requireOwner()
   await removeStaff(me.business_id, staffId)
   revalidatePath('/owner')
+}
+
+export async function saveCardAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const me = await requireOwner()
+  const fields = Object.fromEntries([...form.entries()].map(([k, v]) => [k, typeof v === 'string' ? v : '']))
+  const result = await saveCardSetup(me.business_id, fields)
+  if (!result.ok) return { error: result.error }
+  revalidatePath('/owner', 'layout')
+  return { error: null, message: 'Saved. Every customer’s card shows the change now.' }
 }

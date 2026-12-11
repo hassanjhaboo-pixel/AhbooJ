@@ -1,0 +1,101 @@
+// The owner's customer lists: who is due back and who has gone quiet.
+// Server code only, no Next.js imports.
+//
+// "Last seen" is the last stamped visit, or the day they joined if they have
+// not had a visit yet. Each business sets two numbers on its card setup:
+//   rebook_days  (default 21): after this many days a customer is due back
+//   lapsed_days  (default 60): after this many days they have gone quiet
+import { db } from './db.ts'
+
+export type ListName = 'all' | 'due' | 'quiet'
+
+export type CustomerRow = {
+  id: string
+  name: string
+  phone: string
+  usual: string | null
+  personal_note: string | null
+  consent: boolean        // ticked "message me" when joining
+  visited: boolean        // has had at least one stamped visit
+  days: number            // days since last seen
+  stamps: number
+  visits: number
+  reward_ready: boolean
+}
+
+const LIST_FILTER = {
+  all: 'true',
+  due: 'x.days >= x.rebook_days AND x.days < x.lapsed_days',
+  quiet: 'x.days >= x.lapsed_days',
+} as const
+
+// Due back: longest wait first, so the ones about to go quiet are on top.
+// Gone quiet: most recent first, as they are the easiest to win back.
+const LIST_ORDER = {
+  all: 'x.days ASC, x.name ASC',
+  due: 'x.days DESC, x.name ASC',
+  quiet: 'x.days ASC, x.name ASC',
+} as const
+
+export async function customerList(businessId: string, list: ListName, opts: { q?: string; limit?: number } = {}): Promise<CustomerRow[]> {
+  const sql = db()
+  const limit = Math.min(Math.max(opts.limit ?? 200, 1), 500)
+  const q = (opts.q ?? '').trim().slice(0, 40)
+  const digits = q.replace(/\D/g, '')
+  const nameLike = `%${q.replace(/[\\%_]/g, (m) => '\\' + m)}%`
+  const search = q
+    ? digits.length >= 4
+      ? sql`AND (x.name ILIKE ${nameLike} OR x.phone LIKE ${'%' + digits})`
+      : sql`AND x.name ILIKE ${nameLike}`
+    : sql``
+
+  const rows = await sql`
+    SELECT x.id, x.name, x.phone, x.usual, x.personal_note, x.consent, x.visited, x.days,
+           x.stamps, x.visits, (x.stamps >= x.stamps_needed) AS reward_ready
+    FROM (
+      SELECT c.id, c.name, c.phone, c.usual, c.personal_note,
+             (c.consent_at IS NOT NULL) AS consent,
+             (c.last_visit_at IS NOT NULL) AS visited,
+             floor(extract(epoch FROM now() - COALESCE(c.last_visit_at, c.joined_at)) / 86400)::int AS days,
+             s.stamps, s.visits, p.stamps_needed, p.rebook_days, p.lapsed_days
+      FROM customers c
+      JOIN customer_state s ON s.customer_id = c.id
+      JOIN programs p ON p.business_id = c.business_id
+      WHERE c.business_id = ${businessId}
+    ) x
+    WHERE ${sql.unsafe(LIST_FILTER[list])} ${search}
+    ORDER BY ${sql.unsafe(LIST_ORDER[list])}
+    LIMIT ${limit}
+  `
+  return rows as unknown as CustomerRow[]
+}
+
+export async function listCounts(businessId: string): Promise<{ all: number; due: number; quiet: number; rebook_days: number; lapsed_days: number }> {
+  const [r] = await db()`
+    SELECT count(*)::int AS all,
+           count(*) FILTER (WHERE x.days >= p.rebook_days AND x.days < p.lapsed_days)::int AS due,
+           count(*) FILTER (WHERE x.days >= p.lapsed_days)::int AS quiet,
+           p.rebook_days, p.lapsed_days
+    FROM programs p
+    LEFT JOIN (
+      SELECT c.business_id,
+             floor(extract(epoch FROM now() - COALESCE(c.last_visit_at, c.joined_at)) / 86400)::int AS days
+      FROM customers c WHERE c.business_id = ${businessId}
+    ) x ON x.business_id = p.business_id
+    WHERE p.business_id = ${businessId}
+    GROUP BY p.rebook_days, p.lapsed_days
+  `
+  return (r as unknown as { all: number; due: number; quiet: number; rebook_days: number; lapsed_days: number })
+    ?? { all: 0, due: 0, quiet: 0, rebook_days: 21, lapsed_days: 60 }
+}
+
+export function seenLine(r: Pick<CustomerRow, 'visited' | 'days'>): string {
+  const when = r.days === 0 ? 'today' : r.days === 1 ? 'yesterday' : `${r.days} days ago`
+  return r.visited ? `Last in ${when}` : `Joined ${when}, no visit yet`
+}
+
+// 18687084174 -> +1 868 708 4174. Other lengths are shown as typed, with a +.
+export function showPhone(digits: string): string {
+  const m = /^1(\d{3})(\d{3})(\d{4})$/.exec(digits)
+  return m ? `+1 ${m[1]} ${m[2]} ${m[3]}` : `+${digits}`
+}

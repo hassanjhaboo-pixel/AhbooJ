@@ -8,8 +8,8 @@ Wallet come last because they need paid developer accounts and rest on everythin
 | 1. Foundations | Database tables, the card rules (stamps, halfway reward, levels), server-only data access | Done |
 | 2. Join and web card | `/j/<business>` join page, `/c/<token>` card with QR, share link, business info | Done |
 | 3. Logins and counter | Operator and owner logins, staff PINs, camera scan of the card QR, stamp, redeem, undo, find by name or phone, staff notes, referral and surprise stamps, first operator console and owner page | Done |
-| 4. Owner dashboard | Due back and gone quiet lists, card setup (colours, rewards, perks), contrast check on colours | Next |
-| 5. Messages | Rebook, aftercare and win-back messages, sent as WhatsApp click-to-send from the counter | |
+| 4. Owner dashboard | Due back and gone quiet lists, customer list with search, card setup (colours, rewards, perks, timings, back of card) with a live preview and contrast check | Done |
+| 5. Messages | Rebook, aftercare and win-back messages, sent as WhatsApp click-to-send from the counter | Next |
 | 6. Operator console | Clients, plans, trials, contractors and their 25% / 75% commission, leads, payments | |
 | 7. Apple and Google Wallet | Signed Apple passes and Google Wallet objects that update when the card changes | |
 
@@ -31,6 +31,12 @@ Wallet come last because they need paid developer accounts and rest on everythin
   WhatsApp number across the whole app, so an owner with two shops needs two numbers for now.
 - **Staff use a PIN, not an account.** The owner adds and removes them. Removing one
   ends their counter login straight away.
+- **Due back and gone quiet come from two numbers per business.** Due back after
+  `rebook_days` (default 21) since the last visit, gone quiet after `lapsed_days`
+  (default 60). Someone who joined but never came counts from the day they joined.
+- **Card colours must be readable.** Text and labels need 4.5:1 contrast on the card
+  colour (WCAG AA). The form shows the ratio live; the server refuses anything lower.
+- **Owners edit their card, not their plan.** Levels are switched on by the operator.
 - **Undo is for the last action, within 30 minutes.** It takes back everything that
   one tap did, including a friend bonus paid to the person who referred them.
 

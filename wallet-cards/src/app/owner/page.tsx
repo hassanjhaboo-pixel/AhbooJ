@@ -3,6 +3,9 @@ import { StateForm } from '@/components/StateForm'
 import { TopBar } from '@/components/TopBar'
 import { listStaff } from '@/lib/accounts'
 import { ownerSummary } from '@/lib/businesses'
+import { CustomerRows } from '@/components/CustomerRows'
+import { customerList, listCounts } from '@/lib/dashboard'
+import Link from 'next/link'
 import { qrSvg } from '@/lib/qr'
 import { appUrl, requireOwner } from '@/lib/session'
 import { addStaffAction, removeStaffAction } from './actions'
@@ -11,7 +14,10 @@ export const metadata: Metadata = { title: 'Your loyalty card', robots: { index:
 
 export default async function OwnerPage() {
   const me = await requireOwner()
-  const [s, staff] = await Promise.all([ownerSummary(me.business_id), listStaff(me.business_id)])
+  const [s, staff, counts, due, quiet] = await Promise.all([
+    ownerSummary(me.business_id), listStaff(me.business_id), listCounts(me.business_id),
+    customerList(me.business_id, 'due', { limit: 5 }), customerList(me.business_id, 'quiet', { limit: 5 }),
+  ])
   const joinUrl = `${appUrl()}/j/${s.slug}`
   const counterUrl = `${appUrl()}/counter/${s.slug}`
   const qr = await qrSvg(joinUrl)
@@ -26,7 +32,29 @@ export default async function OwnerPage() {
         <div><b>{s.visits_30d}</b><span>visits, 30 days</span></div>
         <div><b>{s.rewards_30d}</b><span>rewards, 30 days</span></div>
       </section>
-      <p className="muted small">Who is due back and who has gone quiet comes in the next update.</p>
+
+      <nav className="tabs" aria-label="Owner pages">
+        <Link href="/owner/customers" className="tab">All customers</Link>
+        <Link href="/owner/card" className="tab">Card setup</Link>
+      </nav>
+
+      <section className="panel">
+        <div className="row-between">
+          <h2>Due back ({counts.due})</h2>
+          {counts.due > due.length && <Link href="/owner/customers?list=due" className="small">See all</Link>}
+        </div>
+        <p className="muted small">Last in {counts.rebook_days} or more days ago. A reminder now usually brings them back.</p>
+        <CustomerRows rows={due} empty="Nobody is due back right now." />
+      </section>
+
+      <section className="panel">
+        <div className="row-between">
+          <h2>Gone quiet ({counts.quiet})</h2>
+          {counts.quiet > quiet.length && <Link href="/owner/customers?list=quiet" className="small">See all</Link>}
+        </div>
+        <p className="muted small">Not in for {counts.lapsed_days} days or more. Worth a personal message.</p>
+        <CustomerRows rows={quiet} empty="Nobody has gone quiet. Good sign." />
+      </section>
 
       <section className="panel">
         <h2>Counter screen</h2>

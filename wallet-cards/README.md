@@ -40,9 +40,10 @@ npm run dev                  # http://localhost:3000/j/demo-nails
 npm test                     # card rules and codes, no database needed
 npm run test:db              # join and card against the database in DATABASE_URL
 npm run test:counter         # logins, PINs and the counter against DATABASE_URL
+npm run test:owner           # due back, gone quiet and card setup against DATABASE_URL
 ```
 
-`npm run test:db` and `npm run test:counter` write test rows (customers, businesses,
+`npm run test:db`, `test:counter` and `test:owner` write test rows (customers, businesses,
 logins). Point them at a local or test database, not a live one.
 
 ## Who logs in where

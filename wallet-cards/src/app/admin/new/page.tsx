@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { StateForm } from '@/components/StateForm'
+import { ColourFields } from '@/components/ColourFields'
 import { requireOperator } from '@/lib/session'
 import { addBusinessAction } from '../actions'
 
@@ -86,11 +87,7 @@ export default async function NewBusinessPage() {
               <input id="mid_reward" name="mid_reward" maxLength={60} placeholder="25% off nail art" />
             </div>
           </div>
-          <div className="colors">
-            <label>Card colour <input type="color" name="bg_color" defaultValue="#1f3a32" /></label>
-            <label>Text <input type="color" name="fg_color" defaultValue="#ffffff" /></label>
-            <label>Labels <input type="color" name="label_color" defaultValue="#d8e6df" /></label>
-          </div>
+          <ColourFields name="" bg="#1f3a32" fg="#ffffff" label="#d8e6df" />
         </fieldset>
       </StateForm>
     </main>

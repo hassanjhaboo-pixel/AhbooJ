@@ -2,6 +2,7 @@
 // Server code only, no Next.js imports.
 import { db } from './db.ts'
 import { normalizePhone } from './codes.ts'
+import { cardColourProblem } from './contrast.ts'
 
 export type NewBusiness = {
   name: string
@@ -22,7 +23,6 @@ export type NewBusiness = {
 }
 
 const KINDS = ['beauty', 'food', 'fitness', 'pets', 'cars', 'other']
-const HEX = /^#[0-9a-fA-F]{6}$/
 
 export function slugify(text: string): string {
   return text.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40)
@@ -54,7 +54,8 @@ export async function createBusiness(input: NewBusiness): Promise<{ ok: true; bu
   const headStart = Number(input.headStart || 0)
   if (!Number.isInteger(headStart) || headStart < 0 || headStart > 3) return { ok: false, error: 'Head start must be 0 to 3.' }
   const colors = [input.bgColor, input.fgColor, input.labelColor]
-  if (!colors.every((c) => HEX.test(c))) return { ok: false, error: 'Pick the three card colours.' }
+  const colourProblem = cardColourProblem(colors[0], colors[1], colors[2])
+  if (colourProblem) return { ok: false, error: colourProblem }
 
   try {
     return await db().begin(async (tx) => {

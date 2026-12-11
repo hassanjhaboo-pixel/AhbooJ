@@ -35,6 +35,12 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
       </section>
 
       <section className="panel">
+        <h2>Card setup</h2>
+        <p className="muted">Colours, rewards, levels, timings and the back of the card. The owner can change these too.</p>
+        <Link href={`/admin/b/${b.id}/card`} className="btn secondary">Edit the card</Link>
+      </section>
+
+      <section className="panel">
         <h2>Join QR code</h2>
         <p className="muted">Customers scan this to get a card. Print it for the counter, or post the link on Instagram.</p>
         <div className="qr-big" dangerouslySetInnerHTML={{ __html: qr }} role="img" aria-label={`QR code for ${joinUrl}`} />
