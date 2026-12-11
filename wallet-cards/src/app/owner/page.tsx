@@ -8,16 +8,18 @@ import { customerList, listCounts } from '@/lib/dashboard'
 import Link from 'next/link'
 import { qrSvg } from '@/lib/qr'
 import { appUrl, requireOwner } from '@/lib/session'
-import { addStaffAction, removeStaffAction } from './actions'
+import { getCardSetup } from '@/lib/cardsetup'
+import { addStaffAction, logOwnerMessageAction, removeStaffAction } from './actions'
 
 export const metadata: Metadata = { title: 'Your loyalty card', robots: { index: false } }
 
 export default async function OwnerPage() {
   const me = await requireOwner()
-  const [s, staff, counts, due, quiet] = await Promise.all([
+  const [s, staff, counts, due, quiet, setup] = await Promise.all([
     ownerSummary(me.business_id), listStaff(me.business_id), listCounts(me.business_id),
-    customerList(me.business_id, 'due', { limit: 5 }), customerList(me.business_id, 'quiet', { limit: 5 }),
+    customerList(me.business_id, 'due', { limit: 5 }), customerList(me.business_id, 'quiet', { limit: 5 }), getCardSetup(me.business_id),
   ])
+  if (!setup) throw new Error('Business setup missing')
   const joinUrl = `${appUrl()}/j/${s.slug}`
   const counterUrl = `${appUrl()}/counter/${s.slug}`
   const qr = await qrSvg(joinUrl)
@@ -44,7 +46,7 @@ export default async function OwnerPage() {
           {counts.due > due.length && <Link href="/owner/customers?list=due" className="small">See all</Link>}
         </div>
         <p className="muted small">Last in {counts.rebook_days} or more days ago. A reminder now usually brings them back.</p>
-        <CustomerRows rows={due} empty="Nobody is due back right now." />
+        <CustomerRows setup={setup} log={logOwnerMessageAction} rows={due} empty="Nobody is due back right now." />
       </section>
 
       <section className="panel">
@@ -53,7 +55,7 @@ export default async function OwnerPage() {
           {counts.quiet > quiet.length && <Link href="/owner/customers?list=quiet" className="small">See all</Link>}
         </div>
         <p className="muted small">Not in for {counts.lapsed_days} days or more. Worth a personal message.</p>
-        <CustomerRows rows={quiet} empty="Nobody has gone quiet. Good sign." />
+        <CustomerRows setup={setup} log={logOwnerMessageAction} rows={quiet} empty="Nobody has gone quiet. Good sign." />
       </section>
 
       <section className="panel">

@@ -17,6 +17,10 @@ export type Program = {
   rebook_days: number
   lapsed_days: number
   signer: string
+  // Owner's own message wording (step 5). Empty means the default wording.
+  msg_rebook?: string | null
+  msg_aftercare?: string | null
+  msg_winback?: string | null
 }
 
 export type CardState = {

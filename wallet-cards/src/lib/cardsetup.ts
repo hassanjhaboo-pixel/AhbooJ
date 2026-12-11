@@ -4,6 +4,7 @@
 import { db } from './db.ts'
 import { normalizePhone } from './codes.ts'
 import { cardColourProblem } from './contrast.ts'
+import { DEFAULT_TEMPLATES, DETAILS, MESSAGE_KINDS, TEMPLATE_MAX, KIND_LABEL, unknownDetails } from './compose.ts'
 import type { Business } from './cards.ts'
 import type { Program } from './ladder.ts'
 
@@ -90,6 +91,18 @@ export async function saveCardSetup(businessId: string, f: Record<string, string
   if (waInput && !whatsapp) return { ok: false, error: 'Check the WhatsApp number.' }
   const address = text(f.address, 120), hours = text(f.hours, 120)
 
+  // Message wording: empty, or the same as the default, is stored as "use the default".
+  const wording: Record<string, string | null> = {}
+  for (const kind of MESSAGE_KINDS) {
+    const raw = (f[`msg_${kind}`] ?? '').replace(/\r\n?/g, '\n').trim()
+    if (raw.length > TEMPLATE_MAX) return { ok: false, error: `The ${KIND_LABEL[kind].toLowerCase()} message is too long. Keep it under ${TEMPLATE_MAX} characters.` }
+    const unknown = unknownDetails(raw)
+    if (unknown.length) {
+      return { ok: false, error: `The ${KIND_LABEL[kind].toLowerCase()} message has {${unknown[0]}}, which is not a detail we know. You can use: ${Object.keys(DETAILS).map((d) => `{${d}}`).join(' ')}` }
+    }
+    wording[kind] = !raw || raw === DEFAULT_TEMPLATES[kind] ? null : raw
+  }
+
   await db().begin(async (tx) => {
     await tx`
       UPDATE businesses SET bg_color = ${bg}, fg_color = ${fg}, label_color = ${label},
@@ -101,7 +114,8 @@ export async function saveCardSetup(businessId: string, f: Record<string, string
       UPDATE programs SET stamps_needed = ${stampsNeeded}, reward_text = ${reward}, mid_stamp = ${midStamp}, mid_reward = ${midReward},
         head_start = ${headStart}, referral_bonus = ${referral}, surprise_every = ${surprise}, levels_on = ${levelsOn},
         silver_perk = ${silver}, gold_perk = ${gold}, legacy_perk = ${legacy},
-        rebook_days = ${rebook}, lapsed_days = ${lapsed}, signer = ${signer}
+        rebook_days = ${rebook}, lapsed_days = ${lapsed}, signer = ${signer},
+        msg_rebook = ${wording.rebook}, msg_aftercare = ${wording.aftercare}, msg_winback = ${wording.winback}
       WHERE business_id = ${businessId}
     `
   })

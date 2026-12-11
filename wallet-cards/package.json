@@ -10,7 +10,8 @@
     "test": "node --experimental-strip-types --test scripts/*.test.ts",
     "test:db": "node --experimental-strip-types scripts/join.integration.ts",
     "test:counter": "node --experimental-strip-types scripts/counter.integration.ts",
-    "test:owner": "node --experimental-strip-types scripts/owner.integration.ts"
+    "test:owner": "node --experimental-strip-types scripts/owner.integration.ts",
+    "test:messages": "node --experimental-strip-types scripts/messages.integration.ts"
   },
   "engines": {
     "node": ">=22.6.0"

@@ -1,6 +1,7 @@
 // The card setup form's fields, shared by the owner's page and the operator console.
 import type { CardSetup } from '@/lib/cardsetup'
 import { ColourFields } from './ColourFields'
+import { DETAILS, KIND_LABEL, MESSAGE_KINDS, TEMPLATE_MAX, templateFor } from '@/lib/compose'
 
 type Props = { setup: CardSetup; operator?: boolean }
 
@@ -101,6 +102,32 @@ export function CardSetupFields({ setup: { business: b, program: p }, operator }
           <label htmlFor="signer">Messages signed by</label>
           <input id="signer" name="signer" maxLength={40} defaultValue={p.signer} placeholder="Asha at Glow Nails" />
         </div>
+      </fieldset>
+
+      <fieldset className="group">
+        <legend>WhatsApp messages</legend>
+        <p className="hint">
+          The send buttons open WhatsApp with these typed in, ready to change before sending.
+          Rebook shows for customers who are due back, win-back for those who have gone quiet,
+          and aftercare at the counter after a visit.
+        </p>
+        <p className="hint">
+          Rebook and win-back start with two opening lines. Only one is used: the first for customers
+          who have had a visit, the second for those who joined but have not come in yet.
+        </p>
+        {MESSAGE_KINDS.map((kind) => (
+          <div className="field" key={kind}>
+            <label htmlFor={`msg_${kind}`}>{KIND_LABEL[kind]}</label>
+            <textarea id={`msg_${kind}`} name={`msg_${kind}`} rows={8} maxLength={TEMPLATE_MAX} defaultValue={templateFor(p, kind)} />
+          </div>
+        ))}
+        <details>
+          <summary className="small strong">Details you can use</summary>
+          <ul className="details-list small">
+            {Object.entries(DETAILS).map(([name, what]) => <li key={name}><code>{`{${name}}`}</code> {what}</li>)}
+          </ul>
+          <p className="hint">A line is left out when its detail is missing, for example the booking line when there is no booking link. Empty a box to go back to the standard wording.</p>
+        </details>
       </fieldset>
 
       <fieldset className="group">

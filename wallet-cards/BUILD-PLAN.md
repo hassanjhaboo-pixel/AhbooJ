@@ -9,8 +9,8 @@ Wallet come last because they need paid developer accounts and rest on everythin
 | 2. Join and web card | `/j/<business>` join page, `/c/<token>` card with QR, share link, business info | Done |
 | 3. Logins and counter | Operator and owner logins, staff PINs, camera scan of the card QR, stamp, redeem, undo, find by name or phone, staff notes, referral and surprise stamps, first operator console and owner page | Done |
 | 4. Owner dashboard | Due back and gone quiet lists, customer list with search, card setup (colours, rewards, perks, timings, back of card) with a live preview and contrast check | Done |
-| 5. Messages | Rebook, aftercare and win-back messages, sent as WhatsApp click-to-send from the counter | Next |
-| 6. Operator console | Clients, plans, trials, contractors and their 25% / 75% commission, leads, payments | |
+| 5. Messages | Rebook, aftercare and win-back messages as WhatsApp click-to-send from the owner's lists and the counter, owner-editable wording, sent log, messages on/off per customer | Done |
+| 6. Operator console | Clients, plans, trials, contractors and their 25% / 75% commission, leads, payments | Next |
 | 7. Apple and Google Wallet | Signed Apple passes and Google Wallet objects that update when the card changes | |
 
 ## Decisions so far
@@ -37,6 +37,14 @@ Wallet come last because they need paid developer accounts and rest on everythin
 - **Card colours must be readable.** Text and labels need 4.5:1 contrast on the card
   colour (WCAG AA). The form shows the ratio live; the server refuses anything lower.
 - **Owners edit their card, not their plan.** Levels are switched on by the operator.
+- **Messages are click-to-send, not sent by the app.** A button opens WhatsApp on the
+  owner's or shop's phone with the message typed in; they can change it, then press send.
+  No WhatsApp Business API, so no per-message fees and no template approval. The app logs
+  the tap, not the send, because it cannot see what happens inside WhatsApp.
+- **Only customers who said yes get send buttons.** The yes is the tick box on the join
+  form. Staff switch it off when someone asks to stop.
+- **A line with a missing detail is left out of a message.** So one template works for
+  customers with or without a saved usual, and businesses with or without a booking link.
 - **Undo is for the last action, within 30 minutes.** It takes back everything that
   one tap did, including a friend bonus paid to the person who referred them.
 

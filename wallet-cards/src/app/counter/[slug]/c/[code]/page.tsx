@@ -4,10 +4,13 @@ import { notFound, redirect } from 'next/navigation'
 import { StateForm } from '@/components/StateForm'
 import { businessForCounter } from '@/lib/businesses'
 import { findByScanCode, lastUndoable } from '@/lib/counter'
-import { db } from '@/lib/db'
+import { getCardSetup } from '@/lib/cardsetup'
+import { composeMessage, whatsappLink } from '@/lib/compose'
+import { lastMessage } from '@/lib/messages'
+import { SendButton } from '@/components/SendButton'
 import { levelOf, midReady, nextLine, rewardReady, stampBoxes, type Program } from '@/lib/ladder'
 import { appUrl, currentStaff } from '@/lib/session'
-import { halfwayAction, notesAction, redeemAction, stampAction, undoAction } from '../../actions'
+import { consentAction, halfwayAction, logCounterMessageAction, notesAction, redeemAction, stampAction, undoAction } from '../../actions'
 
 export const metadata: Metadata = { title: 'Customer', robots: { index: false } }
 
@@ -25,6 +28,8 @@ const DONE: Record<string, string> = {
   'undo-redeem': 'Undone: the reward is back on the card.',
   'undo-mid_used': 'Undone: the halfway treat is back on the card.',
   'notes': 'Notes saved.',
+  'consent-on': 'Messages on for this customer.',
+  'consent-off': 'Messages off. No send buttons will show for them.',
 }
 
 function ago(d: Date | null): string {
@@ -53,12 +58,20 @@ export default async function CustomerAtCounter({ params, searchParams }: Props)
       </main>
     )
   }
-  const [p] = await db()`SELECT * FROM programs WHERE business_id = ${b.id}`
-  const program = p as unknown as Program
+  const setup = await getCardSetup(b.id)
+  if (!setup) notFound()
+  const program: Program = setup.program
   const ready = rewardReady(program, c.state)
   const halfway = midReady(program, c.state)
   const level = levelOf(program, c.state)
-  const last = await lastUndoable(b.id, c.id)
+  const [last, lastMsg] = await Promise.all([lastUndoable(b.id, c.id), lastMessage(b.id, c.id)])
+  const visitedToday = c.last_visit_at !== null && ago(c.last_visit_at) === 'today'
+  const aftercare = c.consent && visitedToday
+    ? composeMessage('aftercare', {
+        customerName: c.name, usual: c.usual, visited: true, days: 0, state: c.state, program,
+        businessName: setup.business.name, bookingUrl: setup.business.booking_url, cardUrl: `${appUrl()}/c/${c.token}`,
+      })
+    : null
 
   const cardLink = `${appUrl()}/c/${c.token}`
   const resend = `https://wa.me/${c.phone}?text=${encodeURIComponent(`Hi ${c.name.split(' ')[0]}, here is your ${b.name} card: ${cardLink}`)}`
@@ -126,6 +139,31 @@ export default async function CustomerAtCounter({ params, searchParams }: Props)
             <input id="note" name="note" defaultValue={c.personal_note ?? ''} maxLength={200} placeholder="e.g. daughter's wedding in March" />
           </div>
         </StateForm>
+      </section>
+
+      <section className="panel">
+        <h2>WhatsApp messages</h2>
+        {!c.consent ? (
+          <p className="muted">Messages are off for {c.name.split(' ')[0]}. Turn them on only if they say yes.</p>
+        ) : aftercare ? (
+          <>
+            <p className="muted small">Thank them for today. WhatsApp opens with this typed in:</p>
+            <p className="message-preview">{aftercare}</p>
+            <SendButton href={whatsappLink(c.phone, aftercare)} label="Send aftercare" log={logCounterMessageAction.bind(null, slug, c.scan_code, c.id, 'aftercare')} />
+          </>
+        ) : (
+          <p className="muted small">After you stamp a visit, an aftercare message shows here.</p>
+        )}
+        {lastMsg && (
+          <p className="muted small">Last message: {lastMsg.kind === 'aftercare' ? 'aftercare' : lastMsg.kind === 'rebook' ? 'rebook' : 'win-back'}, {ago(new Date(Date.now() - lastMsg.days * 864e5))}{lastMsg.sent_by ? `, by ${lastMsg.sent_by}` : ''}.</p>
+        )}
+        <StateForm
+          key={`consent-${fresh}`}
+          action={consentAction.bind(null, slug, c.scan_code, c.id, !c.consent)}
+          submit={c.consent ? 'They asked for no messages' : 'They said yes to messages'}
+          busy="Saving…"
+          secondary
+        />
       </section>
 
       <section className="panel">

@@ -16,6 +16,7 @@ export type CounterCustomer = {
   personal_note: string | null
   joined_at: Date
   last_visit_at: Date | null
+  consent: boolean
   state: CardState
 }
 
@@ -56,6 +57,7 @@ function toCustomer(r: Record<string, unknown>): CounterCustomer {
     id: r.id as string, name: r.name as string, phone: r.phone as string, token: r.token as string,
     scan_code: r.scan_code as string, usual: (r.usual as string) ?? null, personal_note: (r.personal_note as string) ?? null,
     joined_at: r.joined_at as Date, last_visit_at: (r.last_visit_at as Date) ?? null,
+    consent: r.consent_at !== null && r.consent_at !== undefined,
     state: { stamps: r.stamps as number, cards_done: r.cards_done as number, visits: r.visits as number, mid_used: r.mid_used as boolean },
   }
 }

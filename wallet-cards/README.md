@@ -10,7 +10,7 @@ See `BUILD-PLAN.md` for the seven build steps and what each one adds.
 
 1. **Database.** Create a new Supabase project (not the AhbooJ Desserts one) in
    East US (North Virginia), next to Vercel's default server region.
-   In its SQL Editor, run `db/001_core.sql`, then `db/002_accounts.sql`.
+   In its SQL Editor, run `db/001_core.sql`, then `db/002_accounts.sql`, then `db/003_messages.sql`.
    To try it out, also run `db/seed_demo.sql`. Each file is safe to run twice.
 2. **Connection string.** In Supabase, open Connect, choose the Transaction pooler
    (port 6543) and copy the URI. That is `DATABASE_URL`.
@@ -41,9 +41,10 @@ npm test                     # card rules and codes, no database needed
 npm run test:db              # join and card against the database in DATABASE_URL
 npm run test:counter         # logins, PINs and the counter against DATABASE_URL
 npm run test:owner           # due back, gone quiet and card setup against DATABASE_URL
+npm run test:messages        # message log, consent and wording against DATABASE_URL
 ```
 
-`npm run test:db`, `test:counter` and `test:owner` write test rows (customers, businesses,
+`npm run test:db`, `test:counter`, `test:owner` and `test:messages` write test rows (customers, businesses,
 logins). Point them at a local or test database, not a live one.
 
 ## Who logs in where

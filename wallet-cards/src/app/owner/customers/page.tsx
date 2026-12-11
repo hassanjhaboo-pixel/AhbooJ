@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { CustomerRows } from '@/components/CustomerRows'
 import { customerList, listCounts, type ListName } from '@/lib/dashboard'
 import { requireOwner } from '@/lib/session'
+import { getCardSetup } from '@/lib/cardsetup'
+import { logOwnerMessageAction } from '../actions'
 
 export const metadata: Metadata = { title: 'Customers', robots: { index: false } }
 
@@ -13,7 +15,8 @@ export default async function CustomersPage({ searchParams }: Props) {
   const sp = await searchParams
   const list: ListName = sp.list === 'due' || sp.list === 'quiet' ? sp.list : 'all'
   const q = typeof sp.q === 'string' ? sp.q : ''
-  const [counts, rows] = await Promise.all([listCounts(me.business_id), customerList(me.business_id, list, { q })])
+  const [counts, rows, setup] = await Promise.all([listCounts(me.business_id), customerList(me.business_id, list, { q }), getCardSetup(me.business_id)])
+  if (!setup) throw new Error('Business setup missing')
 
   const tabs: { key: ListName; label: string }[] = [
     { key: 'due', label: `Due back (${counts.due})` },
@@ -43,7 +46,7 @@ export default async function CustomersPage({ searchParams }: Props) {
         <button className="btn secondary">Find</button>
       </form>
       <p className="muted small">{explain}</p>
-      <CustomerRows rows={rows} empty={q ? 'Nobody matches that.' : list === 'all' ? 'No customers yet. Share your join QR code to get the first ones.' : 'Nobody on this list right now.'} />
+      <CustomerRows setup={setup} log={logOwnerMessageAction} rows={rows} empty={q ? 'Nobody matches that.' : list === 'all' ? 'No customers yet. Share your join QR code to get the first ones.' : 'Nobody on this list right now.'} />
       {rows.length === 200 && <p className="muted small">Showing the first 200. Search to find someone else.</p>}
     </main>
   )

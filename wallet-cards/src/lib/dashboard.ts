@@ -20,7 +20,12 @@ export type CustomerRow = {
   days: number            // days since last seen
   stamps: number
   visits: number
+  cards_done: number
+  mid_used: boolean
   reward_ready: boolean
+  token: string           // for the card link in messages
+  last_msg_kind: string | null
+  last_msg_days: number | null
 }
 
 const LIST_FILTER = {
@@ -51,18 +56,22 @@ export async function customerList(businessId: string, list: ListName, opts: { q
 
   const rows = await sql`
     SELECT x.id, x.name, x.phone, x.usual, x.personal_note, x.consent, x.visited, x.days,
-           x.stamps, x.visits, (x.stamps >= x.stamps_needed) AS reward_ready
+           x.stamps, x.visits, x.cards_done, x.mid_used, (x.stamps >= x.stamps_needed) AS reward_ready, x.token,
+           m.kind AS last_msg_kind, floor(extract(epoch FROM now() - m.created_at) / 86400)::int AS last_msg_days
     FROM (
-      SELECT c.id, c.name, c.phone, c.usual, c.personal_note,
+      SELECT c.id, c.name, c.phone, c.usual, c.personal_note, c.token,
              (c.consent_at IS NOT NULL) AS consent,
              (c.last_visit_at IS NOT NULL) AS visited,
              floor(extract(epoch FROM now() - COALESCE(c.last_visit_at, c.joined_at)) / 86400)::int AS days,
-             s.stamps, s.visits, p.stamps_needed, p.rebook_days, p.lapsed_days
+             s.stamps, s.visits, s.cards_done, s.mid_used, p.stamps_needed, p.rebook_days, p.lapsed_days
       FROM customers c
       JOIN customer_state s ON s.customer_id = c.id
       JOIN programs p ON p.business_id = c.business_id
       WHERE c.business_id = ${businessId}
     ) x
+    LEFT JOIN LATERAL (
+      SELECT kind, created_at FROM messages_sent ms WHERE ms.customer_id = x.id ORDER BY created_at DESC LIMIT 1
+    ) m ON true
     WHERE ${sql.unsafe(LIST_FILTER[list])} ${search}
     ORDER BY ${sql.unsafe(LIST_ORDER[list])}
     LIMIT ${limit}

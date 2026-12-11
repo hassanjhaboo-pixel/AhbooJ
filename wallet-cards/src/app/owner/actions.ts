@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache'
 import { addStaff, removeStaff } from '@/lib/accounts'
 import { saveCardSetup } from '@/lib/cardsetup'
+import { logMessage } from '@/lib/messages'
+import type { MessageKind } from '@/lib/compose'
 import { requireOwner } from '@/lib/session'
 import type { FormState } from '@/components/StateForm'
 
@@ -29,4 +31,10 @@ export async function saveCardAction(_prev: FormState, form: FormData): Promise<
   if (!result.ok) return { error: result.error }
   revalidatePath('/owner', 'layout')
   return { error: null, message: 'Saved. Every customer’s card shows the change now.' }
+}
+
+// Called when the owner taps a WhatsApp button on her lists.
+export async function logOwnerMessageAction(customerId: string, kind: MessageKind): Promise<void> {
+  const me = await requireOwner()
+  if (await logMessage(me.business_id, customerId, kind, me.name)) revalidatePath('/owner', 'layout')
 }

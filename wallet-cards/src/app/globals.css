@@ -227,7 +227,7 @@ details.panel summary { cursor: pointer; }
 .list-item.person { align-items: flex-start; }
 .person-main { display: grid; gap: 2px; min-width: 0; }
 .person-side { display: grid; gap: var(--s1); justify-items: end; text-align: right; flex: none; }
-.person-side a { color: var(--ink); }
+.person-side a:not(.btn) { color: var(--ink); }
 .tag.plain { background: var(--paper); color: var(--ink-2); }
 .hint { font-size: 13px; color: var(--ink-2); margin: 0; }
 .colour-fields { display: grid; gap: var(--s3); }
@@ -237,3 +237,14 @@ details.panel summary { cursor: pointer; }
 .check-ok { color: #14532d; }
 .check-bad { color: #8a1111; }
 .nowrap { white-space: nowrap; }
+
+/* ---------- Step 5: messages ---------- */
+.field textarea {
+  font: inherit; font-size: 16px; line-height: 1.4; padding: var(--s3);
+  border: 1px solid #8a8a93; border-radius: 10px; background: #fff; color: var(--ink); width: 100%; resize: vertical;
+}
+.field textarea:focus-visible { outline: 3px solid #1f5fbf; outline-offset: 2px; }
+.details-list { margin: var(--s2) 0; padding-left: var(--s4); display: grid; gap: var(--s1); color: var(--ink-2); }
+.details-list code { color: var(--ink); }
+.person-side .btn { white-space: nowrap; }
+.message-preview { white-space: pre-wrap; background: var(--paper); border-radius: 10px; padding: var(--s3); margin: 0; font-size: 15px; }

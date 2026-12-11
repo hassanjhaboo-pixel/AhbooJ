@@ -5,6 +5,8 @@ import { revalidatePath } from 'next/cache'
 import { endStaffSession, staffLogIn } from '@/lib/accounts'
 import { businessForCounter } from '@/lib/businesses'
 import { redeem, saveNotes, stamp, undo, useHalfway, type ActionResult } from '@/lib/counter'
+import { logMessage, setConsent } from '@/lib/messages'
+import type { MessageKind } from '@/lib/compose'
 import { clearStaffCookie, currentStaff, readStaffCookie, setStaffCookie } from '@/lib/session'
 import type { FormState } from '@/components/StateForm'
 
@@ -54,4 +56,17 @@ export async function undoAction(slug: string, code: string, customerId: string,
 }
 export async function notesAction(slug: string, code: string, customerId: string, _prev: FormState, form: FormData) {
   return asStaff(slug, code, (bid) => saveNotes(bid, customerId, text(form, 'usual'), text(form, 'note')))
+}
+
+export async function consentAction(slug: string, code: string, customerId: string, yes: boolean, _prev: FormState) {
+  return asStaff(slug, code, (bid) => setConsent(bid, customerId, yes))
+}
+
+// Called when staff tap a WhatsApp button at the counter.
+export async function logCounterMessageAction(slug: string, code: string, customerId: string, kind: MessageKind): Promise<void> {
+  const b = await businessForCounter(slug)
+  if (!b) return
+  const staff = await currentStaff(b.id)
+  if (!staff) return
+  if (await logMessage(b.id, customerId, kind, staff.label)) revalidatePath(`/counter/${slug}/c/${encodeURIComponent(code)}`)
 }
