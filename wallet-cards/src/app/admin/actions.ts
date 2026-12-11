@@ -14,6 +14,7 @@ import { shortDate } from '@/lib/billing'
 import { readAccountCookie } from '@/lib/session'
 import { saveCardSetup } from '@/lib/cardsetup'
 import { setExtras } from '@/lib/site'
+import { refreshWalletDesign } from '@/lib/walletsync'
 import { addPhotoForm, addServiceForm, bookingRulesForm, hoursForm, pageTextForm, removePhotoForm, removeServiceForm, updateServiceForm } from '@/lib/siteforms'
 import { appUrl, requireOperator } from '@/lib/session'
 import type { FormState } from '@/components/StateForm'
@@ -66,6 +67,7 @@ export async function saveCardAdminAction(businessId: string, _prev: FormState, 
   const result = await saveCardSetup(businessId, fields, { levelsOn: form.get('levels_on') === 'on' })
   if (!result.ok) return { error: result.error }
   revalidatePath(`/admin/b/${businessId}`, 'layout')
+  refreshWalletDesign(businessId)
   return { error: null, message: `Saved. Every customer’s card shows the change now.${result.warning ? ` Note: ${result.warning}` : ''}` }
 }
 
@@ -207,13 +209,16 @@ export async function releaseLeadAction(leadId: string): Promise<void> {
 // ---------- A client's logo ----------
 export async function uploadLogoAdminAction(businessId: string, _prev: FormState, form: FormData): Promise<FormState> {
   await requireOperator()
-  return logoUpload(businessId, form)
+  const r = await logoUpload(businessId, form)
+  if (!r.error) refreshWalletDesign(businessId)
+  return r
 }
 
 export async function removeLogoAdminAction(businessId: string, _prev: FormState): Promise<FormState> {
   await requireOperator()
   await removeLogo(businessId)
   revalidatePath('/', 'layout')
+  refreshWalletDesign(businessId)
   return { error: null, message: 'Logo removed. The card shows the first letter of the name instead.' }
 }
 

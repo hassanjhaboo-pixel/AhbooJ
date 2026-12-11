@@ -62,3 +62,13 @@ the browser API can read nothing, and the app reaches the data from the server.
 - The app connects to the database as its owner role. A narrower role would limit the damage
   of a future bug; worth doing when there is a second developer.
 - Styles allow inline `style` attributes (card colours need them). Styles cannot run code.
+
+## Google Wallet
+
+- The Google key lives only in Vercel's settings, never in the code. It can only manage this
+  issuer's passes; if it leaks, delete it in Google Cloud and make a new one.
+- The save link names the pass only (its id and class). Names and stamps travel from our
+  server to Google directly, never through the link.
+- "Add to Google Wallet" needs the card link, the same key as the card page, and is limited to
+  30 tries an hour per address.
+- Updates run after the counter has its answer, so a slow or broken Google never holds up a stamp.

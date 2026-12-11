@@ -6,9 +6,10 @@ import QRCode from 'qrcode'
 import { cardVersion, getCard } from '@/lib/cards'
 import { StampRow } from '@/components/StampRow'
 import { LiveRefresh } from '@/components/LiveRefresh'
+import { walletOn } from '@/lib/gwallet'
 import { levelOf, levelPerk, midReady, nextLine, rewardReady, stampBoxes } from '@/lib/ladder'
 
-type Props = { params: Promise<{ token: string }> }
+type Props = { params: Promise<{ token: string }>; searchParams: Promise<{ wallet?: string }> }
 
 export const metadata: Metadata = {
   title: 'Your card',
@@ -18,8 +19,9 @@ export const metadata: Metadata = {
 
 const appUrl = () => (process.env.APP_URL ?? 'http://localhost:3000').replace(/\/$/, '')
 
-export default async function CardPage({ params }: Props) {
+export default async function CardPage({ params, searchParams }: Props) {
   const { token } = await params
+  const walletTrouble = (await searchParams).wallet
   const [card, version] = await Promise.all([getCard(token), cardVersion(token)])
   if (!card) notFound()
   const { business, program, customer, state } = card
@@ -126,6 +128,19 @@ export default async function CardPage({ params }: Props) {
 
       <section className="panel">
         <h2>Keep this card handy</h2>
+        {walletOn() && (
+          <>
+            <a className="wallet-btn" href={`/api/wallet/google/${encodeURIComponent(token)}`} rel="nofollow">
+              Add to Google Wallet
+            </a>
+            {walletTrouble && (
+              <p className="error" role="alert">
+                {walletTrouble === 'busy' ? 'Too many tries from this connection. Try again in an hour.' : 'Google Wallet did not answer. Try again in a minute.'}
+              </p>
+            )}
+            <p className="muted small">Your stamps update in Google Wallet on their own.</p>
+          </>
+        )}
         <p className="muted">
           On iPhone, tap Share then Add to Home Screen. On Android, tap the menu then Add to Home screen.
         </p>

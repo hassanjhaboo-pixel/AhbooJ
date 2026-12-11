@@ -12,7 +12,7 @@ See `BUILD-PLAN.md` for the seven build steps and what each one adds.
    East US (North Virginia), next to Vercel's default server region.
    In its SQL Editor, run `db/001_core.sql`, then `db/002_accounts.sql`, then `db/003_messages.sql`,
    then `db/004_speed_and_followup.sql`,
-   then `db/005_operator.sql`, then `db/006_logos.sql`, then `db/007_counter_devices.sql`, then `db/008_page_and_booking.sql`.
+   then `db/005_operator.sql`, then `db/006_logos.sql`, then `db/007_counter_devices.sql`, then `db/008_page_and_booking.sql`, then `db/009_google_wallet.sql`.
    To try it out, also run `db/seed_demo.sql`. Each file is safe to run twice.
 2. **Connection string.** In Supabase, open Connect, choose the Transaction pooler
    (port 6543) and copy the URI. That is `DATABASE_URL`.
@@ -45,6 +45,7 @@ npm run test:counter         # logins, PINs and the counter against DATABASE_URL
 npm run test:owner           # due back, gone quiet and card setup against DATABASE_URL
 npm run test:messages        # message log, consent and wording against DATABASE_URL
 npm run test:booking         # business page, booking, plan extras against DATABASE_URL
+npm run test:wallet          # Google Wallet passes against DATABASE_URL, with a stand-in for Google
 ```
 
 `npm run test:db`, `test:counter`, `test:owner` and `test:messages` write test rows (customers, businesses,
@@ -82,6 +83,26 @@ the client's page switches these on; the "Website and booking" panel switches th
 - Guarded against: double booking (one booking per slot at a time, checked inside a lock),
   bots (hidden field and 8 requests an hour per address), one number hogging the diary
   (3 open bookings each), and other businesses (every row is matched on the business id).
+
+## Google Wallet
+
+Customers can add their card to Google Wallet from their card page. The pass shows their
+stamps, next reward, level and the same scan code, in the shop's colour and logo, and it
+updates by itself after every stamp, reward or undo, and when the owner edits the card.
+The button stays hidden until both settings below are filled in.
+
+1. Google Pay & Wallet Console (pay.google.com/business/console): make an issuer account and
+   fill in the Business Profile. The Issuer ID is on the Google Wallet API page.
+2. Google Cloud console: make a project, turn on the Google Wallet API, make a service account
+   and download a JSON key for it.
+3. Back in the Wallet console, under Users, invite the service account's email as a Developer.
+4. In Vercel, set `GOOGLE_WALLET_ISSUER_ID` and `GOOGLE_WALLET_KEY` (paste the whole JSON file),
+   then redeploy.
+5. Until Google approves you, only your own and test Google accounts can save passes. Add one
+   to a card, screenshot it, then press "Request publishing access" in the Wallet console.
+
+Before asking for approval, swap the black button on the card page (`.wallet-btn`) for Google's
+official "Add to Google Wallet" button artwork, which their brand rules require.
 
 ## Change a logo without the app
 

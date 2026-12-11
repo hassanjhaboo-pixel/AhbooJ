@@ -5,6 +5,7 @@ import { createPairing, forgetDevices } from '@/lib/devices'
 import { addPhotoForm, addServiceForm, bookingRulesForm, hoursForm, pageTextForm, removePhotoForm, removeServiceForm, updateServiceForm } from '@/lib/siteforms'
 import { addOwnerBooking, bookingMessage, setBookingStatus, STATUS_LABEL, type BookingMessage } from '@/lib/booking'
 import { siteFor } from '@/lib/site'
+import { refreshWalletDesign } from '@/lib/walletsync'
 import { whatsappLink } from '@/lib/compose'
 import { removeLogo } from '@/lib/logos'
 import { revalidatePath } from 'next/cache'
@@ -37,6 +38,7 @@ export async function saveCardAction(_prev: FormState, form: FormData): Promise<
   const result = await saveCardSetup(me.business_id, fields)
   if (!result.ok) return { error: result.error }
   revalidatePath('/owner', 'layout')
+  refreshWalletDesign(me.business_id)
   return { error: null, message: `Saved. Every customer’s card shows the change now.${result.warning ? ` Note: ${result.warning}` : ''}` }
 }
 
@@ -49,13 +51,16 @@ export async function logOwnerMessageAction(customerId: string, kind: MessageKin
 // ---------- Logo ----------
 export async function uploadLogoAction(_prev: FormState, form: FormData): Promise<FormState> {
   const me = await requireOwner()
-  return logoUpload(me.business_id, form)
+  const r = await logoUpload(me.business_id, form)
+  if (!r.error) refreshWalletDesign(me.business_id)
+  return r
 }
 
 export async function removeLogoAction(_prev: FormState): Promise<FormState> {
   const me = await requireOwner()
   await removeLogo(me.business_id)
   revalidatePath('/', 'layout')
+  refreshWalletDesign(me.business_id)
   return { error: null, message: 'Logo removed. The card shows the first letter of the name instead.' }
 }
 

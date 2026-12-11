@@ -102,6 +102,8 @@ Wallet come last because they need paid developer accounts and rest on everythin
 ## Still to decide
 
 - Pro price (the app uses TT$550 until decided).
+- Apple Wallet passes (Google Wallet is built; Apple needs a paid Apple developer account
+  and a signing certificate).
 - Brand name for the wider business.
 
 - Whether to offer a WhatsApp code check on joining (costs per message).
