@@ -10,7 +10,8 @@ See `BUILD-PLAN.md` for the seven build steps and what each one adds.
 
 1. **Database.** Create a new Supabase project (not the AhbooJ Desserts one) in
    East US (North Virginia), next to Vercel's default server region.
-   In its SQL Editor, run `db/001_core.sql`. To try it out, also run `db/seed_demo.sql`.
+   In its SQL Editor, run `db/001_core.sql`, then `db/002_accounts.sql`.
+   To try it out, also run `db/seed_demo.sql`. Each file is safe to run twice.
 2. **Connection string.** In Supabase, open Connect, choose the Transaction pooler
    (port 6543) and copy the URI. That is `DATABASE_URL`.
 3. **Hosting.** In Vercel, import this repo as a new project and add `DATABASE_URL`
@@ -19,11 +20,15 @@ See `BUILD-PLAN.md` for the seven build steps and what each one adds.
    - Build and Deployment, Root Directory: `wallet-cards`
    - Environments, Production, branch: the branch this app is built on
    A push to that branch then builds the app. Add `APP_URL` once the address is known.
+4. **Your own login.** Add `OPERATOR_SETUP_CODE` in Vercel, redeploy, then open
+   `/setup` and make the operator login with it. `/setup` closes for good once an
+   operator exists, so the code can be deleted afterwards.
 
 | Variable | What it is |
 |---|---|
 | `DATABASE_URL` | The transaction pooler URI from step 2. Server only, never shown to browsers. |
 | `APP_URL` | The site's address, e.g. `https://cards.example.com`. Used in share links. |
+| `OPERATOR_SETUP_CODE` | A made-up code of 12 or more characters, typed once on `/setup`. |
 | `BRAND_NAME` | Optional. Shown in the browser tab on pages with no business of their own. |
 
 ## Work on it locally
@@ -34,7 +39,20 @@ npm install
 npm run dev                  # http://localhost:3000/j/demo-nails
 npm test                     # card rules and codes, no database needed
 npm run test:db              # join and card against the database in DATABASE_URL
+npm run test:counter         # logins, PINs and the counter against DATABASE_URL
 ```
 
-`npm run test:db` writes test customers into the `demo-nails` business. Point it
-at a local or test database, not a live one.
+`npm run test:db` and `npm run test:counter` write test rows (customers, businesses,
+logins). Point them at a local or test database, not a live one.
+
+## Who logs in where
+
+| Who | Where | How |
+|---|---|---|
+| Operator (you) | `/login`, then `/admin` | WhatsApp number and password. Made once on `/setup`. |
+| Business owner | `/login`, then `/owner` | WhatsApp number and password. You make a one-time link on the business page and send it on WhatsApp; she sets her password with it. The same button makes a reset link. |
+| Staff | `/counter/<business>` | A 4 to 6 digit PIN the owner sets on `/owner`. Lasts 12 hours on that device. |
+| Customer | `/c/<token>` | No login. The card link is the key. |
+
+Five wrong passwords or PINs lock that number or counter for 15 minutes. Passwords
+and PINs are stored as scrypt hashes; login links and sessions as SHA-256 hashes.

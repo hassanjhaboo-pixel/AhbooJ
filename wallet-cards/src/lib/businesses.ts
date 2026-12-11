@@ -1,0 +1,141 @@
+// Adding and listing client businesses (operator) and the owner's summary.
+// Server code only, no Next.js imports.
+import { db } from './db.ts'
+import { normalizePhone } from './codes.ts'
+
+export type NewBusiness = {
+  name: string
+  slug: string
+  kind: string
+  plan: string
+  status: string
+  ownerName: string
+  ownerPhone: string
+  stampsNeeded: string
+  rewardText: string
+  midStamp: string
+  midReward: string
+  headStart: string
+  bgColor: string
+  fgColor: string
+  labelColor: string
+}
+
+const KINDS = ['beauty', 'food', 'fitness', 'pets', 'cars', 'other']
+const HEX = /^#[0-9a-fA-F]{6}$/
+
+export function slugify(text: string): string {
+  return text.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40)
+}
+
+export async function createBusiness(input: NewBusiness): Promise<{ ok: true; businessId: string; ownerId: string } | { ok: false; error: string }> {
+  const name = input.name.trim()
+  if (!name || name.length > 60) return { ok: false, error: 'Type the business name.' }
+  const slug = slugify(input.slug || name)
+  if (!slug) return { ok: false, error: 'The link name needs letters or numbers.' }
+  const kind = KINDS.includes(input.kind) ? input.kind : 'other'
+  const plan = ['starter', 'plus', 'founding'].includes(input.plan) ? input.plan : 'starter'
+  const status = ['trial', 'active'].includes(input.status) ? input.status : 'active'
+  const ownerName = input.ownerName.trim()
+  const ownerPhone = normalizePhone(input.ownerPhone)
+  if (!ownerName) return { ok: false, error: "Type the owner's name." }
+  if (!ownerPhone) return { ok: false, error: "Check the owner's WhatsApp number." }
+
+  const stampsNeeded = Number(input.stampsNeeded || 6)
+  if (!Number.isInteger(stampsNeeded) || stampsNeeded < 2 || stampsNeeded > 20) return { ok: false, error: 'Stamps needed must be 2 to 20.' }
+  const rewardText = input.rewardText.trim()
+  if (!rewardText) return { ok: false, error: 'Type the reward, e.g. "A free gel manicure".' }
+  const midStamp = input.midStamp ? Number(input.midStamp) : null
+  const midReward = input.midReward.trim() || null
+  if ((midStamp === null) !== (midReward === null)) return { ok: false, error: 'For a halfway treat, fill in both the stamp number and the treat.' }
+  if (midStamp !== null && (!Number.isInteger(midStamp) || midStamp < 1 || midStamp >= stampsNeeded)) {
+    return { ok: false, error: 'The halfway stamp must be lower than stamps needed.' }
+  }
+  const headStart = Number(input.headStart || 0)
+  if (!Number.isInteger(headStart) || headStart < 0 || headStart > 3) return { ok: false, error: 'Head start must be 0 to 3.' }
+  const colors = [input.bgColor, input.fgColor, input.labelColor]
+  if (!colors.every((c) => HEX.test(c))) return { ok: false, error: 'Pick the three card colours.' }
+
+  try {
+    return await db().begin(async (tx) => {
+      const [b] = await tx`
+        INSERT INTO businesses (slug, name, kind, plan, status, bg_color, fg_color, label_color, whatsapp,
+                                trial_ends_on, monthly_fee)
+        VALUES (${slug}, ${name}, ${kind}, ${plan}, ${status}, ${colors[0]}, ${colors[1]}, ${colors[2]}, ${ownerPhone},
+                ${status === 'trial' ? new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10) : null}, ${plan === 'founding' ? 250 : 300})
+        RETURNING id
+      `
+      await tx`
+        INSERT INTO programs (business_id, stamps_needed, reward_text, mid_stamp, mid_reward, head_start, levels_on)
+        VALUES (${b.id}, ${stampsNeeded}, ${rewardText}, ${midStamp}, ${midReward}, ${headStart}, ${plan === 'plus'})
+      `
+      const [o] = await tx`
+        INSERT INTO accounts (role, business_id, name, phone) VALUES ('owner', ${b.id}, ${ownerName}, ${ownerPhone})
+        RETURNING id
+      `
+      return { ok: true as const, businessId: b.id as string, ownerId: o.id as string }
+    })
+  } catch (err) {
+    const e = err as { code?: string; constraint_name?: string }
+    if (e.code === '23505' && e.constraint_name === 'businesses_slug_key') return { ok: false, error: `The link name "${slug}" is taken. Try another.` }
+    if (e.code === '23505' && e.constraint_name === 'accounts_phone_key') return { ok: false, error: 'That WhatsApp number already has a login.' }
+    throw err
+  }
+}
+
+export type BusinessRow = {
+  id: string; slug: string; name: string; plan: string; status: string; trial_ends_on: Date | null
+  owner_id: string | null; owner_name: string | null; owner_phone: string | null; owner_ready: boolean
+  customers: number; visits_30d: number
+}
+
+export async function listBusinesses(): Promise<BusinessRow[]> {
+  const rows = await db()`
+    SELECT b.id, b.slug, b.name, b.plan, b.status, b.trial_ends_on,
+           a.id AS owner_id, a.name AS owner_name, a.phone AS owner_phone, (a.password_hash IS NOT NULL) AS owner_ready,
+           (SELECT count(*) FROM customers c WHERE c.business_id = b.id)::int AS customers,
+           (SELECT count(*) FROM card_events e WHERE e.business_id = b.id AND e.kind = 'stamp'
+              AND e.created_at > now() - interval '30 days'
+              AND NOT EXISTS (SELECT 1 FROM card_events v WHERE v.voids_event = e.id))::int AS visits_30d
+    FROM businesses b LEFT JOIN accounts a ON a.business_id = b.id AND a.role = 'owner'
+    ORDER BY b.created_at DESC
+  `
+  return rows as unknown as BusinessRow[]
+}
+
+export async function getBusinessRow(id: string): Promise<BusinessRow | null> {
+  if (!/^[0-9a-f-]{36}$/.test(id)) return null
+  const all = await listBusinesses()
+  return all.find((b) => b.id === id) ?? null
+}
+
+export async function setStatus(id: string, status: string): Promise<void> {
+  if (!['trial', 'active', 'paused', 'cancelled'].includes(status)) return
+  await db()`UPDATE businesses SET status = ${status} WHERE id = ${id}`
+  // A cancelled business's owner and staff are logged out.
+  if (status === 'cancelled') {
+    await db()`DELETE FROM sessions WHERE account_id IN (SELECT id FROM accounts WHERE business_id = ${id})`
+    await db()`DELETE FROM staff_sessions WHERE business_id = ${id}`
+  }
+}
+
+export async function businessForCounter(slug: string): Promise<{ id: string; slug: string; name: string } | null> {
+  const rows = await db()`SELECT id, slug, name FROM businesses WHERE slug = ${slug} AND status IN ('active', 'trial')`
+  return (rows[0] as unknown as { id: string; slug: string; name: string }) ?? null
+}
+
+export async function ownerSummary(businessId: string) {
+  const [r] = await db()`
+    SELECT b.name, b.slug, b.status, b.trial_ends_on,
+      (SELECT count(*) FROM customers c WHERE c.business_id = b.id)::int AS customers,
+      (SELECT count(*) FROM customers c WHERE c.business_id = b.id AND c.joined_at > now() - interval '30 days')::int AS joined_30d,
+      (SELECT count(*) FROM card_events e WHERE e.business_id = b.id AND e.kind = 'stamp'
+         AND e.created_at > now() - interval '30 days'
+         AND NOT EXISTS (SELECT 1 FROM card_events v WHERE v.voids_event = e.id))::int AS visits_30d,
+      (SELECT count(*) FROM card_events e WHERE e.business_id = b.id AND e.kind = 'redeem'
+         AND e.created_at > now() - interval '30 days'
+         AND NOT EXISTS (SELECT 1 FROM card_events v WHERE v.voids_event = e.id))::int AS rewards_30d
+    FROM businesses b WHERE b.id = ${businessId}
+  `
+  return r as unknown as { name: string; slug: string; status: string; trial_ends_on: Date | null; customers: number; joined_30d: number; visits_30d: number; rewards_30d: number }
+}

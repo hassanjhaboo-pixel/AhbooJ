@@ -7,8 +7,8 @@ Wallet come last because they need paid developer accounts and rest on everythin
 |---|---|---|
 | 1. Foundations | Database tables, the card rules (stamps, halfway reward, levels), server-only data access | Done |
 | 2. Join and web card | `/j/<business>` join page, `/c/<token>` card with QR, share link, business info | Done |
-| 3. Counter | Staff PIN login, camera scan of the card QR, stamp, redeem, undo, find by phone, staff notes, referral and surprise stamps | Next |
-| 4. Owner dashboard | Due back and gone quiet lists, card setup (colours, rewards, perks), contrast check on colours | |
+| 3. Logins and counter | Operator and owner logins, staff PINs, camera scan of the card QR, stamp, redeem, undo, find by name or phone, staff notes, referral and surprise stamps, first operator console and owner page | Done |
+| 4. Owner dashboard | Due back and gone quiet lists, card setup (colours, rewards, perks), contrast check on colours | Next |
 | 5. Messages | Rebook, aftercare and win-back messages, sent as WhatsApp click-to-send from the counter | |
 | 6. Operator console | Clients, plans, trials, contractors and their 25% / 75% commission, leads, payments | |
 | 7. Apple and Google Wallet | Signed Apple passes and Google Wallet objects that update when the card changes | |
@@ -26,8 +26,14 @@ Wallet come last because they need paid developer accounts and rest on everythin
 - **Joining with a number that already has a card does not reveal it.** The customer is
   told to ask at the counter, where staff can resend the link (step 3).
 - **Owner-typed links are only shown if they are plain `https://` links.**
+- **The app's own logins, no email.** No Supabase Auth and no email service. The
+  operator makes one-time login links and sends them on WhatsApp. One login per
+  WhatsApp number across the whole app, so an owner with two shops needs two numbers for now.
+- **Staff use a PIN, not an account.** The owner adds and removes them. Removing one
+  ends their counter login straight away.
+- **Undo is for the last action, within 30 minutes.** It takes back everything that
+  one tap did, including a friend bonus paid to the person who referred them.
 
 ## Still to decide
 
-- Owner and operator login (step 3): Supabase Auth or the app's own sessions.
 - Rate limiting on the join form before launch.
