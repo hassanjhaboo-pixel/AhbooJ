@@ -1,3 +1,4 @@
+import { logoSrc } from '@/lib/logos'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getJoinInfo } from '@/lib/cards'
@@ -39,7 +40,7 @@ export default async function JoinPage({ params, searchParams }: Props) {
         }}
       >
         <div className="card-head">
-          {business.logo_url?.startsWith('https://') && <img className="card-logo" src={business.logo_url} alt="" />}
+          {logoSrc(business) && <img className="card-logo" src={logoSrc(business)!} alt="" />}
           <span className="card-business">{business.name}</span>
         </div>
         <p className="next">

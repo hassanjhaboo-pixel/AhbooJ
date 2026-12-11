@@ -396,3 +396,9 @@ details.message[open] .message-preview { background: #fff; }
 .list-item.lead { flex-direction: column; align-items: stretch; }
 .lead .person-side { display: flex; flex-wrap: wrap; gap: var(--s2); justify-items: start; text-align: left; }
 .lead .person-side .inline-form select { font: inherit; font-size: 15px; padding: var(--s2); border: 1px solid #8a8a93; border-radius: 10px; background: #fff; }
+
+/* Logo upload: the card's top row at real size, then the logo larger. */
+.logo-upload { display: grid; gap: var(--s3); }
+.logo-preview { display: flex; align-items: center; gap: var(--s3); padding: var(--s4); border-radius: 16px; }
+.card-logo.letter { display: grid; place-items: center; font-weight: 750; font-size: 20px; }
+.logo-big { width: 128px; height: 128px; border-radius: 16px; object-fit: cover; border: 1px solid var(--line); }

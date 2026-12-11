@@ -1,3 +1,4 @@
+import { logoSrc } from '@/lib/logos'
 import { logoutAction } from '@/app/login/actions'
 import { OwnerNav } from '@/components/OwnerNav'
 import { getCardSetup } from '@/lib/cardsetup'
@@ -10,7 +11,7 @@ export default async function OwnerLayout({ children }: { children: React.ReactN
   const setup = await getCardSetup(me.business_id)
   const b = setup?.business
   const theme = themeFor(b?.bg_color ?? '#1f3a32')
-  const logo = b?.logo_url && /^https:\/\/[^\s"<>]+$/.test(b.logo_url) ? b.logo_url : null
+  const logo = b ? logoSrc(b) : null
   const initial = (b?.name ?? '?').trim()[0]?.toUpperCase() ?? '?'
 
   return (

@@ -131,7 +131,7 @@ export async function visitsByDay(businessId: string, days = 30): Promise<{ day:
 // What is left to set up, shown on the owner's home until it is all done.
 export async function setupChecklist(businessId: string) {
   const [r] = await db()`
-    SELECT b.logo_url IS NOT NULL AS logo, b.booking_url IS NOT NULL AS booking, b.instagram IS NOT NULL AS instagram,
+    SELECT (b.logo_url IS NOT NULL OR b.logo_version IS NOT NULL) AS logo, b.booking_url IS NOT NULL AS booking, b.instagram IS NOT NULL AS instagram,
            (b.address IS NOT NULL AND b.hours IS NOT NULL) AS where_when,
            (p.signer <> 'the team') AS signer,
            EXISTS (SELECT 1 FROM staff s WHERE s.business_id = b.id AND s.active) AS staff,
@@ -144,7 +144,7 @@ export async function setupChecklist(businessId: string) {
     { key: 'first_customer', label: 'Get your first customer: print the QR poster for your counter', href: '/owner/poster', done: done.first_customer },
     { key: 'signer', label: 'Sign your messages with your name, e.g. "Asha at Glow Nails"', href: '/owner/card#messages', done: done.signer },
     { key: 'booking', label: 'Add your booking link (Fresha, Booksy, Square, Calendly or your website)', href: '/owner/card#back', done: done.booking },
-    { key: 'logo', label: 'Add your logo to the card', href: '/owner/card#look', done: done.logo },
+    { key: 'logo', label: 'Add your logo to the card', href: '/owner/card#logo', done: done.logo },
     { key: 'instagram', label: 'Add your Instagram', href: '/owner/card#back', done: done.instagram },
     { key: 'where_when', label: 'Add your address and opening hours', href: '/owner/card#back', done: done.where_when },
   ]

@@ -14,9 +14,9 @@ export function CardSetupFields({ setup: { business: b, program: p }, operator }
         <legend>Look</legend>
         <ColourFields name={b.name} bg={b.bg_color} fg={b.fg_color} label={b.label_color} />
         <div className="field">
-          <label htmlFor="logo_url">Logo link (optional)</label>
+          <label htmlFor="logo_url">Or a link to a logo online (optional)</label>
           <input id="logo_url" name="logo_url" type="url" defaultValue={v(b.logo_url)} placeholder="https://…" />
-          <span className="hint">A square picture works best. Copy its link from Instagram or Google Drive (shared publicly).</span>
+          <span className="hint">Only used when no logo is uploaded above. It must start with https://</span>
         </div>
       </fieldset>
 

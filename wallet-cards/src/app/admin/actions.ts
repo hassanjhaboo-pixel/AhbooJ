@@ -1,5 +1,7 @@
 'use server'
 
+import { logoUpload } from '@/lib/logoform'
+import { removeLogo } from '@/lib/logos'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { createBusiness, extendTrial, getBusinessRow, setContractorFor, setPlanAndFee, setStatus } from '@/lib/businesses'
@@ -197,4 +199,17 @@ export async function releaseLeadAction(leadId: string): Promise<void> {
   await requireOperator()
   await releaseLead(leadId)
   revalidatePath('/admin/leads')
+}
+
+// ---------- A client's logo ----------
+export async function uploadLogoAdminAction(businessId: string, _prev: FormState, form: FormData): Promise<FormState> {
+  await requireOperator()
+  return logoUpload(businessId, form)
+}
+
+export async function removeLogoAdminAction(businessId: string, _prev: FormState): Promise<FormState> {
+  await requireOperator()
+  await removeLogo(businessId)
+  revalidatePath('/', 'layout')
+  return { error: null, message: 'Logo removed. The card shows the first letter of the name instead.' }
 }

@@ -1,3 +1,4 @@
+import { logoSrc } from '@/lib/logos'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import QRCode from 'qrcode'
@@ -44,7 +45,7 @@ export default async function CardPage({ params }: Props) {
   const shareHref = `https://wa.me/?text=${encodeURIComponent(shareText)}`
   const businessWa = business.whatsapp ? `https://wa.me/${business.whatsapp.replace(/\D/g, '')}` : null
   const booking = https(business.booking_url)
-  const logo = https(business.logo_url)
+  const logo = logoSrc(business)
   const firstName = customer.name.split(' ')[0]
   // Up to 6 stamps sit on one row; more split over two even rows (7 at most per row).
   const n = program.stamps_needed

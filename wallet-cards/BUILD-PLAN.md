@@ -80,6 +80,13 @@ Wallet come last because they need paid developer accounts and rest on everythin
   last stamp, visits, new members, rewards, messages, owner's last login.
 - **Undo is for the last action, within 30 minutes.** It takes back everything that
   one tap did, including a friend bonus paid to the person who referred them.
+- **Logos are uploaded, not linked.** The owner or the operator picks a picture on the
+  card setup page. The browser trims the empty space around the mark, makes it a 512px
+  square on the card colour and shrinks it under 400KB before sending, so a phone photo
+  works. Only PNG, JPG and WebP are taken (checked by the file's first bytes, not its
+  name), never SVG, because an SVG can carry script. Logos live in the database and are
+  served from /logo/<business id>; a new upload changes the address, so phones never
+  show an old one. A link to a logo online still works when nothing is uploaded.
 
 ## Still to decide
 

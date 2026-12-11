@@ -14,6 +14,7 @@ export type Business = {
   fg_color: string
   label_color: string
   logo_url: string | null
+  logo_version?: number | null
   whatsapp: string | null
   booking_url: string | null
   instagram: string | null

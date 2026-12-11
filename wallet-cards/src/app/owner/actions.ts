@@ -1,5 +1,7 @@
 'use server'
 
+import { logoUpload } from '@/lib/logoform'
+import { removeLogo } from '@/lib/logos'
 import { revalidatePath } from 'next/cache'
 import { addStaff, removeStaff } from '@/lib/accounts'
 import { saveCardSetup } from '@/lib/cardsetup'
@@ -37,4 +39,17 @@ export async function saveCardAction(_prev: FormState, form: FormData): Promise<
 export async function logOwnerMessageAction(customerId: string, kind: MessageKind): Promise<void> {
   const me = await requireOwner()
   if (await logMessage(me.business_id, customerId, kind, me.name)) revalidatePath('/owner', 'layout')
+}
+
+// ---------- Logo ----------
+export async function uploadLogoAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const me = await requireOwner()
+  return logoUpload(me.business_id, form)
+}
+
+export async function removeLogoAction(_prev: FormState): Promise<FormState> {
+  const me = await requireOwner()
+  await removeLogo(me.business_id)
+  revalidatePath('/', 'layout')
+  return { error: null, message: 'Logo removed. The card shows the first letter of the name instead.' }
 }
