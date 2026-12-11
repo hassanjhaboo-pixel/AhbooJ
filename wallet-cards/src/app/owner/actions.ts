@@ -30,7 +30,7 @@ export async function saveCardAction(_prev: FormState, form: FormData): Promise<
   const result = await saveCardSetup(me.business_id, fields)
   if (!result.ok) return { error: result.error }
   revalidatePath('/owner', 'layout')
-  return { error: null, message: 'Saved. Every customer’s card shows the change now.' }
+  return { error: null, message: `Saved. Every customer’s card shows the change now.${result.warning ? ` Note: ${result.warning}` : ''}` }
 }
 
 // Called when the owner taps a WhatsApp button on her lists.

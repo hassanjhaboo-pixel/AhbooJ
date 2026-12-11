@@ -34,7 +34,11 @@ export default async function AdminPage() {
                 <div className="numbers">
                   <span><b>{b.customers}</b> members</span>
                   <span><b>{b.visits_30d}</b> visits, 30 days</span>
+                  <span>{b.last_stamp_days === null ? 'No stamps yet' : b.last_stamp_days === 0 ? 'Stamped today' : `Last stamp ${b.last_stamp_days} day${b.last_stamp_days === 1 ? '' : 's'} ago`}</span>
                   {!b.owner_ready && <span className="tag">Owner not logged in yet</span>}
+                  {b.owner_ready && (b.last_stamp_days === null || b.last_stamp_days >= 14) && ['active', 'trial'].includes(b.status) && (
+                    <span className="tag">Not using it: check in</span>
+                  )}
                 </div>
               </Link>
             </li>

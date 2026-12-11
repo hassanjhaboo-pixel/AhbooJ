@@ -21,7 +21,7 @@ export function CustomerRows({ rows, empty, setup, log }: Props) {
   return (
     <ul className="list">
       {rows.map((r) => {
-        const kind = r.consent ? suggestedKind(r.days, program) : null
+        const kind = r.consent ? suggestedKind(r.days, program, r.visited) : null
         const text = kind && composeMessage(kind, {
           customerName: r.name, usual: r.usual, visited: r.visited, days: r.days,
           state: { stamps: r.stamps, cards_done: r.cards_done, visits: r.visits, mid_used: r.mid_used },
@@ -31,7 +31,7 @@ export function CustomerRows({ rows, empty, setup, log }: Props) {
         return (
           <li key={r.id} className="list-item person">
             <div className="person-main">
-              <span className="strong">{r.name}</span>
+              <span className="person-name"><span className="avatar" aria-hidden="true">{r.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')}</span><span className="strong">{r.name}</span></span>
               <span className="muted small">{seenLine(r)} · {r.visits} visit{r.visits === 1 ? '' : 's'} · {r.stamps} stamp{r.stamps === 1 ? '' : 's'}</span>
               {r.usual && <span className="small">Usual: {r.usual}</span>}
               {r.personal_note && <span className="small">Note: {r.personal_note}</span>}

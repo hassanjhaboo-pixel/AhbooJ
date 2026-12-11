@@ -176,3 +176,21 @@ export async function getCard(token: string): Promise<CardView | null> {
     },
   }
 }
+
+// Changes whenever anything on the card changes: a stamp, a reward, an undo,
+// or the business editing its card. Used by the card page to update itself.
+export async function cardVersion(token: string): Promise<string | null> {
+  if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return null
+  const [r] = await db()`
+    SELECT s.stamps, s.cards_done, s.visits, s.mid_used,
+           (SELECT count(*) FROM card_events e WHERE e.customer_id = c.id)::int AS events,
+           md5(row(b.*)::text || row(p.*)::text) AS look
+    FROM customers c
+    JOIN customer_state s ON s.customer_id = c.id
+    JOIN businesses b ON b.id = c.business_id
+    JOIN programs p ON p.business_id = c.business_id
+    WHERE c.token = ${token}
+  `
+  if (!r) return null
+  return [r.stamps, r.cards_done, r.visits, r.mid_used ? 1 : 0, r.events, String(r.look).slice(0, 8)].join('.')
+}

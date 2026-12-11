@@ -108,3 +108,44 @@ export function showPhone(digits: string): string {
   const m = /^1(\d{3})(\d{3})(\d{4})$/.exec(digits)
   return m ? `+1 ${m[1]} ${m[2]} ${m[3]}` : `+${digits}`
 }
+
+// Stamped visits per day for the last `days` days, in Trinidad time, oldest first.
+// Days with no visits are included as 0 so the chart has no gaps.
+export async function visitsByDay(businessId: string, days = 30): Promise<{ day: string; visits: number }[]> {
+  const rows = await db()`
+    WITH d AS (
+      SELECT generate_series((now() AT TIME ZONE 'America/Port_of_Spain')::date - (${days}::int - 1),
+                             (now() AT TIME ZONE 'America/Port_of_Spain')::date, interval '1 day')::date AS day
+    )
+    SELECT to_char(d.day, 'YYYY-MM-DD') AS day, count(e.id)::int AS visits
+    FROM d
+    LEFT JOIN card_events e
+      ON e.business_id = ${businessId} AND e.kind = 'stamp'
+     AND (e.created_at AT TIME ZONE 'America/Port_of_Spain')::date = d.day
+     AND NOT EXISTS (SELECT 1 FROM card_events v WHERE v.voids_event = e.id)
+    GROUP BY d.day ORDER BY d.day
+  `
+  return rows as unknown as { day: string; visits: number }[]
+}
+
+// What is left to set up, shown on the owner's home until it is all done.
+export async function setupChecklist(businessId: string) {
+  const [r] = await db()`
+    SELECT b.logo_url IS NOT NULL AS logo, b.booking_url IS NOT NULL AS booking, b.instagram IS NOT NULL AS instagram,
+           (b.address IS NOT NULL AND b.hours IS NOT NULL) AS where_when,
+           (p.signer <> 'the team') AS signer,
+           EXISTS (SELECT 1 FROM staff s WHERE s.business_id = b.id AND s.active) AS staff,
+           EXISTS (SELECT 1 FROM customers c WHERE c.business_id = b.id) AS first_customer
+    FROM businesses b JOIN programs p ON p.business_id = b.id WHERE b.id = ${businessId}
+  `
+  const done = r as unknown as Record<string, boolean>
+  return [
+    { key: 'staff', label: 'Add a staff PIN, so the counter can stamp cards', href: '#staff', done: done.staff },
+    { key: 'first_customer', label: 'Get your first customer: print the QR poster for your counter', href: '/owner/poster', done: done.first_customer },
+    { key: 'signer', label: 'Sign your messages with your name, e.g. "Asha at Glow Nails"', href: '/owner/card#messages', done: done.signer },
+    { key: 'booking', label: 'Add your booking link (Fresha, Booksy, Square, Calendly or your website)', href: '/owner/card#back', done: done.booking },
+    { key: 'logo', label: 'Add your logo to the card', href: '/owner/card#look', done: done.logo },
+    { key: 'instagram', label: 'Add your Instagram', href: '/owner/card#back', done: done.instagram },
+    { key: 'where_when', label: 'Add your address and opening hours', href: '/owner/card#back', done: done.where_when },
+  ]
+}

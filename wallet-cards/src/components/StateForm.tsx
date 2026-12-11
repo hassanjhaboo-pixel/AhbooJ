@@ -3,6 +3,7 @@
 // A form that sends to a server action and shows its answer under the fields:
 // an error, a confirmation, or a link to copy and send on WhatsApp.
 import { useActionState, useState } from 'react'
+import { useKeepOnError } from './useKeepOnError'
 
 export type FormState = {
   error: string | null
@@ -22,9 +23,10 @@ type Props = {
 export function StateForm({ action, submit, busy, children, secondary }: Props) {
   const [state, formAction, pending] = useActionState(action, { error: null })
   const [copied, setCopied] = useState(false)
+  const keep = useKeepOnError(state, formAction)
 
   return (
-    <form action={formAction} className="form">
+    <form ref={keep.ref} onSubmit={keep.onSubmit} className="form">
       {children}
       {state.error && <p className="error" role="alert">{state.error}</p>}
       {state.message && <p className="ok" role="status">{state.message}</p>}

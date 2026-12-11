@@ -12,16 +12,15 @@ import { cleanInstagram, getCardSetup, saveCardSetup } from '../src/lib/cardsetu
 const sql = db()
 const n = Date.now().toString().slice(-6)
 let k = 0
-const phone = () => `18687${String(Number(n) * 100 + ++k).slice(-6)}`
+const phone = () => `18687${100000 + ((Number(n) * 100 + ++k) % 900000)}`
 
 const base = {
   kind: 'beauty', plan: 'starter', status: 'active', stampsNeeded: '4', rewardText: 'A free set', midStamp: '', midReward: '',
   headStart: '0', bgColor: '#1f3a32', fgColor: '#ffffff', labelColor: '#d8e6df', slug: '',
 }
-// Faint colours are refused when adding a business too.
+// Faint colours are the owner's choice: allowed when adding a business.
 const faint = await createBusiness({ ...base, name: `Faint ${n}`, ownerName: 'X', ownerPhone: phone(), bgColor: '#f7c6d9' })
-assert.equal(faint.ok, false)
-assert.match((faint as { error: string }).error, /too faint/)
+assert.equal(faint.ok, true)
 
 const made = await createBusiness({ ...base, name: `List Nails ${n}`, ownerName: 'Asha', ownerPhone: phone() })
 const other = await createBusiness({ ...base, name: `List Other ${n}`, ownerName: 'Bo', ownerPhone: phone() })
@@ -83,8 +82,7 @@ const bad = async (patch: Record<string, string>, pattern: RegExp) => {
   assert.equal(r.ok, false, JSON.stringify(patch))
   assert.match((r as { error: string }).error, pattern)
 }
-await bad({ fg_color: '#3a5a50' }, /text colour is too faint/)
-await bad({ label_color: '#2a4a40' }, /label colour is too faint/)
+await bad({ fg_color: 'pink' }, /Pick the three card colours/)
 await bad({ lapsed_days: '30' }, /more days than due back/)
 await bad({ mid_stamp: '6' }, /lower than stamps needed/)
 await bad({ mid_reward: '' }, /fill in both/)
@@ -95,6 +93,9 @@ await bad({ whatsapp: '12' }, /WhatsApp/)
 await bad({ surprise_every: '1' }, /surprise/)
 assert.deepEqual(await getCardSetup(bid), setup, 'a refused save changes nothing')
 
+const faintSave = await saveCardSetup(bid, { ...form, fg_color: '#3a5a50' })
+assert.ok(faintSave.ok, 'faint colours save')
+assert.match((faintSave as { warning?: string }).warning ?? '', /too faint.*may struggle/)
 assert.ok((await saveCardSetup(bid, form)).ok)
 const saved = (await getCardSetup(bid))!
 assert.equal(saved.business.instagram, 'glow.nails')

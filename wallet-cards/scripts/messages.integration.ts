@@ -14,7 +14,7 @@ import { DEFAULT_TEMPLATES, composeMessage } from '../src/lib/compose.ts'
 const sql = db()
 const n = Date.now().toString().slice(-6)
 let k = 0
-const phone = () => `18687${String(Number(n) * 100 + ++k).slice(-6)}`
+const phone = () => `18687${100000 + ((Number(n) * 100 + ++k) % 900000)}`
 const base = {
   kind: 'beauty', plan: 'starter', status: 'active', stampsNeeded: '6', rewardText: 'A free gel set', midStamp: '', midReward: '',
   headStart: '1', bgColor: '#1f3a32', fgColor: '#ffffff', labelColor: '#d8e6df', slug: '',
@@ -36,6 +36,9 @@ assert.equal(await logMessage(bid, ria.id, 'rebook', 'Asha'), true)
 assert.equal(await logMessage(bid, nadia.id, 'rebook', 'Asha'), false, 'no consent, no log')
 assert.equal(await logMessage(otherId, ria.id, 'rebook', 'Bo'), false, 'another business cannot')
 assert.equal(await logMessage(bid, ria.id, 'promo', 'Asha'), false, 'unknown kind')
+assert.equal(await logMessage(bid, nadia.id, 'followup', 'Kay'), false)
+assert.equal(await logMessage(bid, ria.id, 'followup', 'Kay'), true, 'follow-up is a known kind in the database too')
+await sql`DELETE FROM messages_sent WHERE customer_id = ${ria.id} AND kind = 'followup'`
 assert.deepEqual(await lastMessage(bid, ria.id), { kind: 'rebook', sent_by: 'Asha', days: 0 })
 assert.equal(await lastMessage(otherId, ria.id), null)
 

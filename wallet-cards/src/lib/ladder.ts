@@ -21,6 +21,7 @@ export type Program = {
   msg_rebook?: string | null
   msg_aftercare?: string | null
   msg_winback?: string | null
+  msg_followup?: string | null
 }
 
 export type CardState = {

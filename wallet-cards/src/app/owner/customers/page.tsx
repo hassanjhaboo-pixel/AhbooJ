@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { CustomerRows } from '@/components/CustomerRows'
+import { LiveSearch } from '@/components/LiveSearch'
 import { customerList, listCounts, type ListName } from '@/lib/dashboard'
 import { requireOwner } from '@/lib/session'
 import { getCardSetup } from '@/lib/cardsetup'
@@ -30,8 +31,7 @@ export default async function CustomersPage({ searchParams }: Props) {
   }[list]
 
   return (
-    <main className="page">
-      <Link href="/owner" className="back">Back</Link>
+    <main className="owner-main narrow">
       <h1 className="title">Customers</h1>
       <nav className="tabs" aria-label="Lists">
         {tabs.map((t) => (
@@ -40,11 +40,7 @@ export default async function CustomersPage({ searchParams }: Props) {
           </Link>
         ))}
       </nav>
-      <form className="inline-form" action="/owner/customers">
-        <input type="hidden" name="list" value={list} />
-        <input name="q" defaultValue={q} placeholder="Find by name or last 4 digits" aria-label="Find a customer" />
-        <button className="btn secondary">Find</button>
-      </form>
+      <LiveSearch placeholder="Find by name or last 4 digits" label="Find a customer" />
       <p className="muted small">{explain}</p>
       <CustomerRows setup={setup} log={logOwnerMessageAction} rows={rows} empty={q ? 'Nobody matches that.' : list === 'all' ? 'No customers yet. Share your join QR code to get the first ones.' : 'Nobody on this list right now.'} />
       {rows.length === 200 && <p className="muted small">Showing the first 200. Search to find someone else.</p>}

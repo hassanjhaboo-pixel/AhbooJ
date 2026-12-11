@@ -8,9 +8,17 @@
 // only when the business has a booking link.
 import { lowerFirst, nextLine, type CardState, type Program } from './ladder.ts'
 
-export type MessageKind = 'rebook' | 'aftercare' | 'winback'
-export const MESSAGE_KINDS: MessageKind[] = ['rebook', 'aftercare', 'winback']
-export const KIND_LABEL: Record<MessageKind, string> = { rebook: 'Rebook', aftercare: 'Aftercare', winback: 'Win-back' }
+export type MessageKind = 'aftercare' | 'followup' | 'rebook' | 'winback'
+export const MESSAGE_KINDS: MessageKind[] = ['aftercare', 'followup', 'rebook', 'winback']
+export const KIND_LABEL: Record<MessageKind, string> = { aftercare: 'Aftercare', followup: 'Follow-up', rebook: 'Rebook', winback: 'Win-back' }
+
+// When each message fits, shown to the owner and staff.
+export const KIND_WHEN: Record<MessageKind, string> = {
+  aftercare: 'Same day, after their visit.',
+  followup: 'A few days after a visit, to check how it is holding up.',
+  rebook: 'When they are due back.',
+  winback: 'When they have gone quiet.',
+}
 
 export const DETAILS = {
   first: 'their first name',
@@ -36,6 +44,13 @@ export const DEFAULT_TEMPLATES: Record<MessageKind, string> = {
     '{progress}',
     "Reply here and we'll find you a time.",
     'Or book online: {booking}',
+    'From {signer}',
+  ].join('\n'),
+  followup: [
+    "Hi {first}, it's {business}. Just checking in after your last visit.",
+    'How is your {usual} holding up?',
+    "If anything needs fixing, reply here and we'll sort it out.",
+    '{progress}',
     'From {signer}',
   ].join('\n'),
   aftercare: [
@@ -131,8 +146,18 @@ export function whatsappLink(phoneDigits: string, text: string): string {
 }
 
 // Which message fits someone on the owner's lists, if any.
-export function suggestedKind(days: number, program: Pick<Program, 'rebook_days' | 'lapsed_days'>): MessageKind | null {
+// Follow-up from 2 to 7 days after a visit; aftercare is for the counter, same day.
+export function suggestedKind(days: number, program: Pick<Program, 'rebook_days' | 'lapsed_days'>, visited = true): MessageKind | null {
   if (days >= program.lapsed_days) return 'winback'
   if (days >= program.rebook_days) return 'rebook'
+  if (visited && days >= 2 && days <= 7) return 'followup'
   return null
+}
+
+// Messages that make sense for this customer: aftercare and follow-up only
+// after they have had a visit. The best fit comes first.
+export function kindsFor(days: number, visited: boolean, program: Pick<Program, 'rebook_days' | 'lapsed_days'>): MessageKind[] {
+  const best: MessageKind | null = visited && days === 0 ? 'aftercare' : suggestedKind(days, program, visited)
+  const all = MESSAGE_KINDS.filter((k) => visited || (k !== 'aftercare' && k !== 'followup'))
+  return best ? [best, ...all.filter((k) => k !== best)] : all
 }

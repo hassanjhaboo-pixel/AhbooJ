@@ -16,7 +16,7 @@ const sql = db()
 // Real stamps are seconds apart; move a card's stamps back so the next tap is not a double tap.
 const later = (id: string) => sql`UPDATE card_events SET created_at = created_at - interval '15 seconds' WHERE customer_id = ${id}`
 const n = Date.now().toString().slice(-6)
-const phone = (k: number) => `18687${String(Number(n) * 10 + k).slice(-6)}`
+const phone = (k: number) => `18687${100000 + ((Number(n) * 10 + k) % 900000)}`
 
 // ---------- Operator: only one, ever ----------
 const hadOperator = (await sql`SELECT 1 FROM accounts WHERE role = 'operator'`).length > 0

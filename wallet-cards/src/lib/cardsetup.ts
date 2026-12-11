@@ -3,7 +3,7 @@
 // Server code only, no Next.js imports.
 import { db } from './db.ts'
 import { normalizePhone } from './codes.ts'
-import { cardColourProblem } from './contrast.ts'
+import { cardColourProblem, isHex } from './contrast.ts'
 import { DEFAULT_TEMPLATES, DETAILS, MESSAGE_KINDS, TEMPLATE_MAX, KIND_LABEL, unknownDetails } from './compose.ts'
 import type { Business } from './cards.ts'
 import type { Program } from './ladder.ts'
@@ -17,7 +17,7 @@ export async function getCardSetup(businessId: string): Promise<CardSetup | null
   return { business: b as unknown as Business, program: p as unknown as Program }
 }
 
-type Result = { ok: true } | { ok: false; error: string }
+type Result = { ok: true; warning?: string } | { ok: false; error: string }
 
 const int = (v: string | undefined, fallback: number | null): number | null => {
   const t = (v ?? '').trim()
@@ -49,8 +49,9 @@ export async function saveCardSetup(businessId: string, f: Record<string, string
 
   // Look
   const bg = (f.bg_color ?? '').trim(), fg = (f.fg_color ?? '').trim(), label = (f.label_color ?? '').trim()
-  const colourProblem = cardColourProblem(bg, fg, label)
-  if (colourProblem) return { ok: false, error: colourProblem }
+  // Faint colours are the owner's choice: saved, with a note.
+  if (![bg, fg, label].every(isHex)) return { ok: false, error: 'Pick the three card colours.' }
+  const colourWarning = cardColourProblem(bg, fg, label)
 
   // Rewards
   const stampsNeeded = int(f.stamps_needed, null)
@@ -115,9 +116,9 @@ export async function saveCardSetup(businessId: string, f: Record<string, string
         head_start = ${headStart}, referral_bonus = ${referral}, surprise_every = ${surprise}, levels_on = ${levelsOn},
         silver_perk = ${silver}, gold_perk = ${gold}, legacy_perk = ${legacy},
         rebook_days = ${rebook}, lapsed_days = ${lapsed}, signer = ${signer},
-        msg_rebook = ${wording.rebook}, msg_aftercare = ${wording.aftercare}, msg_winback = ${wording.winback}
+        msg_rebook = ${wording.rebook}, msg_aftercare = ${wording.aftercare}, msg_winback = ${wording.winback}, msg_followup = ${wording.followup}
       WHERE business_id = ${businessId}
     `
   })
-  return { ok: true }
+  return colourWarning ? { ok: true, warning: colourWarning.replace(' It needs', ' Customers may struggle to read it. For easy reading it needs') } : { ok: true }
 }

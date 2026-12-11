@@ -1,4 +1,4 @@
--- Wallet Cards: faster card totals, and a follow-up message.
+-- Wallet Cards: faster card totals, a follow-up message, and last login times.
 -- Run after 003_messages.sql, in the same Supabase project. Safe to run more than once.
 
 -- ============================================================
@@ -38,5 +38,10 @@ LEFT JOIN LATERAL (
 ALTER TABLE programs ADD COLUMN IF NOT EXISTS msg_followup text CHECK (msg_followup IS NULL OR length(msg_followup) <= 700);
 ALTER TABLE messages_sent DROP CONSTRAINT IF EXISTS messages_sent_kind_check;
 ALTER TABLE messages_sent ADD CONSTRAINT messages_sent_kind_check CHECK (kind IN ('rebook', 'aftercare', 'winback', 'followup'));
+
+-- ============================================================
+-- 3. When each login was last used, for the operator console.
+-- ============================================================
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS last_login_at timestamptz;
 
 REVOKE ALL ON customer_state FROM anon, authenticated;

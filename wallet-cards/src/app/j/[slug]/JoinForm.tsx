@@ -2,14 +2,16 @@
 
 import { useActionState } from 'react'
 import { joinAction, type JoinState } from './actions'
+import { useKeepOnError } from '@/components/useKeepOnError'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 export function JoinForm({ slug, refCode, businessName }: { slug: string; refCode: string; businessName: string }) {
   const [state, action, pending] = useActionState<JoinState, FormData>(joinAction, { error: null })
+  const keep = useKeepOnError(state, action)
 
   return (
-    <form action={action} className="form">
+    <form ref={keep.ref} onSubmit={keep.onSubmit} className="form">
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="ref" value={refCode} />
 

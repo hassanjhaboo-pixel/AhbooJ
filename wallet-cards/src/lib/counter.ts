@@ -36,8 +36,8 @@ export async function findByScanCode(businessId: string, code: string): Promise<
 
 // Search by phone number (any format) or part of a name.
 export async function search(businessId: string, q: string): Promise<CounterCustomer[]> {
-  const text = q.trim()
-  if (text.length < 2) return []
+  const text = q.trim().slice(0, 40)
+  if (!text) return []
   const phone = normalizePhone(text)
   const digits = text.replace(/\D/g, '')
   const rows = await db()`
@@ -47,8 +47,20 @@ export async function search(businessId: string, q: string): Promise<CounterCust
       AND (c.name ILIKE ${'%' + text.replace(/[%_\\]/g, '\\$&') + '%'}
            OR (${phone}::text IS NOT NULL AND c.phone = ${phone})
            OR (length(${digits}) >= 4 AND c.phone LIKE ${'%' + digits}))
-    ORDER BY c.last_visit_at DESC NULLS LAST
-    LIMIT 10
+    ORDER BY (c.name ILIKE ${text.replace(/[%_\\]/g, '\\$&') + '%'}) DESC, c.last_visit_at DESC NULLS LAST
+    LIMIT 12
+  `
+  return rows.map(toCustomer)
+}
+
+// Shown before anyone types: whoever was in or joined most recently.
+export async function recent(businessId: string, limit = 15): Promise<CounterCustomer[]> {
+  const rows = await db()`
+    SELECT c.*, s.stamps, s.cards_done, s.visits, s.mid_used
+    FROM customers c JOIN customer_state s ON s.customer_id = c.id
+    WHERE c.business_id = ${businessId}
+    ORDER BY GREATEST(c.last_visit_at, c.joined_at) DESC
+    LIMIT ${limit}
   `
   return rows.map(toCustomer)
 }

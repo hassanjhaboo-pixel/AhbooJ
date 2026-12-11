@@ -10,7 +10,7 @@ const v = (x: string | number | null | undefined) => (x === null || x === undefi
 export function CardSetupFields({ setup: { business: b, program: p }, operator }: Props) {
   return (
     <>
-      <fieldset className="group">
+      <fieldset className="group" id="look">
         <legend>Look</legend>
         <ColourFields name={b.name} bg={b.bg_color} fg={b.fg_color} label={b.label_color} />
         <div className="field">
@@ -104,7 +104,7 @@ export function CardSetupFields({ setup: { business: b, program: p }, operator }
         </div>
       </fieldset>
 
-      <fieldset className="group">
+      <fieldset className="group" id="messages">
         <legend>WhatsApp messages</legend>
         <p className="hint">
           The send buttons open WhatsApp with these typed in, ready to change before sending.
@@ -130,7 +130,7 @@ export function CardSetupFields({ setup: { business: b, program: p }, operator }
         </details>
       </fieldset>
 
-      <fieldset className="group">
+      <fieldset className="group" id="back">
         <legend>Back of the card</legend>
         <div className="field">
           <label htmlFor="whatsapp">WhatsApp</label>
@@ -139,6 +139,7 @@ export function CardSetupFields({ setup: { business: b, program: p }, operator }
         <div className="field">
           <label htmlFor="booking_url">Booking link</label>
           <input id="booking_url" name="booking_url" type="url" defaultValue={v(b.booking_url)} placeholder="https://…" />
+          <span className="hint">Any booking page works: Fresha, Booksy, Square, Calendly, Setmore or your own website. Customers get a Book button on their card, and the link goes in your rebook messages. With no link, the button opens WhatsApp to you instead.</span>
         </div>
         <div className="field">
           <label htmlFor="instagram">Instagram</label>

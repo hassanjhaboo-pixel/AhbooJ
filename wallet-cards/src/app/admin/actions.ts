@@ -55,5 +55,5 @@ export async function saveCardAdminAction(businessId: string, _prev: FormState, 
   const result = await saveCardSetup(businessId, fields, { levelsOn: form.get('levels_on') === 'on' })
   if (!result.ok) return { error: result.error }
   revalidatePath(`/admin/b/${businessId}`, 'layout')
-  return { error: null, message: 'Saved. Every customer’s card shows the change now.' }
+  return { error: null, message: `Saved. Every customer’s card shows the change now.${result.warning ? ` Note: ${result.warning}` : ''}` }
 }

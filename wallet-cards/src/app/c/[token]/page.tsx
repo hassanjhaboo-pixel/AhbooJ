@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import QRCode from 'qrcode'
-import { getCard } from '@/lib/cards'
+import { cardVersion, getCard } from '@/lib/cards'
+import { StampRow } from '@/components/StampRow'
+import { LiveRefresh } from '@/components/LiveRefresh'
 import { levelOf, levelPerk, midReady, nextLine, rewardReady, stampBoxes } from '@/lib/ladder'
 
 type Props = { params: Promise<{ token: string }> }
@@ -18,7 +20,7 @@ const appUrl = () => (process.env.APP_URL ?? 'http://localhost:3000').replace(/\
 
 export default async function CardPage({ params }: Props) {
   const { token } = await params
-  const card = await getCard(token)
+  const [card, version] = await Promise.all([getCard(token), cardVersion(token)])
   if (!card) notFound()
   const { business, program, customer, state } = card
 
@@ -50,6 +52,7 @@ export default async function CardPage({ params }: Props) {
 
   return (
     <main className="page">
+      <LiveRefresh url={`/api/card/${token}`} version={version ?? ''} />
       <section
         className="card"
         aria-label={`${business.name} loyalty card`}
@@ -81,17 +84,7 @@ export default async function CardPage({ params }: Props) {
           <div className="card-label" style={{ marginBottom: 'var(--s2)' }}>
             Stamps {Math.min(state.stamps, program.stamps_needed)} of {program.stamps_needed}
           </div>
-          <div className="stamps" style={{ ['--cols' as string]: cols }}>
-            {boxes.map((b, i) => (
-              <span
-                key={i}
-                className={`stamp${b.filled ? ' filled' : ''}${b.mid ? ' mid' : ''}${b.last ? ' last' : ''}`}
-                aria-hidden="true"
-              >
-                {!b.filled && b.mid ? '½' : !b.filled && b.last ? '★' : ''}
-              </span>
-            ))}
-          </div>
+          <StampRow boxes={boxes} cols={cols} visits={state.visits} storageKey={customer.scan_code} />
         </div>
 
         <p className="next" aria-live="polite">{nextLine(program, state)}</p>
@@ -106,6 +99,18 @@ export default async function CardPage({ params }: Props) {
       {(ready || halfway) && (
         <p className="muted">Show this screen at the counter and they will mark it as used.</p>
       )}
+
+      {booking ? (
+        <a className="btn book" href={booking} target="_blank" rel="noopener noreferrer"
+           style={{ ['--btn-bg' as string]: business.bg_color, ['--btn-fg' as string]: business.fg_color }}>
+          Book your next visit
+        </a>
+      ) : businessWa ? (
+        <a className="btn book" href={`${businessWa}?text=${encodeURIComponent(`Hi ${business.name}, I'd like to book a visit.`)}`}
+           style={{ ['--btn-bg' as string]: business.bg_color, ['--btn-fg' as string]: business.fg_color }}>
+          Message {business.name} to book
+        </a>
+      ) : null}
 
       <section className="panel">
         <h2>Bring a friend</h2>

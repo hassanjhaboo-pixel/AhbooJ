@@ -10,7 +10,8 @@ See `BUILD-PLAN.md` for the seven build steps and what each one adds.
 
 1. **Database.** Create a new Supabase project (not the AhbooJ Desserts one) in
    East US (North Virginia), next to Vercel's default server region.
-   In its SQL Editor, run `db/001_core.sql`, then `db/002_accounts.sql`, then `db/003_messages.sql`.
+   In its SQL Editor, run `db/001_core.sql`, then `db/002_accounts.sql`, then `db/003_messages.sql`,
+   then `db/004_speed_and_followup.sql`.
    To try it out, also run `db/seed_demo.sql`. Each file is safe to run twice.
 2. **Connection string.** In Supabase, open Connect, choose the Transaction pooler
    (port 6543) and copy the URI. That is `DATABASE_URL`.

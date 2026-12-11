@@ -1,7 +1,7 @@
 'use client'
 
 // The three card colours with a live preview and a readability check.
-// The server checks the same rule again when the form is saved.
+// Faint colours are allowed; this only warns, and the save message repeats it.
 import { useState } from 'react'
 import { contrast, MIN_CONTRAST } from '@/lib/contrast'
 
@@ -10,8 +10,8 @@ type Props = { name: string; bg: string; fg: string; label: string }
 function Check({ what, ratio }: { what: string; ratio: number }) {
   const ok = ratio >= MIN_CONTRAST
   return (
-    <p className={ok ? 'check-ok' : 'check-bad'}>
-      {what}: {ratio}:1, {ok ? 'easy to read' : `too faint, needs ${MIN_CONTRAST}:1`}
+    <p className={ok ? 'check-ok' : 'check-warn'}>
+      {what}: {ratio}:1, {ok ? 'easy to read' : `hard to read (easy reading starts at ${MIN_CONTRAST}:1). You can still save it.`}
     </p>
   )
 }

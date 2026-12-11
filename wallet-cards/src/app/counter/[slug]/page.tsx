@@ -3,7 +3,8 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { StateForm } from '@/components/StateForm'
 import { businessForCounter } from '@/lib/businesses'
-import { search } from '@/lib/counter'
+import { recent, search } from '@/lib/counter'
+import { LiveSearch } from '@/components/LiveSearch'
 import { qrSvg } from '@/lib/qr'
 import { appUrl, currentStaff } from '@/lib/session'
 import { lockAction, pinAction } from './actions'
@@ -12,6 +13,10 @@ import { Scanner } from './Scanner'
 export const metadata: Metadata = { title: 'Counter', robots: { index: false } }
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ q?: string; code?: string }> }
+
+function initials(name: string): string {
+  return name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('')
+}
 
 export default async function CounterPage({ params, searchParams }: Props) {
   const { slug } = await params
@@ -38,7 +43,8 @@ export default async function CounterPage({ params, searchParams }: Props) {
   // Typed code from under a customer's QR: go straight to them.
   if (typeof code === 'string' && code.trim()) redirect(`/counter/${slug}/c/${encodeURIComponent(code.trim().toUpperCase())}`)
 
-  const results = typeof q === 'string' ? await search(b.id, q) : []
+  const typed = typeof q === 'string' ? q.trim() : ''
+  const results = typed ? await search(b.id, typed) : await recent(b.id)
   const joinQr = await qrSvg(`${appUrl()}/j/${b.slug}`)
 
   return (
@@ -60,27 +66,28 @@ export default async function CounterPage({ params, searchParams }: Props) {
         <button className="btn secondary">Open</button>
       </form>
 
-      <form className="inline-form" method="get">
-        <input name="q" defaultValue={q ?? ''} placeholder="Find by name or phone" aria-label="Find a customer" />
-        <button className="btn secondary">Find</button>
-      </form>
+      <LiveSearch placeholder="Find by name or last 4 digits" label="Find a customer" />
 
-      {typeof q === 'string' && (
-        results.length === 0 ? (
-          <p className="muted">Nobody found for "{q}".</p>
+      <section className="people" aria-label={typed ? 'Search results' : 'Recent customers'}>
+        <h2 className="section-title">{typed ? `Matches for "${typed}"` : 'Recent customers'}</h2>
+        {results.length === 0 ? (
+          <p className="muted">{typed ? 'Nobody found. Try part of the name or the last 4 digits of their number.' : 'No customers yet. Show new customers the QR below.'}</p>
         ) : (
           <ul className="list compact">
             {results.map((c) => (
               <li key={c.id}>
                 <Link className="list-item" href={`/counter/${slug}/c/${c.scan_code}`}>
-                  <span className="strong">{c.name}</span>
-                  <span className="muted small">ends {c.phone.slice(-4)} · {c.state.stamps} stamps</span>
+                  <span className="person-name">
+                    <span className="avatar" aria-hidden="true">{initials(c.name)}</span>
+                    <span className="strong">{c.name}</span>
+                  </span>
+                  <span className="muted small nowrap">ends {c.phone.slice(-4)} · {c.state.stamps} stamp{c.state.stamps === 1 ? '' : 's'}</span>
                 </Link>
               </li>
             ))}
           </ul>
-        )
-      )}
+        )}
+      </section>
 
       <details className="panel">
         <summary className="strong">New customer? Show them this QR</summary>

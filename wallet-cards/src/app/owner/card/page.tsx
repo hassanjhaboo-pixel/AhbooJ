@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { CardSetupFields } from '@/components/CardSetupFields'
 import { StateForm } from '@/components/StateForm'
@@ -14,8 +13,7 @@ export default async function OwnerCardPage() {
   const setup = await getCardSetup(me.business_id)
   if (!setup) notFound()
   return (
-    <main className="page">
-      <Link href="/owner" className="back">Back</Link>
+    <main className="owner-main narrow">
       <h1 className="title">Card setup</h1>
       <StateForm action={saveCardAction} submit="Save card" busy="Saving…">
         <CardSetupFields setup={setup} />

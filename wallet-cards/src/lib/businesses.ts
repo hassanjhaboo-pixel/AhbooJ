@@ -2,7 +2,7 @@
 // Server code only, no Next.js imports.
 import { db } from './db.ts'
 import { normalizePhone } from './codes.ts'
-import { cardColourProblem } from './contrast.ts'
+import { isHex } from './contrast.ts'
 
 export type NewBusiness = {
   name: string
@@ -54,8 +54,7 @@ export async function createBusiness(input: NewBusiness): Promise<{ ok: true; bu
   const headStart = Number(input.headStart || 0)
   if (!Number.isInteger(headStart) || headStart < 0 || headStart > 3) return { ok: false, error: 'Head start must be 0 to 3.' }
   const colors = [input.bgColor, input.fgColor, input.labelColor]
-  const colourProblem = cardColourProblem(colors[0], colors[1], colors[2])
-  if (colourProblem) return { ok: false, error: colourProblem }
+  if (!colors.every(isHex)) return { ok: false, error: 'Pick the three card colours.' }
 
   try {
     return await db().begin(async (tx) => {
@@ -87,7 +86,7 @@ export async function createBusiness(input: NewBusiness): Promise<{ ok: true; bu
 export type BusinessRow = {
   id: string; slug: string; name: string; plan: string; status: string; trial_ends_on: Date | null
   owner_id: string | null; owner_name: string | null; owner_phone: string | null; owner_ready: boolean
-  customers: number; visits_30d: number
+  customers: number; visits_30d: number; last_stamp_days: number | null
 }
 
 export async function listBusinesses(): Promise<BusinessRow[]> {
@@ -97,7 +96,9 @@ export async function listBusinesses(): Promise<BusinessRow[]> {
            (SELECT count(*) FROM customers c WHERE c.business_id = b.id)::int AS customers,
            (SELECT count(*) FROM card_events e WHERE e.business_id = b.id AND e.kind = 'stamp'
               AND e.created_at > now() - interval '30 days'
-              AND NOT EXISTS (SELECT 1 FROM card_events v WHERE v.voids_event = e.id))::int AS visits_30d
+              AND NOT EXISTS (SELECT 1 FROM card_events v WHERE v.voids_event = e.id))::int AS visits_30d,
+           (SELECT floor(extract(epoch FROM now() - max(e.created_at)) / 86400)::int FROM card_events e
+              WHERE e.business_id = b.id AND e.kind = 'stamp') AS last_stamp_days
     FROM businesses b LEFT JOIN accounts a ON a.business_id = b.id AND a.role = 'owner'
     ORDER BY b.created_at DESC
   `
@@ -139,4 +140,25 @@ export async function ownerSummary(businessId: string) {
     FROM businesses b WHERE b.id = ${businessId}
   `
   return r as unknown as { name: string; slug: string; status: string; trial_ends_on: Date | null; customers: number; joined_30d: number; visits_30d: number; rewards_30d: number }
+}
+
+// What you see about a client from the operator console: how they are using
+// the card, not their customers' details.
+export async function businessActivity(id: string) {
+  const [r] = await db()`
+    SELECT
+      (SELECT count(*) FROM card_events e WHERE e.business_id = ${id} AND e.kind = 'stamp' AND e.created_at > now() - interval '7 days'
+         AND NOT EXISTS (SELECT 1 FROM card_events v WHERE v.voids_event = e.id))::int AS visits_7d,
+      (SELECT count(*) FROM customers c WHERE c.business_id = ${id} AND c.joined_at > now() - interval '30 days')::int AS joined_30d,
+      (SELECT count(*) FROM card_events e WHERE e.business_id = ${id} AND e.kind = 'redeem' AND e.created_at > now() - interval '30 days'
+         AND NOT EXISTS (SELECT 1 FROM card_events v WHERE v.voids_event = e.id))::int AS rewards_30d,
+      (SELECT count(*) FROM messages_sent m WHERE m.business_id = ${id} AND m.created_at > now() - interval '30 days')::int AS messages_30d,
+      (SELECT count(*) FROM staff s WHERE s.business_id = ${id} AND s.active)::int AS staff,
+      (SELECT max(a.last_login_at) FROM accounts a WHERE a.business_id = ${id}) AS owner_last_login,
+      (SELECT max(e.created_at) FROM card_events e WHERE e.business_id = ${id} AND e.kind = 'stamp') AS last_stamp
+  `
+  return r as unknown as {
+    visits_7d: number; joined_30d: number; rewards_30d: number; messages_30d: number; staff: number
+    owner_last_login: Date | null; last_stamp: Date | null
+  }
 }

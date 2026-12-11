@@ -60,3 +60,20 @@ test('time, list choice and the WhatsApp link', () => {
   assert.equal(suggestedKind(60, program), 'winback')
   assert.equal(whatsappLink('18685551234', 'Hi & bye'), 'https://wa.me/18685551234?text=Hi%20%26%20bye')
 })
+
+test('follow-up, and which messages fit whom', async () => {
+  const { kindsFor } = await import('../src/lib/compose.ts')
+  assert.equal(suggestedKind(3, program), 'followup')
+  assert.equal(suggestedKind(3, program, false), null, 'no follow-up before a first visit')
+  assert.deepEqual(kindsFor(0, true, program), ['aftercare', 'followup', 'rebook', 'winback'])
+  assert.deepEqual(kindsFor(4, true, program), ['followup', 'aftercare', 'rebook', 'winback'])
+  assert.deepEqual(kindsFor(30, true, program), ['rebook', 'aftercare', 'followup', 'winback'])
+  assert.deepEqual(kindsFor(90, false, program), ['winback', 'rebook'], 'never came in: no aftercare or follow-up')
+  assert.equal(composeMessage('followup', { ...ria, days: 3 }), [
+    "Hi Ria, it's Glow Nails. Just checking in after your last visit.",
+    'How is your short almond, nude holding up?',
+    "If anything needs fixing, reply here and we'll sort it out.",
+    '2 more stamps to a free gel set.',
+    'From Asha at Glow Nails',
+  ].join('\n'))
+})

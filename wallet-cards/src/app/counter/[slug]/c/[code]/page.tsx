@@ -5,9 +5,10 @@ import { StateForm } from '@/components/StateForm'
 import { businessForCounter } from '@/lib/businesses'
 import { findByScanCode, lastUndoable } from '@/lib/counter'
 import { getCardSetup } from '@/lib/cardsetup'
-import { composeMessage, whatsappLink } from '@/lib/compose'
+import { KIND_LABEL, KIND_WHEN, composeMessage, kindsFor, whatsappLink } from '@/lib/compose'
 import { lastMessage } from '@/lib/messages'
 import { SendButton } from '@/components/SendButton'
+import { StampRow } from '@/components/StampRow'
 import { levelOf, midReady, nextLine, rewardReady, stampBoxes, type Program } from '@/lib/ladder'
 import { appUrl, currentStaff } from '@/lib/session'
 import { consentAction, halfwayAction, logCounterMessageAction, notesAction, redeemAction, stampAction, undoAction } from '../../actions'
@@ -65,13 +66,15 @@ export default async function CustomerAtCounter({ params, searchParams }: Props)
   const halfway = midReady(program, c.state)
   const level = levelOf(program, c.state)
   const [last, lastMsg] = await Promise.all([lastUndoable(b.id, c.id), lastMessage(b.id, c.id)])
-  const visitedToday = c.last_visit_at !== null && ago(c.last_visit_at) === 'today'
-  const aftercare = c.consent && visitedToday
-    ? composeMessage('aftercare', {
-        customerName: c.name, usual: c.usual, visited: true, days: 0, state: c.state, program,
-        businessName: setup.business.name, bookingUrl: setup.business.booking_url, cardUrl: `${appUrl()}/c/${c.token}`,
-      })
-    : null
+  const daysSince = Math.floor((Date.now() - new Date(c.last_visit_at ?? c.joined_at).getTime()) / 864e5)
+  const kinds = c.consent ? kindsFor(daysSince, c.last_visit_at !== null, program) : []
+  const messages = kinds.map((kind) => ({
+    kind,
+    text: composeMessage(kind, {
+      customerName: c.name, usual: c.usual, visited: c.last_visit_at !== null, days: daysSince, state: c.state, program,
+      businessName: setup.business.name, bookingUrl: setup.business.booking_url, cardUrl: `${appUrl()}/c/${c.token}`,
+    }),
+  }))
 
   const cardLink = `${appUrl()}/c/${c.token}`
   const resend = `https://wa.me/${c.phone}?text=${encodeURIComponent(`Hi ${c.name.split(' ')[0]}, here is your ${b.name} card: ${cardLink}`)}`
@@ -88,11 +91,7 @@ export default async function CustomerAtCounter({ params, searchParams }: Props)
       {said && <p className="ok" role="status">{said}</p>}
 
       <section className="panel">
-        <div className="stamps counter-stamps" style={{ ['--cols' as string]: Math.min(program.stamps_needed, 7) }}>
-          {stampBoxes(program, c.state).map((box, i) => (
-            <span key={i} className={`stamp ink${box.filled ? ' filled' : ''}${box.mid ? ' mid' : ''}${box.last ? ' last' : ''}`} aria-hidden="true" />
-          ))}
-        </div>
+        <StampRow boxes={stampBoxes(program, c.state)} cols={Math.min(program.stamps_needed, 7)} visits={c.state.visits} storageKey={`counter:${c.id}`} ink />
         <p className="strong">{c.state.stamps} of {program.stamps_needed} stamps. {nextLine(program, c.state)}</p>
       </section>
 
@@ -145,17 +144,28 @@ export default async function CustomerAtCounter({ params, searchParams }: Props)
         <h2>WhatsApp messages</h2>
         {!c.consent ? (
           <p className="muted">Messages are off for {c.name.split(' ')[0]}. Turn them on only if they say yes.</p>
-        ) : aftercare ? (
-          <>
-            <p className="muted small">Thank them for today. WhatsApp opens with this typed in:</p>
-            <p className="message-preview">{aftercare}</p>
-            <SendButton href={whatsappLink(c.phone, aftercare)} label="Send aftercare" log={logCounterMessageAction.bind(null, slug, c.scan_code, c.id, 'aftercare')} />
-          </>
         ) : (
-          <p className="muted small">After you stamp a visit, an aftercare message shows here.</p>
+          <div className="messages">
+            {messages.map((m, i) => (
+              <details key={`${m.kind}-${fresh}`} className="message" open={i === 0}>
+                <summary>
+                  <span className="strong">{KIND_LABEL[m.kind]}</span>
+                  {i === 0 && <span className="tag">Best fit now</span>}
+                  <span className="muted small message-when">{KIND_WHEN[m.kind]}</span>
+                </summary>
+                <p className="message-preview">{m.text}</p>
+                <SendButton
+                  href={whatsappLink(c.phone, m.text)}
+                  label={`Send ${KIND_LABEL[m.kind].toLowerCase()} on WhatsApp`}
+                  log={logCounterMessageAction.bind(null, slug, c.scan_code, c.id, m.kind)}
+                  secondary={i !== 0}
+                />
+              </details>
+            ))}
+          </div>
         )}
         {lastMsg && (
-          <p className="muted small">Last message: {lastMsg.kind === 'aftercare' ? 'aftercare' : lastMsg.kind === 'rebook' ? 'rebook' : 'win-back'}, {ago(new Date(Date.now() - lastMsg.days * 864e5))}{lastMsg.sent_by ? `, by ${lastMsg.sent_by}` : ''}.</p>
+          <p className="muted small">Last message: {KIND_LABEL[lastMsg.kind].toLowerCase()}, {ago(new Date(Date.now() - lastMsg.days * 864e5))}{lastMsg.sent_by ? `, by ${lastMsg.sent_by}` : ''}.</p>
         )}
         <StateForm
           key={`consent-${fresh}`}

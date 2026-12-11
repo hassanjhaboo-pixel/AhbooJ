@@ -74,6 +74,9 @@ export async function startSession(accountId: string): Promise<string> {
     INSERT INTO sessions (token_hash, account_id, expires_at)
     VALUES (${tokenHash(token)}, ${accountId}, now() + make_interval(days => ${ACCOUNT_DAYS}))
   `
+  // For the operator console only. Never let it stop a login (for example if
+  // db/004 has not been run yet).
+  await db()`UPDATE accounts SET last_login_at = now() WHERE id = ${accountId}`.catch(() => {})
   return token
 }
 
