@@ -39,6 +39,51 @@ function ServiceFields({ s }: { s?: Site['services'][number] }) {
   )
 }
 
+// The words on the page. Shared with the operator's client profile.
+export function PageTextForm({ b, action }: { b: Site['business']; action: Action }) {
+  return (
+    <StateForm action={action} submit="Save" busy="Saving…">
+      <div className="field">
+        <label htmlFor="tagline">One line about you</label>
+        <input id="tagline" name="tagline" maxLength={120} defaultValue={b.tagline ?? ''} placeholder="Clean fades and beard work in San Fernando" />
+      </div>
+      <div className="field">
+        <label htmlFor="about">About (optional)</label>
+        <textarea id="about" name="about" maxLength={800} rows={4} defaultValue={b.about ?? ''} />
+        <span className="hint">Who you are and how you started. A blank line starts a new paragraph.</span>
+      </div>
+      <div className="field">
+        <label htmlFor="specialties">Known for (optional)</label>
+        <textarea id="specialties" name="specialties" maxLength={300} rows={3} defaultValue={b.specialties ?? ''} placeholder={'Gel sets\nNail art\nBridal nails'} />
+        <span className="hint">Up to 8, one per line.</span>
+      </div>
+      <div className="field">
+        <label htmlFor="why_us">Why clients choose you (optional)</label>
+        <textarea id="why_us" name="why_us" maxLength={500} rows={3} defaultValue={b.why_us ?? ''} placeholder="Every set lasts three weeks or we fix it free." />
+      </div>
+      <div className="field">
+        <label htmlFor="directions">How to find you (optional)</label>
+        <input id="directions" name="directions" maxLength={300} defaultValue={b.directions ?? ''} placeholder="Upstairs, next to the pharmacy. Parking at the back." />
+      </div>
+      <div className="pair">
+        <div className="field">
+          <label htmlFor="tiktok">TikTok name (optional)</label>
+          <input id="tiktok" name="tiktok" maxLength={60} defaultValue={b.tiktok ?? ''} placeholder="glow.nails" />
+        </div>
+        <div className="field">
+          <label htmlFor="facebook">Facebook link (optional)</label>
+          <input id="facebook" name="facebook" type="url" defaultValue={b.facebook ?? ''} placeholder="https://facebook.com/…" />
+        </div>
+      </div>
+      <div className="field">
+        <label htmlFor="review_url">Google review link (optional)</label>
+        <input id="review_url" name="review_url" type="url" defaultValue={b.review_url ?? ''} placeholder="https://g.page/r/…/review" />
+        <span className="hint">In Google Business Profile: Ask for reviews, copy the link. Thank-you messages will ask for a review.</span>
+      </div>
+    </StateForm>
+  )
+}
+
 export function SiteSetup({ site, actions, pageUrl }: { site: Site; actions: SiteActions; pageUrl: string }) {
   const b = site.business
   return (
@@ -46,22 +91,7 @@ export function SiteSetup({ site, actions, pageUrl }: { site: Site; actions: Sit
       <section className="panel">
         <h2>Your page</h2>
         <p className="muted">Share this link on Instagram, Google and WhatsApp: <a href={pageUrl}>{pageUrl.replace(/^https?:\/\//, '')}</a></p>
-        <StateForm action={actions.pageText} submit="Save" busy="Saving…">
-          <div className="field">
-            <label htmlFor="tagline">One line about you</label>
-            <input id="tagline" name="tagline" maxLength={120} defaultValue={b.tagline ?? ''} placeholder="Clean fades and beard work in San Fernando" />
-          </div>
-          <div className="field">
-            <label htmlFor="about">About (optional)</label>
-            <textarea id="about" name="about" maxLength={800} rows={4} defaultValue={b.about ?? ''} />
-            <span className="hint">A few sentences. A blank line starts a new paragraph.</span>
-          </div>
-          <div className="field">
-            <label htmlFor="review_url">Google review link (optional)</label>
-            <input id="review_url" name="review_url" type="url" defaultValue={b.review_url ?? ''} placeholder="https://g.page/r/…/review" />
-            <span className="hint">In Google Business Profile: Ask for reviews, copy the link. Your thank-you messages will ask for a review.</span>
-          </div>
-        </StateForm>
+        <PageTextForm b={b} action={actions.pageText} />
       </section>
 
       <section className="panel">

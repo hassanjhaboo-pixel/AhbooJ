@@ -14,6 +14,7 @@ export type SiteBusiness = Business & {
   page_on: boolean; booking_on: boolean; tagline: string | null; about: string | null; review_url: string | null
   booking_capacity: number; booking_auto: boolean; booking_step: number; booking_lead_hours: number; booking_days: number
   deposit_note: string | null; payment_url: string | null
+  specialties: string | null; why_us: string | null; directions: string | null; tiktok: string | null; facebook: string | null
 }
 export type Site = { business: SiteBusiness; services: Service[]; hours: Hours[]; photos: string[] }
 
@@ -60,14 +61,28 @@ export async function setExtras(businessId: string, page: boolean, booking: bool
 
 // ---------- Page text ----------
 export async function savePageText(businessId: string, f: Record<string, string>): Promise<Result> {
-  const tagline = (f.tagline ?? '').trim().replace(/\s+/g, ' ')
-  const about = (f.about ?? '').trim().replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n')
+  const line = (k: string) => (f[k] ?? '').trim().replace(/\s+/g, ' ')
+  const block = (k: string) => (f[k] ?? '').trim().replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n')
+  const tagline = line('tagline'), about = block('about'), whyUs = block('why_us'), directions = line('directions')
+  // "Known for": one per line or comma, at most 8, each up to 40 letters.
+  const specialties = (f.specialties ?? '').split(/[\n,]+/).map((x) => x.trim().replace(/\s+/g, ' ')).filter(Boolean)
+  const tiktok = line('tiktok').replace(/^@/, '').replace(/^https?:\/\/(www\.)?tiktok\.com\/@?/i, '').replace(/[/?].*$/, '')
   const review = https(f.review_url ?? '')
+  const facebook = https(f.facebook ?? '')
   if (tagline.length > 120) return { ok: false, error: 'Keep the one-line description under 120 characters.' }
   if (about.length > 800) return { ok: false, error: 'Keep the about text under 800 characters.' }
+  if (whyUs.length > 500) return { ok: false, error: 'Keep "why clients choose you" under 500 characters.' }
+  if (directions.length > 300) return { ok: false, error: 'Keep the directions under 300 characters.' }
+  if (specialties.length > 8 || specialties.some((x) => x.length > 40)) return { ok: false, error: 'List up to 8 things you are known for, each short.' }
+  if (tiktok && !/^[A-Za-z0-9._]{1,30}$/.test(tiktok)) return { ok: false, error: 'Check the TikTok name, e.g. glow.nails' }
   if (review === false) return { ok: false, error: 'The review link must start with https://' }
-  await db()`UPDATE businesses SET tagline = ${tagline || null}, about = ${about || null}, review_url = ${review} WHERE id = ${businessId}`
-  return { ok: true, message: 'Saved. Your page shows it now.' }
+  if (facebook === false) return { ok: false, error: 'The Facebook link must start with https://' }
+  await db()`
+    UPDATE businesses SET tagline = ${tagline || null}, about = ${about || null}, review_url = ${review},
+      why_us = ${whyUs || null}, directions = ${directions || null}, specialties = ${specialties.join('\n') || null},
+      tiktok = ${tiktok || null}, facebook = ${facebook}
+    WHERE id = ${businessId}`
+  return { ok: true, message: 'Saved. The page shows it now.' }
 }
 
 // ---------- Services ----------

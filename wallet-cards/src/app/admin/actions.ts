@@ -15,6 +15,7 @@ import { readAccountCookie } from '@/lib/session'
 import { saveCardSetup } from '@/lib/cardsetup'
 import { setExtras } from '@/lib/site'
 import { refreshWalletDesign } from '@/lib/walletsync'
+import { addAsset, assetToLogo, assetToPhoto, removeAsset, saveProfile } from '@/lib/profile'
 import { addPhotoForm, addServiceForm, bookingRulesForm, hoursForm, pageTextForm, removePhotoForm, removeServiceForm, updateServiceForm } from '@/lib/siteforms'
 import { appUrl, requireOperator } from '@/lib/session'
 import type { FormState } from '@/components/StateForm'
@@ -265,3 +266,39 @@ export async function hoursAdminAction(id: string, _p: FormState, f: FormData) {
 export async function bookingRulesAdminAction(id: string, _p: FormState, f: FormData) { return adminSite(id, bookingRulesForm, f) }
 export async function addPhotoAdminAction(id: string, _p: FormState, f: FormData) { return adminSite(id, addPhotoForm, f) }
 export async function removePhotoAdminAction(id: string, _p: FormState, f: FormData) { return adminSite(id, removePhotoForm, f) }
+
+// ---------- Client profile and brand kit ----------
+const asOperatorFor = async (businessId: string) => {
+  await requireOperator()
+  return /^[0-9a-f-]{36}$/.test(businessId)
+}
+const profileDone = (r: { ok: true; message?: string } | { ok: false; error: string }): FormState => {
+  if (!r.ok) return { error: r.error }
+  revalidatePath('/', 'layout')
+  return { error: null, message: r.message ?? 'Saved.' }
+}
+export async function saveProfileAction(businessId: string, _p: FormState, f: FormData): Promise<FormState> {
+  if (!(await asOperatorFor(businessId))) return { error: 'That client is gone.' }
+  return profileDone(await saveProfile(businessId, Object.fromEntries([...f.entries()].map(([k, v]) => [k, typeof v === 'string' ? v : '']))))
+}
+export async function addAssetAction(businessId: string, _p: FormState, f: FormData): Promise<FormState> {
+  if (!(await asOperatorFor(businessId))) return { error: 'That client is gone.' }
+  const file = f.get('photo')
+  if (!(file instanceof File) || file.size === 0) return { error: 'Pick a picture first.' }
+  return profileDone(await addAsset(businessId, new Uint8Array(await file.arrayBuffer()), text(f, 'label')))
+}
+export async function removeAssetAction(businessId: string, _p: FormState, f: FormData): Promise<FormState> {
+  if (!(await asOperatorFor(businessId))) return { error: 'That client is gone.' }
+  await removeAsset(businessId, text(f, 'id'))
+  return profileDone({ ok: true, message: 'Removed.' })
+}
+export async function assetToLogoAction(businessId: string, _p: FormState, f: FormData): Promise<FormState> {
+  if (!(await asOperatorFor(businessId))) return { error: 'That client is gone.' }
+  const r = await assetToLogo(businessId, text(f, 'id'))
+  if (r.ok) refreshWalletDesign(businessId)
+  return profileDone(r)
+}
+export async function assetToPhotoAction(businessId: string, _p: FormState, f: FormData): Promise<FormState> {
+  if (!(await asOperatorFor(businessId))) return { error: 'That client is gone.' }
+  return profileDone(await assetToPhoto(businessId, text(f, 'id')))
+}

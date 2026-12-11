@@ -144,6 +144,12 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
       </section>
 
       <section className="panel">
+        <h2>Client profile</h2>
+        <p className="muted small">Their details for the page, your private notes and their brand kit (logos, photos, artwork).</p>
+        <Link href={`/admin/b/${b.id}/profile`} className="btn small-btn secondary">Open client profile</Link>
+      </section>
+
+      <section className="panel">
         <h2>Website and booking</h2>
         <StateForm action={extrasAction.bind(null, b.id)} submit="Save" secondary>
           <label className="check"><input type="checkbox" name="page_on" value="yes" defaultChecked={sb.page_on} /> Business page</label>

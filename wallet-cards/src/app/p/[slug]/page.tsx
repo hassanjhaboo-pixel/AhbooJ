@@ -26,6 +26,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
+const socials = (b: Site['business']) => [
+  ...(b.instagram ? [`https://www.instagram.com/${b.instagram}`] : []),
+  ...(b.tiktok ? [`https://www.tiktok.com/@${b.tiktok}`] : []),
+  ...(b.facebook ? [b.facebook] : []),
+]
+
 const SCHEMA_TYPE: Record<string, string> = { beauty: 'BeautySalon', food: 'FoodEstablishment', fitness: 'HealthClub', pets: 'PetStore', cars: 'AutoRepair', other: 'LocalBusiness' }
 
 // Structured data so Google can read the hours, address and services.
@@ -41,7 +47,7 @@ function schema(site: Site): string {
     ...(logo ? { image: logo.startsWith('/') ? appUrl() + logo : logo } : {}),
     ...(b.whatsapp ? { telephone: `+${b.whatsapp}` } : {}),
     ...(b.address ? { address: b.address } : {}),
-    ...(b.instagram ? { sameAs: [`https://www.instagram.com/${b.instagram}`] } : {}),
+    ...(socials(b).length ? { sameAs: socials(b) } : {}),
     openingHoursSpecification: site.hours.map((h) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: WEEKDAYS[h.weekday], opens: h.opens, closes: h.closes })),
   }
   // "<" escaped so text typed by the owner can never close the script tag.
@@ -79,6 +85,22 @@ export default async function BusinessPage({ params }: Props) {
           <section className="site-section">
             <h2>About</h2>
             {b.about.split(/\n\n/).map((para, i) => <p key={i}>{para}</p>)}
+          </section>
+        )}
+
+        {b.specialties && (
+          <section className="site-section">
+            <h2>Known for</h2>
+            <ul className="known-for">
+              {b.specialties.split('\n').map((x) => <li key={x}>{x}</li>)}
+            </ul>
+          </section>
+        )}
+
+        {b.why_us && (
+          <section className="site-section">
+            <h2>Why clients choose us</h2>
+            {b.why_us.split(/\n\n/).map((para, i) => <p key={i}>{para}</p>)}
           </section>
         )}
 
@@ -133,13 +155,16 @@ export default async function BusinessPage({ params }: Props) {
           </section>
         )}
 
-        {(b.address || b.instagram || b.review_url) && (
+        {(b.address || b.directions || b.instagram || b.tiktok || b.facebook || b.review_url) && (
           <section className="site-section">
             <h2>Find us</h2>
             {b.address && <p>{b.address}</p>}
+            {b.directions && <p className="muted">{b.directions}</p>}
             <div className="site-links">
               {map && <a href={map}>Open in Google Maps</a>}
               {b.instagram && <a href={`https://www.instagram.com/${b.instagram}`}>Instagram @{b.instagram}</a>}
+              {b.tiktok && <a href={`https://www.tiktok.com/@${b.tiktok}`}>TikTok @{b.tiktok}</a>}
+              {b.facebook && <a href={b.facebook}>Facebook</a>}
               {b.review_url && <a href={b.review_url}>Leave us a review</a>}
             </div>
           </section>

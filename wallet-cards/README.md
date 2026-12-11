@@ -12,7 +12,7 @@ See `BUILD-PLAN.md` for the seven build steps and what each one adds.
    East US (North Virginia), next to Vercel's default server region.
    In its SQL Editor, run `db/001_core.sql`, then `db/002_accounts.sql`, then `db/003_messages.sql`,
    then `db/004_speed_and_followup.sql`,
-   then `db/005_operator.sql`, then `db/006_logos.sql`, then `db/007_counter_devices.sql`, then `db/008_page_and_booking.sql`, then `db/009_google_wallet.sql`.
+   then `db/005_operator.sql`, then `db/006_logos.sql`, then `db/007_counter_devices.sql`, then `db/008_page_and_booking.sql`, then `db/009_google_wallet.sql`, then `db/010_client_profile.sql`.
    To try it out, also run `db/seed_demo.sql`. Each file is safe to run twice.
 2. **Connection string.** In Supabase, open Connect, choose the Transaction pooler
    (port 6543) and copy the URI. That is `DATABASE_URL`.
@@ -45,6 +45,7 @@ npm run test:counter         # logins, PINs and the counter against DATABASE_URL
 npm run test:owner           # due back, gone quiet and card setup against DATABASE_URL
 npm run test:messages        # message log, consent and wording against DATABASE_URL
 npm run test:booking         # business page, booking, plan extras against DATABASE_URL
+npm run test:profile         # client profile, notes and brand kit against DATABASE_URL
 npm run test:wallet          # Google Wallet passes against DATABASE_URL, with a stand-in for Google
 ```
 
@@ -83,6 +84,15 @@ the client's page switches these on; the "Website and booking" panel switches th
 - Guarded against: double booking (one booking per slot at a time, checked inside a lock),
   bots (hidden field and 8 requests an hour per address), one number hogging the diary
   (3 open bookings each), and other businesses (every row is matched on the business id).
+
+## Client profile and brand kit
+
+On a client's page in the console, "Open client profile" keeps everything about them in one place:
+the details their business page is built from (one-liner, about, known for, why clients choose
+them, directions, TikTok, Facebook, review link), your private notes (their clients, how they
+talk, fonts, goals, anything else), and a brand kit of up to 30 pictures. Kit pictures are private;
+one tap makes one the card logo or adds it to their page photos. Owners edit the same page
+details under their Website tab.
 
 ## Google Wallet
 
