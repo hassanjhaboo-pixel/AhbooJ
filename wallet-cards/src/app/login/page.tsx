@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { StateForm } from '@/components/StateForm'
-import { currentAccount } from '@/lib/session'
+import { currentAccount, homeFor } from '@/lib/session'
 import { loginAction } from './actions'
 
 export const metadata: Metadata = { title: 'Log in', robots: { index: false } }
 
 export default async function LoginPage() {
   const account = await currentAccount()
-  if (account) redirect(account.role === 'operator' ? '/admin' : '/owner')
+  if (account) redirect(homeFor(account.role))
 
   return (
     <main className="page">

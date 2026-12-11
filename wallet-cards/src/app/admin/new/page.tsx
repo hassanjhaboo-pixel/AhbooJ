@@ -3,14 +3,17 @@ import Link from 'next/link'
 import { StateForm } from '@/components/StateForm'
 import { ColourFields } from '@/components/ColourFields'
 import { requireOperator } from '@/lib/session'
+import { listContractors } from '@/lib/contractors'
+import { PLAN_FEE } from '@/lib/businesses'
 import { addBusinessAction } from '../actions'
 
 export const metadata: Metadata = { title: 'Add business', robots: { index: false } }
 
 export default async function NewBusinessPage() {
   await requireOperator()
+  const contractors = (await listContractors()).filter((k) => k.active)
   return (
-    <main className="page">
+    <main className="owner-main narrow">
       <Link href="/admin" className="back">Back to businesses</Link>
       <h1 className="title">Add a business</h1>
       <StateForm action={addBusinessAction} submit="Add business" busy="Adding…">
@@ -36,15 +39,36 @@ export default async function NewBusinessPage() {
             <div className="field">
               <label htmlFor="plan">Plan</label>
               <select id="plan" name="plan" defaultValue="starter">
-                <option value="starter">Starter</option><option value="plus">Plus (levels on)</option><option value="founding">Founding</option>
+                <option value="starter">Starter (TT${PLAN_FEE.starter})</option><option value="plus">Plus, levels on (TT${PLAN_FEE.plus})</option><option value="founding">Founding (TT${PLAN_FEE.founding})</option>
+              </select>
+            </div>
+          </div>
+          <div className="pair">
+            <div className="field">
+              <label htmlFor="status">Start as</label>
+              <select id="status" name="status" defaultValue="active">
+                <option value="active">Paying</option><option value="trial">Free trial</option>
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="trial_days">Trial length</label>
+              <select id="trial_days" name="trial_days" defaultValue="30">
+                <option value="30">1 month</option><option value="60">2 months</option>
               </select>
             </div>
           </div>
           <div className="field">
-            <label htmlFor="status">Start as</label>
-            <select id="status" name="status" defaultValue="active">
-              <option value="active">Paying</option><option value="trial">Free trial (30 days)</option>
+            <label htmlFor="monthly_fee">Monthly price, TT$ (optional)</label>
+            <input id="monthly_fee" name="monthly_fee" type="number" min={0} step="1" inputMode="numeric" placeholder="the plan's price if left empty" />
+          </div>
+          <div className="field">
+            <label htmlFor="contractor">Brought in by</label>
+            <select id="contractor" name="contractor" defaultValue="auto">
+              <option value="auto">Whoever holds their lead (checked by the owner&apos;s WhatsApp number)</option>
+              <option value="none">Nobody: my own client</option>
+              {contractors.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
             </select>
+            <span className="hint">If a contractor logged this business as a lead in the last 30 days, they get the credit.</span>
           </div>
         </fieldset>
 

@@ -10,8 +10,8 @@ Wallet come last because they need paid developer accounts and rest on everythin
 | 3. Logins and counter | Operator and owner logins, staff PINs, camera scan of the card QR, stamp, redeem, undo, find by name or phone, staff notes, referral and surprise stamps, first operator console and owner page | Done |
 | 4. Owner dashboard | Due back and gone quiet lists, customer list with search, card setup (colours, rewards, perks, timings, back of card) with a live preview and contrast note, home page with a 30-day visits chart and a setup checklist, printable QR poster | Done |
 | 5. Messages | Aftercare, follow-up, rebook and win-back messages as WhatsApp click-to-send from the owner's lists and the counter, owner-editable wording, sent log, messages on/off per customer | Done |
-| 6. Operator console | Clients, plans, trials, contractors and their commission, leads, payments, a usage panel per client | Next (usage panel done) |
-| After 6 | Extra services sold under the same name: a one-page mini website per client first, then more | |
+| 6. Operator console | Clients with money standing and a needs-you list, plans and prices, 1 or 2 month trials, payments with paid-until dates, contractors with their own partner page, leads held 30 days, commission and payouts, log out everywhere | Done |
+| After 6 | Extra services sold under the same name: a one-page mini website per client first, then more | Next |
 | 7. Apple and Google Wallet | Signed Apple passes and Google Wallet objects that update when the card changes | |
 
 ## Decisions so far
@@ -51,6 +51,19 @@ Wallet come last because they need paid developer accounts and rest on everythin
 - **Contractor commission: 25% of a client's payments for their first 12 paid months,
   and 75% on every fourth client a contractor brings in** (the 4th, 8th, 12th and so on).
   No territories; a lead is held for the contractor who logged it for 30 days.
+  Clients are numbered in the order they first pay, and the rate is saved on the client at that
+  payment, so a later rule change does not rewrite past earnings. Each payment saves the
+  commission it earned. A switched-off contractor keeps earning on clients they brought in.
+- **Leads are matched by WhatsApp number or Instagram.** The first to log one holds it for
+  30 days; others are told it is taken and until when, not by whom. Only the operator can
+  hold one longer. Adding a client whose owner's number matches a held lead credits that
+  contractor and marks the lead signed.
+- **Payments are recorded by hand.** Each covers whole months, starting where the last one
+  ended, so paid-until is always worked out from the payments. Only the newest payment can be
+  removed. A trial that pays becomes a paying client. Trials do not lock themselves when
+  they end; the console flags them and the operator decides.
+- **Contractors see their own leads, clients and money only.** Never another contractor's
+  work, and never a client's customers.
 - **The counter and the owner's list search as you type.** Recent customers show before
   anything is typed; part of a name or the last 4 digits is enough.
 - **The card updates itself.** An open card checks for changes every 5 seconds while
@@ -71,3 +84,5 @@ Wallet come last because they need paid developer accounts and rest on everythin
 ## Still to decide
 
 - Whether to offer a WhatsApp code check on joining (costs per message).
+- Plus price: TT$400 or 450 (the app uses 400 until decided; each client's price can be changed).
+- Online payments (cards, WiPay or similar) instead of recording each payment by hand.

@@ -11,7 +11,8 @@ See `BUILD-PLAN.md` for the seven build steps and what each one adds.
 1. **Database.** Create a new Supabase project (not the AhbooJ Desserts one) in
    East US (North Virginia), next to Vercel's default server region.
    In its SQL Editor, run `db/001_core.sql`, then `db/002_accounts.sql`, then `db/003_messages.sql`,
-   then `db/004_speed_and_followup.sql`.
+   then `db/004_speed_and_followup.sql`,
+   then `db/005_operator.sql`.
    To try it out, also run `db/seed_demo.sql`. Each file is safe to run twice.
 2. **Connection string.** In Supabase, open Connect, choose the Transaction pooler
    (port 6543) and copy the URI. That is `DATABASE_URL`.
@@ -53,7 +54,8 @@ logins). Point them at a local or test database, not a live one.
 | Who | Where | How |
 |---|---|---|
 | Operator (you) | `/login`, then `/admin` | WhatsApp number and password. Made once on `/setup`. |
-| Business owner | `/login`, then `/owner` | WhatsApp number and password. You make a one-time link on the business page and send it on WhatsApp; she sets her password with it. The same button makes a reset link. |
+| Business owner | `/login`, then `/owner` | WhatsApp number and password. You make a one-time link on the business page and send it on WhatsApp; they set their password with it. The same button makes a reset link. |
+| Contractor | `/login`, then `/partner` | WhatsApp number and password, from a one-time link you make on their page under Contractors. They log leads and see their own clients and earnings. |
 | Staff | `/counter/<business>` | A 4 to 6 digit PIN the owner sets on `/owner`. Lasts 12 hours on that device. |
 | Customer | `/c/<token>` | No login. The card link is the key. |
 

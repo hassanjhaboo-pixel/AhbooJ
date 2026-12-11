@@ -8,6 +8,7 @@ import { ownerSummary } from '@/lib/businesses'
 import { getCardSetup } from '@/lib/cardsetup'
 import { customerList, listCounts, setupChecklist, visitsByDay } from '@/lib/dashboard'
 import { appUrl, requireOwner } from '@/lib/session'
+import { shortDate } from '@/lib/billing'
 import { addStaffAction, logOwnerMessageAction, removeStaffAction } from './actions'
 
 export const metadata: Metadata = { title: 'Your loyalty card', robots: { index: false } }
@@ -43,6 +44,9 @@ export default async function OwnerPage() {
       <section className="hello">
         <h1 className="title">{greeting()}, {me.name.split(' ')[0]}.</h1>
         <p className="muted">{summary}.</p>
+        {s.status === 'trial' && s.trial_ends_on && (
+          <p className="muted small">You are on a free trial until {shortDate(s.trial_ends_on)}. Everything works the same during it.</p>
+        )}
       </section>
 
       <div className="owner-grid">

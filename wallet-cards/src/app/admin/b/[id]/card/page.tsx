@@ -15,7 +15,7 @@ export default async function AdminCardPage({ params }: { params: Promise<{ id: 
   const setup = /^[0-9a-f-]{36}$/.test(id) ? await getCardSetup(id) : null
   if (!setup) notFound()
   return (
-    <main className="page">
+    <main className="owner-main narrow">
       <Link href={`/admin/b/${id}`} className="back">Back to {setup.business.name}</Link>
       <h1 className="title">Card setup</h1>
       <StateForm action={saveCardAdminAction.bind(null, id)} submit="Save card" busy="Saving…">

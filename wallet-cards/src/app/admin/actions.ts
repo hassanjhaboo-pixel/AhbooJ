@@ -2,8 +2,13 @@
 
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
-import { createBusiness, getBusinessRow, setStatus } from '@/lib/businesses'
-import { createInvite } from '@/lib/accounts'
+import { createBusiness, extendTrial, getBusinessRow, setContractorFor, setPlanAndFee, setStatus } from '@/lib/businesses'
+import { createInvite, endAllSessions, endBusinessSessions } from '@/lib/accounts'
+import { addLead, createContractor, extendClaim, getContractor, recordPayout, releaseLead, setContractorActive, setLeadStage } from '@/lib/contractors'
+import { recordPayment, removeLastPayment } from '@/lib/payments'
+import { money } from '@/lib/commission'
+import { shortDate } from '@/lib/billing'
+import { readAccountCookie } from '@/lib/session'
 import { saveCardSetup } from '@/lib/cardsetup'
 import { appUrl, requireOperator } from '@/lib/session'
 import type { FormState } from '@/components/StateForm'
@@ -18,6 +23,7 @@ export async function addBusinessAction(_prev: FormState, form: FormData): Promi
     stampsNeeded: text(form, 'stamps_needed'), rewardText: text(form, 'reward_text'), midStamp: text(form, 'mid_stamp'),
     midReward: text(form, 'mid_reward'), headStart: text(form, 'head_start'), bgColor: text(form, 'bg_color'),
     fgColor: text(form, 'fg_color'), labelColor: text(form, 'label_color'),
+    trialDays: text(form, 'trial_days'), monthlyFee: text(form, 'monthly_fee'), contractor: text(form, 'contractor'),
   })
   if (!result.ok) return { error: result.error }
   redirect(`/admin/b/${result.businessId}`)
@@ -45,7 +51,7 @@ export async function ownerLinkAction(businessId: string, _prev: FormState): Pro
 export async function statusAction(businessId: string, _prev: FormState, form: FormData): Promise<FormState> {
   await requireOperator()
   await setStatus(businessId, text(form, 'status'))
-  revalidatePath(`/admin/b/${businessId}`)
+  revalidatePath('/admin', 'layout')
   return { error: null, message: 'Status saved.' }
 }
 
@@ -56,4 +62,139 @@ export async function saveCardAdminAction(businessId: string, _prev: FormState, 
   if (!result.ok) return { error: result.error }
   revalidatePath(`/admin/b/${businessId}`, 'layout')
   return { error: null, message: `Saved. Every customer’s card shows the change now.${result.warning ? ` Note: ${result.warning}` : ''}` }
+}
+
+// ---------- Plan, trial, money ----------
+export async function planAction(businessId: string, _prev: FormState, form: FormData): Promise<FormState> {
+  await requireOperator()
+  const r = await setPlanAndFee(businessId, text(form, 'plan'), text(form, 'monthly_fee'))
+  if (!r.ok) return { error: r.error }
+  revalidatePath('/admin', 'layout')
+  return { error: null, message: 'Plan and price saved.' }
+}
+
+export async function extendTrialAction(businessId: string, days: number): Promise<void> {
+  await requireOperator()
+  await extendTrial(businessId, days)
+  revalidatePath('/admin', 'layout')
+}
+
+export async function paymentAction(businessId: string, _prev: FormState, form: FormData): Promise<FormState> {
+  await requireOperator()
+  const r = await recordPayment(businessId, {
+    amount: text(form, 'amount'), months: text(form, 'months'), method: text(form, 'method'), note: text(form, 'note'), paidOn: text(form, 'paid_on'),
+  })
+  if (!r.ok) return { error: r.error }
+  revalidatePath('/admin', 'layout')
+  const earned = r.contractorName
+    ? r.commission > 0 ? ` ${r.contractorName} earns ${money(r.commission)} from it (${Math.round((r.rate ?? 0) * 100)}%).` : ` ${r.contractorName}'s 12 months on this client are used up, so no commission.`
+    : ''
+  return { error: null, message: `Payment saved. Paid until ${shortDate(r.coversTo)}.${earned}` }
+}
+
+export async function removePaymentAction(businessId: string, _prev: FormState): Promise<FormState> {
+  await requireOperator()
+  const r = await removeLastPayment(businessId)
+  if (!r.ok) return { error: r.error }
+  revalidatePath('/admin', 'layout')
+  return { error: null, message: 'The newest payment was removed, with the commission it earned.' }
+}
+
+export async function contractorForAction(businessId: string, _prev: FormState, form: FormData): Promise<FormState> {
+  await requireOperator()
+  const r = await setContractorFor(businessId, text(form, 'contractor'))
+  if (!r.ok) return { error: r.error }
+  revalidatePath('/admin', 'layout')
+  return { error: null, message: 'Saved.' }
+}
+
+// ---------- Logging people out ----------
+export async function logoutBusinessAction(businessId: string, _prev: FormState): Promise<FormState> {
+  await requireOperator()
+  const n = await endBusinessSessions(businessId)
+  return { error: null, message: n ? `Done. The owner and every counter screen must log in again (${n} logged out).` : 'Nobody was logged in.' }
+}
+
+export async function logoutMyOtherDevicesAction(_prev: FormState): Promise<FormState> {
+  const me = await requireOperator()
+  const n = await endAllSessions(me.id, await readAccountCookie())
+  return { error: null, message: n ? `Logged out of ${n} other device${n === 1 ? '' : 's'}. This one stays logged in.` : 'You were not logged in anywhere else.' }
+}
+
+// ---------- Contractors ----------
+export async function addContractorAction(_prev: FormState, form: FormData): Promise<FormState> {
+  await requireOperator()
+  const r = await createContractor(text(form, 'name'), text(form, 'phone'))
+  if (!r.ok) return { error: r.error }
+  redirect(`/admin/contractors/${r.contractorId}`)
+}
+
+export async function contractorLinkAction(contractorId: string, _prev: FormState): Promise<FormState> {
+  await requireOperator()
+  const k = await getContractor(contractorId)
+  if (!k || !k.active) return { error: 'Switch this contractor on first.' }
+  const token = await createInvite(k.account_id)
+  const link = `${appUrl()}/invite/${token}`
+  const first = k.name.split(' ')[0]
+  const words = k.ready
+    ? `Hi ${first}, here is a link to set a new password for your partner page. It works once, for 7 days: ${link}`
+    : `Hi ${first}, welcome aboard! Set your password for your partner page here. You log your leads there and see what you have earned. It works once, for 7 days: ${link}`
+  return {
+    error: null,
+    message: 'Send this to them. It works once and expires in 7 days. Making a new link cancels this one.',
+    link,
+    shareHref: `https://wa.me/${k.phone}?text=${encodeURIComponent(words)}`,
+  }
+}
+
+export async function contractorActiveAction(contractorId: string, active: boolean): Promise<void> {
+  await requireOperator()
+  await setContractorActive(contractorId, active)
+  revalidatePath('/admin', 'layout')
+}
+
+export async function logoutContractorAction(contractorId: string, _prev: FormState): Promise<FormState> {
+  await requireOperator()
+  const k = await getContractor(contractorId)
+  if (!k) return { error: 'Not found.' }
+  const n = await endAllSessions(k.account_id)
+  return { error: null, message: n ? `Logged out of ${n} device${n === 1 ? '' : 's'}.` : 'They were not logged in anywhere.' }
+}
+
+export async function payoutAction(contractorId: string, _prev: FormState, form: FormData): Promise<FormState> {
+  await requireOperator()
+  const r = await recordPayout(contractorId, text(form, 'amount'), text(form, 'note'))
+  if (!r.ok) return { error: r.error }
+  revalidatePath('/admin', 'layout')
+  return { error: null, message: 'Payout saved.' }
+}
+
+// ---------- Leads ----------
+export async function addLeadAdminAction(_prev: FormState, form: FormData): Promise<FormState> {
+  await requireOperator()
+  const who = text(form, 'contractor')
+  const r = await addLead(/^[0-9a-f-]{36}$/.test(who) ? who : null, {
+    businessName: text(form, 'business_name'), phone: text(form, 'phone'), instagram: text(form, 'instagram'), area: text(form, 'area'), notes: text(form, 'notes'),
+  })
+  if (!r.ok) return { error: r.error }
+  revalidatePath('/admin/leads')
+  return { error: null, message: 'Lead saved. It is held for 30 days.' }
+}
+
+export async function leadStageAdminAction(leadId: string, form: FormData): Promise<void> {
+  await requireOperator()
+  await setLeadStage(leadId, text(form, 'stage'), null)
+  revalidatePath('/admin/leads')
+}
+
+export async function extendLeadAction(leadId: string): Promise<void> {
+  await requireOperator()
+  await extendClaim(leadId)
+  revalidatePath('/admin/leads')
+}
+
+export async function releaseLeadAction(leadId: string): Promise<void> {
+  await requireOperator()
+  await releaseLead(leadId)
+  revalidatePath('/admin/leads')
 }

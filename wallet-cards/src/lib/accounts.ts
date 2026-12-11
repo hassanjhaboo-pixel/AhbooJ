@@ -4,7 +4,9 @@ import { db } from './db.ts'
 import { normalizePhone } from './codes.ts'
 import { hashSecret, isValidPin, newSecretToken, PASSWORD_MIN, tokenHash, verifySecret } from './secrets.ts'
 
-export type Account = { id: string; role: 'operator' | 'owner'; business_id: string | null; name: string; phone: string }
+export type Account = {
+  id: string; role: 'operator' | 'owner' | 'contractor'; business_id: string | null; contractor_id: string | null; name: string; phone: string
+}
 export type StaffMember = { id: string; business_id: string; label: string }
 
 export const ACCOUNT_DAYS = 30
@@ -44,6 +46,10 @@ export async function clearFailures(key: string): Promise<void> {
 export const LOCKED_MESSAGE = `Too many wrong tries. Wait ${LOCK_MINUTES} minutes and try again.`
 
 // ---------- Accounts and sessions ----------
+// Who may still log in: the operator always, an owner while their business is
+// not cancelled, a contractor while you have not switched them off.
+// (A fragment, so login and every page check agree.)
+const stillAllowed = () => db()`(a.role = 'operator' OR (a.role = 'owner' AND b.status <> 'cancelled') OR (a.role = 'contractor' AND k.active))`
 export type LoginResult = { ok: true; token: string; account: Account } | { ok: false; error: string }
 
 export async function logIn(phoneInput: string, password: string): Promise<LoginResult> {
@@ -53,9 +59,11 @@ export async function logIn(phoneInput: string, password: string): Promise<Login
   if (await isLocked(key)) return { ok: false, error: LOCKED_MESSAGE }
 
   const rows = await db()`
-    SELECT a.id, a.role, a.business_id, a.name, a.phone, a.password_hash
-    FROM accounts a LEFT JOIN businesses b ON b.id = a.business_id
-    WHERE a.phone = ${phone} AND (a.role = 'operator' OR b.status <> 'cancelled')
+    SELECT a.id, a.role, a.business_id, a.contractor_id, a.name, a.phone, a.password_hash
+    FROM accounts a
+    LEFT JOIN businesses b ON b.id = a.business_id
+    LEFT JOIN contractors k ON k.id = a.contractor_id
+    WHERE a.phone = ${phone} AND ${stillAllowed()}
   `
   const row = rows[0]
   const good = await verifySecret(password, (row?.password_hash as string) ?? null)
@@ -83,11 +91,11 @@ export async function startSession(accountId: string): Promise<string> {
 export async function accountForToken(token: string | undefined): Promise<Account | null> {
   if (!token) return null
   const rows = await db()`
-    SELECT a.id, a.role, a.business_id, a.name, a.phone
+    SELECT a.id, a.role, a.business_id, a.contractor_id, a.name, a.phone
     FROM sessions s JOIN accounts a ON a.id = s.account_id
     LEFT JOIN businesses b ON b.id = a.business_id
-    WHERE s.token_hash = ${tokenHash(token)} AND s.expires_at > now()
-      AND (a.role = 'operator' OR b.status <> 'cancelled')
+    LEFT JOIN contractors k ON k.id = a.contractor_id
+    WHERE s.token_hash = ${tokenHash(token)} AND s.expires_at > now() AND ${stillAllowed()}
   `
   return rows[0] ? toAccount(rows[0]) : null
 }
@@ -96,8 +104,26 @@ export async function endSession(token: string | undefined): Promise<void> {
   if (token) await db()`DELETE FROM sessions WHERE token_hash = ${tokenHash(token)}`
 }
 
+// "Log out everywhere": every device this account is logged in on, except the
+// one holding keepToken (your own phone, when you log yourself out elsewhere).
+export async function endAllSessions(accountId: string, keepToken?: string): Promise<number> {
+  const keep = keepToken ? tokenHash(keepToken) : ''
+  const rows = await db()`DELETE FROM sessions WHERE account_id = ${accountId} AND token_hash <> ${keep} RETURNING 1`
+  return rows.length
+}
+
+// A business's owner and every counter screen, for example after a phone is lost.
+export async function endBusinessSessions(businessId: string): Promise<number> {
+  const a = await db()`DELETE FROM sessions WHERE account_id IN (SELECT id FROM accounts WHERE business_id = ${businessId}) RETURNING 1`
+  const s = await db()`DELETE FROM staff_sessions WHERE business_id = ${businessId} RETURNING 1`
+  return a.length + s.length
+}
+
 function toAccount(r: Record<string, unknown>): Account {
-  return { id: r.id as string, role: r.role as Account['role'], business_id: (r.business_id as string) ?? null, name: r.name as string, phone: r.phone as string }
+  return {
+    id: r.id as string, role: r.role as Account['role'], business_id: (r.business_id as string) ?? null,
+    contractor_id: (r.contractor_id as string) ?? null, name: r.name as string, phone: r.phone as string,
+  }
 }
 
 export async function operatorExists(): Promise<boolean> {
@@ -168,7 +194,7 @@ export async function redeemInvite(token: string, password: string): Promise<{ o
     await tx`UPDATE accounts SET password_hash = ${hash} WHERE id = ${id}`
     // A new password logs out every other device.
     await tx`DELETE FROM sessions WHERE account_id = ${id}`
-    const [a] = await tx`SELECT id, role, business_id, name, phone FROM accounts WHERE id = ${id}`
+    const [a] = await tx`SELECT id, role, business_id, contractor_id, name, phone FROM accounts WHERE id = ${id}`
     return toAccount(a)
   })
   if (!account) return { ok: false, error: 'This link has expired or was already used. Ask for a new one.' }

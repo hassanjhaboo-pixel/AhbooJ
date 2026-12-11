@@ -50,6 +50,17 @@ export async function requireOwner(): Promise<Account & { business_id: string }>
   return a as Account & { business_id: string }
 }
 
+export async function requireContractor(): Promise<Account & { contractor_id: string }> {
+  const a = await currentAccount()
+  if (!a || a.role !== 'contractor' || !a.contractor_id) redirect('/login')
+  return a as Account & { contractor_id: string }
+}
+
+// Where each kind of login lands.
+export function homeFor(role: Account['role']): string {
+  return role === 'operator' ? '/admin' : role === 'contractor' ? '/partner' : '/owner'
+}
+
 export async function currentStaff(businessId: string): Promise<StaffMember | null> {
   return staffForToken(await readStaffCookie(), businessId)
 }
