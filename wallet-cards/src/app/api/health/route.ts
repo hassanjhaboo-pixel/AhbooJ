@@ -17,7 +17,10 @@ function explain(err: unknown): Check {
   if (code === '28P01') {
     return { ok: false, problem: 'The database password in DATABASE_URL is wrong.', fix: 'Reset the database password in Supabase, put the new one in the string, update it in Vercel, redeploy.' }
   }
-  if (/tenant or user not found/i.test(msg)) {
+  if (/circuit breaker/i.test(msg)) {
+    return { ok: false, problem: 'The pooler has paused logins after too many failed attempts.', fix: 'Fix the password or user in DATABASE_URL, redeploy, then wait about 5 minutes and try again.' }
+  }
+  if (/tenant.{0,4}user.*not found/i.test(msg)) {
     return { ok: false, problem: 'The user name in DATABASE_URL is not recognised.', fix: 'Copy the Transaction pooler string again. The user part should look like postgres.abcdefghijkl.' }
   }
   if (['ENOTFOUND', 'ENETUNREACH', 'ECONNREFUSED', 'ETIMEDOUT', 'CONNECT_TIMEOUT', 'EAI_AGAIN'].includes(code)) {
@@ -26,7 +29,9 @@ function explain(err: unknown): Check {
   if (code === '42P01') {
     return { ok: false, problem: 'Connected, but the tables are missing.', fix: 'Run block 1 (001_core.sql) in the SQL Editor of the Supabase project this string belongs to.' }
   }
-  return { ok: false, problem: `Unexpected database error${code ? ` (${code})` : ''}.`, fix: 'Send this message to Claude.' }
+  // Server messages never include the password, but scrub anything shaped like a connection string anyway.
+  const said = msg.replace(/postgres(ql)?:\/\/\S+/gi, '[connection string]').slice(0, 200)
+  return { ok: false, problem: `Unexpected database error${code ? ` (${code})` : ''}: ${said}`, fix: 'Send this message to Claude.' }
 }
 
 export async function GET() {
