@@ -12,7 +12,7 @@ import { cleanInstagram, getCardSetup, saveCardSetup } from '../src/lib/cardsetu
 const sql = db()
 const n = Date.now().toString().slice(-6)
 let k = 0
-const phone = () => `1868${String(Number(n) * 100 + ++k).slice(-7)}`
+const phone = () => `18687${String(Number(n) * 100 + ++k).slice(-6)}`
 
 const base = {
   kind: 'beauty', plan: 'starter', status: 'active', stampsNeeded: '4', rewardText: 'A free set', midStamp: '', midReward: '',
@@ -36,7 +36,10 @@ async function person(name: string, opts: { visitDaysAgo?: number; joinedDaysAgo
   assert.ok(j.ok, JSON.stringify(j))
   const c = (await getCard(j.token))!
   const bizId = opts.business === otherSlug ? other.ok && other.businessId : bid
-  for (let i = 0; i < (opts.stamps ?? (opts.visitDaysAgo !== undefined ? 1 : 0)); i++) await stamp(bizId as string, c.customer.id, 'T')
+  for (let i = 0; i < (opts.stamps ?? (opts.visitDaysAgo !== undefined ? 1 : 0)); i++) {
+    await sql`UPDATE card_events SET created_at = created_at - interval '15 seconds' WHERE customer_id = ${c.customer.id}`
+    await stamp(bizId as string, c.customer.id, 'T')
+  }
   await sql`
     UPDATE customers SET joined_at = now() - make_interval(days => ${opts.joinedDaysAgo}),
       last_visit_at = ${opts.visitDaysAgo === undefined ? null : sql`now() - make_interval(days => ${opts.visitDaysAgo})`}

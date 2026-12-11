@@ -106,29 +106,32 @@ CREATE INDEX IF NOT EXISTS idx_events_business ON card_events(business_id, creat
 -- 5. Card state per customer, worked out from the ledger
 -- ============================================================
 -- security_invoker: the view obeys the same RLS as its tables, so it is never a way around them.
+-- Each total is worked out for one customer at a time, from that customer's own
+-- events, so asking about one card stays fast however big the ledger gets.
 CREATE OR REPLACE VIEW customer_state WITH (security_invoker = true) AS
-WITH live AS (
-  -- events that have not been voided (void rows themselves are excluded)
-  SELECT e.*
-  FROM card_events e
-  WHERE e.kind <> 'void'
-    AND NOT EXISTS (SELECT 1 FROM card_events v WHERE v.voids_event = e.id)
-),
-last_redeem AS (
-  SELECT customer_id, max(created_at) AS at FROM live WHERE kind = 'redeem' GROUP BY customer_id
-)
 SELECT
   c.id AS customer_id,
   c.business_id,
-  COALESCE((SELECT sum(l.delta) FROM live l WHERE l.customer_id = c.id), 0)::int            AS stamps,
-  (SELECT count(*) FROM live l WHERE l.customer_id = c.id AND l.kind = 'redeem')::int        AS cards_done,
-  (SELECT count(*) FROM live l WHERE l.customer_id = c.id AND l.kind = 'stamp')::int         AS visits,
+  COALESCE(t.stamps, 0)::int     AS stamps,
+  COALESCE(t.cards_done, 0)::int AS cards_done,
+  COALESCE(t.visits, 0)::int     AS visits,
   EXISTS (
-    SELECT 1 FROM live l
-    WHERE l.customer_id = c.id AND l.kind = 'mid_used'
-      AND l.created_at > COALESCE((SELECT at FROM last_redeem r WHERE r.customer_id = c.id), '-infinity')
+    SELECT 1 FROM card_events m
+    WHERE m.customer_id = c.id AND m.kind = 'mid_used'
+      AND m.created_at > COALESCE(t.last_redeem, '-infinity')
+      AND NOT EXISTS (SELECT 1 FROM card_events v WHERE v.voids_event = m.id)
   ) AS mid_used
-FROM customers c;
+FROM customers c
+LEFT JOIN LATERAL (
+  -- this customer's events that have not been voided (void rows themselves excluded)
+  SELECT sum(e.delta)                                    AS stamps,
+         count(*) FILTER (WHERE e.kind = 'redeem')       AS cards_done,
+         count(*) FILTER (WHERE e.kind = 'stamp')        AS visits,
+         max(e.created_at) FILTER (WHERE e.kind = 'redeem') AS last_redeem
+  FROM card_events e
+  WHERE e.customer_id = c.id AND e.kind <> 'void'
+    AND NOT EXISTS (SELECT 1 FROM card_events v WHERE v.voids_event = e.id)
+) t ON true;
 
 -- ============================================================
 -- 6. Lock everything down: server code only

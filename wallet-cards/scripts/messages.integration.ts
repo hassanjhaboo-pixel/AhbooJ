@@ -14,7 +14,7 @@ import { DEFAULT_TEMPLATES, composeMessage } from '../src/lib/compose.ts'
 const sql = db()
 const n = Date.now().toString().slice(-6)
 let k = 0
-const phone = () => `1868${String(Number(n) * 100 + ++k).slice(-7)}`
+const phone = () => `18687${String(Number(n) * 100 + ++k).slice(-6)}`
 const base = {
   kind: 'beauty', plan: 'starter', status: 'active', stampsNeeded: '6', rewardText: 'A free gel set', midStamp: '', midReward: '',
   headStart: '1', bgColor: '#1f3a32', fgColor: '#ffffff', labelColor: '#d8e6df', slug: '',

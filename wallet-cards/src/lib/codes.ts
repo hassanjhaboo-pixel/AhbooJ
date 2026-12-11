@@ -25,11 +25,29 @@ export const newReferralCode = () => code(6)
 
 // Trinidad and Tobago numbers come in as 7 digits (local), 10 (868 + local)
 // or 11 (1 868 + local). Store them all as 11 digits so one person is one row.
-// Other countries' numbers pass through as digits.
+// Any 10-digit number is read as North American (US, Canada, Caribbean), since
+// that is what people here type; other countries need their country code.
+//
+// North American numbers follow fixed rules: the area code and the exchange
+// (the first 3 of the local 7) cannot start with 0 or 1. Numbers made of one
+// repeated digit, or a straight run like 1234567, are refused as made up.
 export function normalizePhone(input: string): string | null {
   const digits = input.replace(/\D/g, '')
-  if (digits.length === 7) return '1868' + digits
-  if (digits.length === 10 && digits.startsWith('868')) return '1' + digits
-  if (digits.length < 7 || digits.length > 15) return null
-  return digits
+  let full: string
+  if (digits.length === 7) full = '1868' + digits
+  else if (digits.length === 10) full = '1' + digits
+  else if (digits.length === 11 && digits.startsWith('1')) full = digits
+  else if (digits.length >= 8 && digits.length <= 15 && !digits.startsWith('0') && !digits.startsWith('1')) {
+    return looksMadeUp(digits.slice(-7)) ? null : digits   // other countries, with country code
+  } else return null
+
+  const area = full.slice(1, 4), exchange = full.slice(4, 7), local = full.slice(4)
+  if (!/^[2-9]/.test(area) || !/^[2-9]/.test(exchange)) return null
+  if (looksMadeUp(local)) return null
+  return full
+}
+
+function looksMadeUp(seven: string): boolean {
+  if (/^(\d)\1+$/.test(seven)) return true
+  return '01234567890'.includes(seven) || '09876543210'.includes(seven)
 }

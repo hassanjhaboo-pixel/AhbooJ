@@ -22,12 +22,16 @@ export async function isLocked(key: string): Promise<boolean> {
   return rows.length > 0
 }
 
+// Wrong tries more than LOCK_MINUTES apart start a fresh count, so old mistakes
+// do not add up to a lockout days later.
 export async function recordFailure(key: string): Promise<void> {
   await db()`
     INSERT INTO login_throttle (key, failures, updated_at) VALUES (${key}, 1, now())
     ON CONFLICT (key) DO UPDATE SET
-      failures = CASE WHEN login_throttle.failures + 1 >= ${MAX_FAILURES} THEN 0 ELSE login_throttle.failures + 1 END,
-      locked_until = CASE WHEN login_throttle.failures + 1 >= ${MAX_FAILURES}
+      failures = CASE WHEN login_throttle.updated_at < now() - make_interval(mins => ${LOCK_MINUTES}) THEN 1
+                      WHEN login_throttle.failures + 1 >= ${MAX_FAILURES} THEN 0 ELSE login_throttle.failures + 1 END,
+      locked_until = CASE WHEN login_throttle.updated_at >= now() - make_interval(mins => ${LOCK_MINUTES})
+                               AND login_throttle.failures + 1 >= ${MAX_FAILURES}
                           THEN now() + make_interval(mins => ${LOCK_MINUTES}) ELSE login_throttle.locked_until END,
       updated_at = now()
   `

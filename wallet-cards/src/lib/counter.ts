@@ -21,6 +21,7 @@ export type CounterCustomer = {
 }
 
 const UNDO_MINUTES = 30
+export const DOUBLE_TAP_SECONDS = 10
 
 export async function findByScanCode(businessId: string, code: string): Promise<CounterCustomer | null> {
   const clean = code.trim().toUpperCase()
@@ -93,6 +94,15 @@ export async function stamp(businessId: string, customerId: string, staffLabel: 
   }
   const codes: string[] = []
   const result = await withCustomer(businessId, customerId, async (tx) => {
+    // A second stamp on the same card within a few seconds is almost always a
+    // double tap or two staff scanning the same card, so it is refused.
+    const recent = await tx`
+      SELECT 1 FROM card_events e
+      WHERE e.customer_id = ${customerId} AND e.kind = 'stamp'
+        AND e.created_at > now() - make_interval(secs => ${DOUBLE_TAP_SECONDS}::int)
+        AND NOT EXISTS (SELECT 1 FROM card_events v WHERE v.voids_event = e.id)
+    `
+    if (recent.length) return 'double' as const
     const p = await programFor(tx, businessId)
     const batch = randomUUID()
     const extras: string[] = []
@@ -129,6 +139,7 @@ export async function stamp(businessId: string, customerId: string, staffLabel: 
     return extras
   })
   if (result === null) return { ok: false, error: 'Customer not found.' }
+  if (result === 'double') return { ok: false, error: `This card was stamped a few seconds ago. For a second stamp, wait ${DOUBLE_TAP_SECONDS} seconds and tap again.` }
   return { ok: true, message: result.length ? `Stamped, plus ${result.join(' and ')}.` : 'Stamped.', code: ['stamp', ...codes].join('-') }
 }
 
