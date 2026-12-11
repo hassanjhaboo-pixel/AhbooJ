@@ -6,7 +6,7 @@ import { businessForCounter } from '@/lib/businesses'
 import { recent, search } from '@/lib/counter'
 import { LiveSearch } from '@/components/LiveSearch'
 import { qrSvg } from '@/lib/qr'
-import { appUrl, currentStaff } from '@/lib/session'
+import { appUrl, currentStaff, onCounterDevice } from '@/lib/session'
 import { lockAction, pinAction } from './actions'
 import { Scanner } from './Scanner'
 
@@ -24,6 +24,16 @@ export default async function CounterPage({ params, searchParams }: Props) {
   const b = await businessForCounter(slug)
   if (!b) notFound()
   const staff = await currentStaff(b.id)
+
+  if (!staff && !(await onCounterDevice(b.id))) {
+    return (
+      <main className="page">
+        <h1 className="title">{b.name} counter</h1>
+        <p>This phone or tablet is not set up as a counter screen yet.</p>
+        <p className="muted">For safety, the PIN pad only opens on devices the owner has approved. The owner taps “Set up a counter screen” in their dashboard and opens that link on this device. It takes a few seconds and is done once.</p>
+      </main>
+    )
+  }
 
   if (!staff) {
     return (

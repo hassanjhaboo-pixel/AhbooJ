@@ -1,6 +1,7 @@
 'use server'
 
 import { logoUpload } from '@/lib/logoform'
+import { createPairing, forgetDevices } from '@/lib/devices'
 import { removeLogo } from '@/lib/logos'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
@@ -212,4 +213,23 @@ export async function removeLogoAdminAction(businessId: string, _prev: FormState
   await removeLogo(businessId)
   revalidatePath('/', 'layout')
   return { error: null, message: 'Logo removed. The card shows the first letter of the name instead.' }
+}
+
+// ---------- Counter screens ----------
+export async function pairCounterAdminAction(businessId: string, _prev: FormState): Promise<FormState> {
+  await requireOperator()
+  const link = `${appUrl()}/counter/pair/${await createPairing(businessId)}`
+  return {
+    error: null,
+    message: 'Open this on the shop’s phone or tablet within 30 minutes. It works once.',
+    link,
+    shareHref: `https://wa.me/?text=${encodeURIComponent(`Counter setup link (works once, for 30 minutes): ${link}`)}`,
+  }
+}
+
+export async function forgetCountersAdminAction(businessId: string, _prev: FormState): Promise<FormState> {
+  await requireOperator()
+  const n = await forgetDevices(businessId)
+  revalidatePath(`/admin/b/${businessId}`)
+  return { error: null, message: `Removed ${n} counter screen${n === 1 ? '' : 's'}. Each one needs a new link to work again.` }
 }

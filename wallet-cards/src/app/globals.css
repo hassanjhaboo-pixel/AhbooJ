@@ -402,3 +402,7 @@ details.message[open] .message-preview { background: #fff; }
 .logo-preview { display: flex; align-items: center; gap: var(--s3); padding: var(--s4); border-radius: 16px; }
 .card-logo.letter { display: grid; place-items: center; font-weight: 750; font-size: 20px; }
 .logo-big { width: 128px; height: 128px; border-radius: 16px; object-fit: cover; border: 1px solid var(--line); }
+
+/* Counter screens panel */
+.counter-devices { margin-top: 24px; display: grid; gap: 8px; }
+.counter-devices h3 { margin: 0; font-size: 1rem; }

@@ -1,5 +1,6 @@
 // Uploaded logos: checked, kept in the database, and served at /logo/<business id>.
 // Server code only, no Next.js imports.
+import sharp from 'sharp'
 import { db } from './db.ts'
 
 export const LOGO_MAX_BYTES = 400_000
@@ -17,16 +18,32 @@ export function sniffImage(b: Uint8Array): Mime | null {
 export async function saveLogo(businessId: string, bytes: Uint8Array): Promise<{ ok: true } | { ok: false; error: string }> {
   if (bytes.length < 100) return { ok: false, error: 'Pick a picture first.' }
   if (bytes.length > LOGO_MAX_BYTES) return { ok: false, error: 'That picture is too big. Try a smaller one.' }
-  const mime = sniffImage(bytes)
-  if (!mime) return { ok: false, error: 'Use a PNG, JPG or WebP picture.' }
+  if (!sniffImage(bytes)) return { ok: false, error: 'Use a PNG, JPG or WebP picture.' }
+  // Never store the uploaded file itself: decode it and draw a fresh copy. This
+  // drops anything hidden in it (a phone photo's location, comments, a crafted
+  // file aimed at picture readers) and refuses files that only look like pictures.
+  let clean: { mime: Mime; data: Buffer }
+  try { clean = await redraw(bytes) } catch { return { ok: false, error: 'That file could not be opened as a picture.' } }
+  if (clean.data.length > LOGO_MAX_BYTES) return { ok: false, error: 'That picture is too big. Try a simpler one.' }
+  if (clean.data.length < 100) return { ok: false, error: 'That picture is blank or too small to use as a logo.' }
   await db().begin(async (tx) => {
     await tx`
-      INSERT INTO business_logos (business_id, mime, data, updated_at) VALUES (${businessId}, ${mime}, ${Buffer.from(bytes)}, now())
+      INSERT INTO business_logos (business_id, mime, data, updated_at) VALUES (${businessId}, ${clean.mime}, ${clean.data}, now())
       ON CONFLICT (business_id) DO UPDATE SET mime = EXCLUDED.mime, data = EXCLUDED.data, updated_at = now()
     `
     await tx`UPDATE businesses SET logo_version = COALESCE(logo_version, 0) + 1 WHERE id = ${businessId}`
   })
   return { ok: true }
+}
+
+// At most 512 x 512, PNG when it came in as PNG (sharp edges), WebP otherwise.
+// limitInputPixels refuses "picture bombs" that claim to be enormous.
+export async function redraw(bytes: Uint8Array): Promise<{ mime: Mime; data: Buffer }> {
+  const img = sharp(Buffer.from(bytes), { limitInputPixels: 25_000_000, failOn: 'error' })
+    .rotate().resize(512, 512, { fit: 'inside', withoutEnlargement: true })
+  return sniffImage(bytes) === 'image/png'
+    ? { mime: 'image/png', data: await img.png({ compressionLevel: 9 }).toBuffer() }
+    : { mime: 'image/webp', data: await img.webp({ quality: 90 }).toBuffer() }
 }
 
 export async function removeLogo(businessId: string): Promise<void> {

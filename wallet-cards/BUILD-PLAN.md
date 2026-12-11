@@ -87,6 +87,9 @@ Wallet come last because they need paid developer accounts and rest on everythin
   name), never SVG, because an SVG can carry script. Logos live in the database and are
   served from /logo/<business id>; a new upload changes the address, so phones never
   show an old one. A link to a logo online still works when nothing is uploaded.
+- **Counters must be paired.** Staff PINs only work on a device the owner approved with a
+  one-time link, so nobody elsewhere can guess PINs or lock the shop out. Security review
+  and fixes are written up in SECURITY.md.
 
 ## Still to decide
 

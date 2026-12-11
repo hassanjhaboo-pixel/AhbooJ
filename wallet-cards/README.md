@@ -12,7 +12,7 @@ See `BUILD-PLAN.md` for the seven build steps and what each one adds.
    East US (North Virginia), next to Vercel's default server region.
    In its SQL Editor, run `db/001_core.sql`, then `db/002_accounts.sql`, then `db/003_messages.sql`,
    then `db/004_speed_and_followup.sql`,
-   then `db/005_operator.sql`, then `db/006_logos.sql`.
+   then `db/005_operator.sql`, then `db/006_logos.sql`, then `db/007_counter_devices.sql`.
    To try it out, also run `db/seed_demo.sql`. Each file is safe to run twice.
 2. **Connection string.** In Supabase, open Connect, choose the Transaction pooler
    (port 6543) and copy the URI. That is `DATABASE_URL`.
@@ -61,6 +61,12 @@ logins). Point them at a local or test database, not a live one.
 
 Five wrong passwords or PINs lock that number or counter for 15 minutes. Passwords
 and PINs are stored as scrypt hashes; login links and sessions as SHA-256 hashes.
+
+## Counter screens
+
+The counter's PIN pad only opens on a phone or tablet that has been approved. In the owner's
+dashboard (or the console's business page) tap "Set up a counter screen", open that link on the
+shop's device within 30 minutes and tap the button. See SECURITY.md for why.
 
 ## Change a logo without the app
 

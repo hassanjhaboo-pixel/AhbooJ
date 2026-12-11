@@ -18,6 +18,12 @@ const INVITE_DAYS = 7
 // tries, then a pause. A right answer clears the count.
 const MAX_FAILURES = 5
 const LOCK_MINUTES = 15
+// Logins are counted three ways, so a stranger guessing at someone's number
+// locks out only themselves: per number from one address (5 per 15 minutes),
+// per number from anywhere (20 per hour), and per address across all numbers
+// (20 per 15 minutes, which stops one machine trying a password on many numbers).
+const PHONE_ANYWHERE = { max: 20, minutes: 60 }
+const ONE_ADDRESS = { max: 20, minutes: 15 }
 
 export async function isLocked(key: string): Promise<boolean> {
   const rows = await db()`SELECT 1 FROM login_throttle WHERE key = ${key} AND locked_until > now()`
@@ -26,15 +32,15 @@ export async function isLocked(key: string): Promise<boolean> {
 
 // Wrong tries more than LOCK_MINUTES apart start a fresh count, so old mistakes
 // do not add up to a lockout days later.
-export async function recordFailure(key: string): Promise<void> {
+export async function recordFailure(key: string, max = MAX_FAILURES, minutes = LOCK_MINUTES): Promise<void> {
   await db()`
     INSERT INTO login_throttle (key, failures, updated_at) VALUES (${key}, 1, now())
     ON CONFLICT (key) DO UPDATE SET
-      failures = CASE WHEN login_throttle.updated_at < now() - make_interval(mins => ${LOCK_MINUTES}) THEN 1
-                      WHEN login_throttle.failures + 1 >= ${MAX_FAILURES} THEN 0 ELSE login_throttle.failures + 1 END,
-      locked_until = CASE WHEN login_throttle.updated_at >= now() - make_interval(mins => ${LOCK_MINUTES})
-                               AND login_throttle.failures + 1 >= ${MAX_FAILURES}
-                          THEN now() + make_interval(mins => ${LOCK_MINUTES}) ELSE login_throttle.locked_until END,
+      failures = CASE WHEN login_throttle.updated_at < now() - make_interval(mins => ${minutes}) THEN 1
+                      WHEN login_throttle.failures + 1 >= ${max} THEN 0 ELSE login_throttle.failures + 1 END,
+      locked_until = CASE WHEN login_throttle.updated_at >= now() - make_interval(mins => ${minutes})
+                               AND login_throttle.failures + 1 >= ${max}
+                          THEN now() + make_interval(mins => ${minutes}) ELSE login_throttle.locked_until END,
       updated_at = now()
   `
 }
@@ -52,11 +58,13 @@ export const LOCKED_MESSAGE = `Too many wrong tries. Wait ${LOCK_MINUTES} minute
 const stillAllowed = () => db()`(a.role = 'operator' OR (a.role = 'owner' AND b.status <> 'cancelled') OR (a.role = 'contractor' AND k.active))`
 export type LoginResult = { ok: true; token: string; account: Account } | { ok: false; error: string }
 
-export async function logIn(phoneInput: string, password: string): Promise<LoginResult> {
+export async function logIn(phoneInput: string, password: string, ip = 'unknown'): Promise<LoginResult> {
   const phone = normalizePhone(phoneInput)
   if (!phone || !password) return { ok: false, error: 'Type your WhatsApp number and password.' }
-  const key = `login:${phone}`
-  if (await isLocked(key)) return { ok: false, error: LOCKED_MESSAGE }
+  // With no address known, skip the per-address count rather than lump every
+  // such visitor into one bucket that a few strangers could fill.
+  const here = `login:${phone}:${ip}`, anywhere = `login:${phone}`, address = ip === 'unknown' ? null : `loginip:${ip}`
+  for (const k of [here, anywhere, address]) if (k && (await isLocked(k))) return { ok: false, error: LOCKED_MESSAGE }
 
   const rows = await db()`
     SELECT a.id, a.role, a.business_id, a.contractor_id, a.name, a.phone, a.password_hash
@@ -68,10 +76,13 @@ export async function logIn(phoneInput: string, password: string): Promise<Login
   const row = rows[0]
   const good = await verifySecret(password, (row?.password_hash as string) ?? null)
   if (!row || !good) {
-    await recordFailure(key)
+    await recordFailure(here)
+    await recordFailure(anywhere, PHONE_ANYWHERE.max, PHONE_ANYWHERE.minutes)
+    if (address) await recordFailure(address, ONE_ADDRESS.max, ONE_ADDRESS.minutes)
     return { ok: false, error: 'That number and password do not match.' }
   }
-  await clearFailures(key)
+  await clearFailures(here)
+  await clearFailures(anywhere)
   const token = await startSession(row.id as string)
   return { ok: true, token, account: toAccount(row) }
 }

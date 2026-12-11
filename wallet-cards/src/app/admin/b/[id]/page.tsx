@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { CounterDevices } from '@/components/CounterDevices'
+import { listDevices } from '@/lib/devices'
 import { StateForm } from '@/components/StateForm'
 import { businessActivity, getBusinessRow, PLAN_FEE, PLAN_LABEL } from '@/lib/businesses'
 import { shortDate, standing } from '@/lib/billing'
@@ -11,8 +13,7 @@ import { METHOD_LABEL, paymentsFor, today } from '@/lib/payments'
 import { qrSvg } from '@/lib/qr'
 import { appUrl, requireOperator } from '@/lib/session'
 import {
-  contractorForAction, extendTrialAction, logoutBusinessAction, ownerLinkAction, paymentAction, planAction, removePaymentAction, statusAction,
-} from '../../actions'
+  contractorForAction, extendTrialAction, logoutBusinessAction, ownerLinkAction, paymentAction, planAction, removePaymentAction, statusAction, forgetCountersAdminAction, pairCounterAdminAction } from '../../actions'
 
 export const metadata: Metadata = { title: 'Client', robots: { index: false } }
 
@@ -199,8 +200,9 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
 
       <section className="panel">
         <h2>Counter screen</h2>
-        <p className="muted">Staff open this on the shop phone or tablet and log in with a PIN. The owner sets the PINs.</p>
+        <p className="muted">Staff open this on the shop phone or tablet and log in with a PIN. The owner sets the PINs. It only opens on a device approved below.</p>
         <code className="small">{counterUrl}</code>
+        <CounterDevices devices={await listDevices(b.id)} pairAction={pairCounterAdminAction.bind(null, b.id)} forgetAction={forgetCountersAdminAction.bind(null, b.id)} />
       </section>
 
       <section className="panel">

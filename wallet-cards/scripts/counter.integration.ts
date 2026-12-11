@@ -68,11 +68,11 @@ for (let i = 0; i < 5; i++) assert.equal((await logIn(phone(3), 'wrong-pass')).o
 const locked = await logIn(phone(3), 'owner-pass-1')
 assert.equal(locked.ok, false)
 assert.match((locked as { error: string }).error, /Too many/)
-await sql`DELETE FROM login_throttle WHERE key = ${'login:' + phone(3)}`
+await sql`DELETE FROM login_throttle WHERE key LIKE ${'login:' + phone(3) + '%'}`
 
 // Four wrong tries, then a quiet spell: the count starts again instead of locking on the next slip.
 for (let i = 0; i < 4; i++) await logIn(phone(3), 'wrong-pass')
-await sql`UPDATE login_throttle SET updated_at = now() - interval '20 minutes' WHERE key = ${'login:' + phone(3)}`
+await sql`UPDATE login_throttle SET updated_at = now() - interval '20 minutes' WHERE key LIKE ${'login:' + phone(3) + '%'}`
 await logIn(phone(3), 'wrong-pass')
 assert.ok((await logIn(phone(3), 'owner-pass-1')).ok, 'old wrong tries do not lock you out')
 

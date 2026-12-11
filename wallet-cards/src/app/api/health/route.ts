@@ -1,6 +1,11 @@
-// GET /api/health: says in plain words whether the app can reach its database.
+// GET /api/health: says whether the app can reach its database.
+// Anyone gets only ok: true or false. The plain-words diagnosis (which names the
+// database server and user) is only shown to the operator, or to anyone before
+// the operator login exists, when there is nothing to protect yet.
 // Never shows DATABASE_URL, the password or the raw error, only a category.
 import { db } from '@/lib/db'
+import { currentAccount } from '@/lib/session'
+import { operatorExists } from '@/lib/accounts'
 
 type Check = { ok: boolean; problem?: string; fix?: string; demo_business?: boolean; string_reads_as?: Record<string, string> }
 
@@ -67,5 +72,8 @@ export async function GET() {
   } catch (err) {
     body = { ...explain(err), string_reads_as: describeUrl() }
   }
-  return Response.json(body, { status: body.ok ? 200 : 500, headers: { 'Cache-Control': 'no-store' } })
+  let mayKnow = false
+  try { mayKnow = !(await operatorExists()) || (await currentAccount())?.role === 'operator' } catch { mayKnow = true /* no database yet: nothing to protect */ }
+  const shown = mayKnow ? body : { ok: body.ok }
+  return Response.json(shown, { status: body.ok ? 200 : 500, headers: { 'Cache-Control': 'no-store' } })
 }

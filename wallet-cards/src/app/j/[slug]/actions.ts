@@ -1,9 +1,9 @@
 'use server'
 
 import { redirect } from 'next/navigation'
-import { headers } from 'next/headers'
 import { joinCustomer } from '@/lib/cards'
 import { underLimit } from '@/lib/limits'
+import { clientIp } from '@/lib/session'
 
 export type JoinState = { error: string | null }
 
@@ -17,7 +17,7 @@ export async function joinAction(_prev: JoinState, form: FormData): Promise<Join
   }
   // One connection can add at most 40 cards an hour, across all businesses,
   // so nobody can fill a shop's list with made-up customers.
-  const ip = ((await headers()).get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown'
+  const ip = await clientIp()
   if (!(await underLimit(`join:${ip}`, 40, 60))) {
     return { error: 'Too many cards made from this phone in the last hour. Please try again later.' }
   }

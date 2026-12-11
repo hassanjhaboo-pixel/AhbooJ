@@ -7,7 +7,7 @@ import { businessForCounter } from '@/lib/businesses'
 import { redeem, saveNotes, stamp, undo, useHalfway, type ActionResult } from '@/lib/counter'
 import { logMessage, setConsent } from '@/lib/messages'
 import type { MessageKind } from '@/lib/compose'
-import { clearStaffCookie, currentStaff, readStaffCookie, setStaffCookie } from '@/lib/session'
+import { clearStaffCookie, currentStaff, onCounterDevice, readStaffCookie, setStaffCookie } from '@/lib/session'
 import type { FormState } from '@/components/StateForm'
 
 const text = (f: FormData, k: string) => (typeof f.get(k) === 'string' ? (f.get(k) as string) : '')
@@ -15,6 +15,9 @@ const text = (f: FormData, k: string) => (typeof f.get(k) === 'string' ? (f.get(
 export async function pinAction(slug: string, _prev: FormState, form: FormData): Promise<FormState> {
   const b = await businessForCounter(slug)
   if (!b) return { error: 'This counter is closed.' }
+  // Checked before the PIN, so guesses from an unapproved device never count
+  // and can never lock out the real staff.
+  if (!(await onCounterDevice(b.id))) return { error: 'This phone is not set up as a counter. Ask the owner for a counter link.' }
   const result = await staffLogIn(b.id, text(form, 'pin'))
   if (!result.ok) return { error: result.error }
   await setStaffCookie(result.token)

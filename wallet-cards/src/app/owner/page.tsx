@@ -9,7 +9,9 @@ import { getCardSetup } from '@/lib/cardsetup'
 import { customerList, listCounts, setupChecklist, visitsByDay } from '@/lib/dashboard'
 import { appUrl, requireOwner } from '@/lib/session'
 import { shortDate } from '@/lib/billing'
-import { addStaffAction, logOwnerMessageAction, removeStaffAction } from './actions'
+import { addStaffAction, forgetCountersAction, logOwnerMessageAction, pairCounterAction, removeStaffAction } from './actions'
+import { CounterDevices } from '@/components/CounterDevices'
+import { listDevices } from '@/lib/devices'
 
 export const metadata: Metadata = { title: 'Your loyalty card', robots: { index: false } }
 
@@ -114,6 +116,7 @@ export default async function OwnerPage() {
           <h2>Counter and staff</h2>
           <p className="muted">Open the counter screen on the shop phone or tablet. Each person logs in with their own PIN, and their name goes on every stamp they give.</p>
           <a className="btn" href={`${appUrl()}/counter/${s.slug}`}>Open the counter screen</a>
+          <CounterDevices devices={await listDevices(me.business_id)} pairAction={pairCounterAction} forgetAction={forgetCountersAction} />
           {staff.length === 0 ? (
             <p className="muted small">No staff yet. Add yourself first so you can use the counter.</p>
           ) : (
