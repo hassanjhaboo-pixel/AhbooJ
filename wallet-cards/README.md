@@ -61,3 +61,13 @@ logins). Point them at a local or test database, not a live one.
 
 Five wrong passwords or PINs lock that number or counter for 15 minutes. Passwords
 and PINs are stored as scrypt hashes; login links and sessions as SHA-256 hashes.
+
+## Change a logo without the app
+
+`npm run logo -- <picture> --slug <business-slug>` tidies the picture exactly as the
+upload page does and writes two files: `logo-<slug>.webp` to look at, and
+`logo-<slug>.sql`, one statement that saves it and bumps the version so every card
+updates. Run that SQL in the Supabase SQL Editor, or have Claude Code run it with the
+Supabase tool. On a machine with `DATABASE_URL` set, add `--apply` to save it directly.
+`--no-trim` keeps the picture's own margins; `--remove` takes the logo off. The slug is
+the part after `/j/` in the business's join link.

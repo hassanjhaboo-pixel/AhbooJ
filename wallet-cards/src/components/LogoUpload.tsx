@@ -7,6 +7,7 @@
 // it at the size customers will see it.
 import { startTransition, useActionState, useEffect, useRef, useState } from 'react'
 import type { FormState } from './StateForm'
+import { findMark } from '@/lib/logotrim'
 
 type Props = {
   action: (prev: FormState, form: FormData) => Promise<FormState>
@@ -38,30 +39,8 @@ async function tidy(file: File, trim: boolean): Promise<Blob> {
     wc.drawImage(img, 0, 0, w, h)
     const px = wc.getImageData(0, 0, w, h).data
 
-    // The background is whatever the four corners agree on.
-    const at = (x: number, y: number) => { const o = (y * w + x) * 4; return [px[o], px[o + 1], px[o + 2], px[o + 3]] }
-    const corners = [at(0, 0), at(w - 1, 0), at(0, h - 1), at(w - 1, h - 1)]
-    const bg = [0, 1, 2, 3].map((k) => Math.round(corners.reduce((s, c) => s + c[k], 0) / 4))
-    const clear = bg[3] < 128
-
-    let box = { x0: 0, y0: 0, x1: w - 1, y1: h - 1 }
-    if (trim) {
-      let x0 = w, y0 = h, x1 = -1, y1 = -1
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const o = (y * w + x) * 4
-          const differs = clear
-            ? px[o + 3] > 24
-            : Math.abs(px[o] - bg[0]) + Math.abs(px[o + 1] - bg[1]) + Math.abs(px[o + 2] - bg[2]) > 60
-          if (differs) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
-        }
-      }
-      if (x1 >= 0) box = { x0, y0, x1, y1 }
-    }
-
-    // Square around the mark, with a little breathing room.
+    const { bg, clear, box, side } = findMark(px, w, h, trim)
     const bw = box.x1 - box.x0 + 1, bh = box.y1 - box.y0 + 1
-    const side = Math.max(bw, bh) * (trim ? 1.2 : 1)
     const out = document.createElement('canvas')
     out.width = SIZE; out.height = SIZE
     const oc = out.getContext('2d')!
