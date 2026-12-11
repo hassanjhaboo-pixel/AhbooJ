@@ -8,7 +8,7 @@ export type Business = {
   slug: string
   name: string
   kind: string
-  plan: 'starter' | 'plus' | 'founding'
+  plan: 'starter' | 'plus' | 'pro' | 'founding'
   status: 'trial' | 'active' | 'paused' | 'cancelled'
   bg_color: string
   fg_color: string
@@ -20,6 +20,9 @@ export type Business = {
   instagram: string | null
   address: string | null
   hours: string | null
+  page_on?: boolean
+  booking_on?: boolean
+  review_url?: string | null
 }
 
 export type Customer = {

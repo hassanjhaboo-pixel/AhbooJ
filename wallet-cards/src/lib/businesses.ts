@@ -1,6 +1,7 @@
 // Adding and listing client businesses (operator) and the owner's summary.
 // Server code only, no Next.js imports.
 import { db } from './db.ts'
+import { PLAN_EXTRAS } from './site.ts'
 import { normalizePhone } from './codes.ts'
 import { isHex } from './contrast.ts'
 import { heldLeadFor } from './contractors.ts'
@@ -28,8 +29,9 @@ export type NewBusiness = {
 
 // Default monthly price per plan, in TT$. The operator can change it per client.
 // Plus is not settled yet (400 or 450); 400 until it is.
-export const PLAN_FEE: Record<string, number> = { starter: 300, plus: 400, founding: 250 }
-export const PLAN_LABEL: Record<string, string> = { starter: 'Starter', plus: 'Plus', founding: 'Founding' }
+export const PLAN_FEE: Record<string, number> = { starter: 300, plus: 400, pro: 550, founding: 250 }
+export const PLAN_LABEL: Record<string, string> = { starter: 'Starter', plus: 'Plus', pro: 'Pro', founding: 'Founding' }
+export const PLANS = ['starter', 'plus', 'pro', 'founding']
 
 const KINDS = ['beauty', 'food', 'fitness', 'pets', 'cars', 'other']
 
@@ -43,7 +45,7 @@ export async function createBusiness(input: NewBusiness): Promise<{ ok: true; bu
   const slug = slugify(input.slug || name)
   if (!slug) return { ok: false, error: 'The link name needs letters or numbers.' }
   const kind = KINDS.includes(input.kind) ? input.kind : 'other'
-  const plan = ['starter', 'plus', 'founding'].includes(input.plan) ? input.plan : 'starter'
+  const plan = PLANS.includes(input.plan) ? input.plan : 'starter'
   const status = ['trial', 'active'].includes(input.status) ? input.status : 'active'
   const ownerName = input.ownerName.trim()
   const ownerPhone = normalizePhone(input.ownerPhone)
@@ -82,9 +84,10 @@ export async function createBusiness(input: NewBusiness): Promise<{ ok: true; bu
     return await db().begin(async (tx) => {
       const [b] = await tx`
         INSERT INTO businesses (slug, name, kind, plan, status, bg_color, fg_color, label_color, whatsapp,
-                                trial_ends_on, monthly_fee, contractor_id)
+                                trial_ends_on, monthly_fee, contractor_id, page_on, booking_on)
         VALUES (${slug}, ${name}, ${kind}, ${plan}, ${status}, ${colors[0]}, ${colors[1]}, ${colors[2]}, ${ownerPhone},
-                ${status === 'trial' ? new Date(Date.now() + trialDays * 864e5).toISOString().slice(0, 10) : null}, ${fee}, ${contractorId})
+                ${status === 'trial' ? new Date(Date.now() + trialDays * 864e5).toISOString().slice(0, 10) : null}, ${fee}, ${contractorId},
+                ${PLAN_EXTRAS[plan].page}, ${PLAN_EXTRAS[plan].booking})
         RETURNING id
       `
       // The lead this client came from is now signed.
@@ -93,7 +96,7 @@ export async function createBusiness(input: NewBusiness): Promise<{ ok: true; bu
       }
       await tx`
         INSERT INTO programs (business_id, stamps_needed, reward_text, mid_stamp, mid_reward, head_start, levels_on)
-        VALUES (${b.id}, ${stampsNeeded}, ${rewardText}, ${midStamp}, ${midReward}, ${headStart}, ${plan === 'plus'})
+        VALUES (${b.id}, ${stampsNeeded}, ${rewardText}, ${midStamp}, ${midReward}, ${headStart}, ${plan === 'plus' || plan === 'pro'})
       `
       const [o] = await tx`
         INSERT INTO accounts (role, business_id, name, phone) VALUES ('owner', ${b.id}, ${ownerName}, ${ownerPhone})
@@ -154,10 +157,18 @@ export async function setStatus(id: string, status: string): Promise<void> {
 }
 
 export async function setPlanAndFee(id: string, planInput: string, feeInput: string): Promise<{ ok: true } | { ok: false; error: string }> {
-  if (!['starter', 'plus', 'founding'].includes(planInput)) return { ok: false, error: 'Pick a plan.' }
+  if (!PLANS.includes(planInput)) return { ok: false, error: 'Pick a plan.' }
   const fee = Number(feeInput)
   if (!feeInput.trim() || !Number.isFinite(fee) || fee < 0 || fee > 100000) return { ok: false, error: 'Check the monthly price.' }
-  await db()`UPDATE businesses SET plan = ${planInput}, monthly_fee = ${fee} WHERE id = ${id}`
+  // A new plan brings its extras (website, booking). Keeping the same plan
+  // leaves any extras you switched on by hand alone.
+  const x = PLAN_EXTRAS[planInput]
+  await db()`
+    UPDATE businesses SET monthly_fee = ${fee},
+      page_on = CASE WHEN plan = ${planInput} THEN page_on ELSE ${x.page || x.booking} END,
+      booking_on = CASE WHEN plan = ${planInput} THEN booking_on ELSE ${x.booking} END,
+      plan = ${planInput}
+    WHERE id = ${id}`
   return { ok: true }
 }
 

@@ -12,6 +12,7 @@ import { shortDate } from '@/lib/billing'
 import { addStaffAction, forgetCountersAction, logOwnerMessageAction, pairCounterAction, removeStaffAction } from './actions'
 import { CounterDevices } from '@/components/CounterDevices'
 import { listDevices } from '@/lib/devices'
+import { waitingCount } from '@/lib/booking'
 
 export const metadata: Metadata = { title: 'Your loyalty card', robots: { index: false } }
 
@@ -25,10 +26,10 @@ const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`
 export default async function OwnerPage() {
   const me = await requireOwner()
   const id = me.business_id
-  const [s, staff, counts, due, quiet, setup, days, checklist] = await Promise.all([
+  const [s, staff, counts, due, quiet, setup, days, checklist, waiting] = await Promise.all([
     ownerSummary(id), listStaff(id), listCounts(id),
     customerList(id, 'due', { limit: 5 }), customerList(id, 'quiet', { limit: 5 }),
-    getCardSetup(id), visitsByDay(id, 30), setupChecklist(id),
+    getCardSetup(id), visitsByDay(id, 30), setupChecklist(id), waitingCount(id),
   ])
   if (!setup) throw new Error('Business setup missing')
   const today = days[days.length - 1]?.visits ?? 0
@@ -46,6 +47,9 @@ export default async function OwnerPage() {
       <section className="hello">
         <h1 className="title">{greeting()}, {me.name.split(' ')[0]}.</h1>
         <p className="muted">{summary}.</p>
+        {waiting > 0 && (
+          <p><Link href="/owner/bookings" className="strong">{waiting} booking request{waiting === 1 ? '' : 's'} waiting for your answer</Link></p>
+        )}
         {s.status === 'trial' && s.trial_ends_on && (
           <p className="muted small">You are on a free trial until {shortDate(s.trial_ends_on)}. Everything works the same during it.</p>
         )}

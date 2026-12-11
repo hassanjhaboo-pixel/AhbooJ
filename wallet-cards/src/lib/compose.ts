@@ -30,6 +30,7 @@ export const DETAILS = {
   progress: 'what is next on their card, e.g. "2 more stamps to a free gel set."',
   reward: 'the reward on a full card',
   booking: 'your booking link',
+  review: 'your Google review link',
   card: 'their card link',
   signer: 'who messages are signed by',
 } as const
@@ -57,6 +58,7 @@ export const DEFAULT_TEMPLATES: Record<MessageKind, string> = {
     'Thanks for coming in today, {first}!',
     '{progress}',
     'Your card: {card}',
+    'If you liked it, a quick Google review helps us a lot: {review}',
     "If anything isn't right, just reply here.",
     'From {signer}',
   ].join('\n'),
@@ -111,6 +113,7 @@ export type ComposeInput = {
   program: Program
   businessName: string
   bookingUrl: string | null
+  reviewUrl?: string | null
   cardUrl: string
 }
 
@@ -126,6 +129,7 @@ export function messageDetails(x: ComposeInput): MessageDetails {
     progress: nextLine(x.program, x.state),
     reward: lowerFirst(x.program.reward_text),
     booking,
+    review: x.reviewUrl && /^https:\/\/[^\s"<>]+$/.test(x.reviewUrl) ? x.reviewUrl : '',
     card: x.cardUrl,
     signer: x.program.signer?.trim() || 'the team',
   }

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { bookingLinkFor } from '@/lib/site'
 import { notFound, redirect } from 'next/navigation'
 import { StateForm } from '@/components/StateForm'
 import { businessForCounter } from '@/lib/businesses'
@@ -72,7 +73,7 @@ export default async function CustomerAtCounter({ params, searchParams }: Props)
     kind,
     text: composeMessage(kind, {
       customerName: c.name, usual: c.usual, visited: c.last_visit_at !== null, days: daysSince, state: c.state, program,
-      businessName: setup.business.name, bookingUrl: setup.business.booking_url, cardUrl: `${appUrl()}/c/${c.token}`,
+      businessName: setup.business.name, bookingUrl: bookingLinkFor(setup.business, appUrl()), reviewUrl: setup.business.review_url, cardUrl: `${appUrl()}/c/${c.token}`,
     }),
   }))
 

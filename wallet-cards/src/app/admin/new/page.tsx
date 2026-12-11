@@ -39,7 +39,7 @@ export default async function NewBusinessPage() {
             <div className="field">
               <label htmlFor="plan">Plan</label>
               <select id="plan" name="plan" defaultValue="starter">
-                <option value="starter">Starter (TT${PLAN_FEE.starter})</option><option value="plus">Plus, levels on (TT${PLAN_FEE.plus})</option><option value="founding">Founding (TT${PLAN_FEE.founding})</option>
+                <option value="starter">Starter (TT${PLAN_FEE.starter})</option><option value="plus">Plus, levels and website (TT${PLAN_FEE.plus})</option><option value="pro">Pro, website and booking (TT${PLAN_FEE.pro})</option><option value="founding">Founding (TT${PLAN_FEE.founding})</option>
               </select>
             </div>
           </div>

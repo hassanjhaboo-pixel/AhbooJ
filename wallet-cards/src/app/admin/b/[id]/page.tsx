@@ -13,7 +13,8 @@ import { METHOD_LABEL, paymentsFor, today } from '@/lib/payments'
 import { qrSvg } from '@/lib/qr'
 import { appUrl, requireOperator } from '@/lib/session'
 import {
-  contractorForAction, extendTrialAction, logoutBusinessAction, ownerLinkAction, paymentAction, planAction, removePaymentAction, statusAction, forgetCountersAdminAction, pairCounterAdminAction } from '../../actions'
+  contractorForAction, extendTrialAction, logoutBusinessAction, ownerLinkAction, paymentAction, planAction, removePaymentAction, statusAction, forgetCountersAdminAction, pairCounterAdminAction, extrasAction } from '../../actions'
+import { siteFor } from '@/lib/site'
 
 export const metadata: Metadata = { title: 'Client', robots: { index: false } }
 
@@ -25,10 +26,12 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
   const t = today()
   const joinUrl = `${appUrl()}/j/${b.slug}`
   const counterUrl = `${appUrl()}/counter/${b.slug}`
-  const [qr, act, counts, payments, contractors, nextN] = await Promise.all([
+  const [qr, act, counts, payments, contractors, nextN, site] = await Promise.all([
     qrSvg(joinUrl), businessActivity(b.id), listCounts(b.id), paymentsFor(b.id), listContractors(),
     b.contractor_id ? nextClientNumber(b.contractor_id) : Promise.resolve(0),
+    siteFor(id),
   ])
+  const sb = site!.business
   const s = standing(b, t)
   const when = (d: Date | null) => {
     if (!d) return 'never'
@@ -136,8 +139,23 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
               <input id="monthly_fee" name="monthly_fee" type="number" min={0} step="1" required defaultValue={b.monthly_fee} />
             </div>
           </div>
-          <p className="hint">Changing the plan does not switch levels on or off; do that in the card setup.</p>
+          <p className="hint">Plus and Pro switch on their website and booking. Levels are switched in the card setup.</p>
         </StateForm>
+      </section>
+
+      <section className="panel">
+        <h2>Website and booking</h2>
+        <StateForm action={extrasAction.bind(null, b.id)} submit="Save" secondary>
+          <label className="check"><input type="checkbox" name="page_on" value="yes" defaultChecked={sb.page_on} /> Business page</label>
+          <label className="check"><input type="checkbox" name="booking_on" value="yes" defaultChecked={sb.booking_on} /> Online booking (needs the page)</label>
+        </StateForm>
+        {sb.page_on && (
+          <p className="muted small">
+            <Link href={`/admin/b/${b.id}/site`}>Set up their page</Link>
+            {' · '}<a href={`/p/${b.slug}`} target="_blank" rel="noopener noreferrer">Open it</a>
+            {' · '}{site!.services.length} services, {site!.hours.length} open days, {site!.photos.length} photos
+          </p>
+        )}
       </section>
 
       <section className="panel">

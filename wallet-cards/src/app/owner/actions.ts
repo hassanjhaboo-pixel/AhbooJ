@@ -2,6 +2,10 @@
 
 import { logoUpload } from '@/lib/logoform'
 import { createPairing, forgetDevices } from '@/lib/devices'
+import { addPhotoForm, addServiceForm, bookingRulesForm, hoursForm, pageTextForm, removePhotoForm, removeServiceForm, updateServiceForm } from '@/lib/siteforms'
+import { addOwnerBooking, bookingMessage, setBookingStatus, STATUS_LABEL, type BookingMessage } from '@/lib/booking'
+import { siteFor } from '@/lib/site'
+import { whatsappLink } from '@/lib/compose'
 import { removeLogo } from '@/lib/logos'
 import { revalidatePath } from 'next/cache'
 import { addStaff, removeStaff } from '@/lib/accounts'
@@ -72,4 +76,41 @@ export async function forgetCountersAction(_prev: FormState): Promise<FormState>
   const n = await forgetDevices(me.business_id)
   revalidatePath('/owner')
   return { error: null, message: `Removed ${n} counter screen${n === 1 ? '' : 's'}. Each one needs a new link to work again.` }
+}
+
+// ---------- Business page (each one checks the login, then uses its business) ----------
+const ownerSite = (run: (id: string, form: FormData) => Promise<FormState>) =>
+  async (form: FormData) => run((await requireOwner()).business_id, form)
+export async function pageTextAction(_p: FormState, f: FormData) { return ownerSite(pageTextForm)(f) }
+export async function addServiceAction(_p: FormState, f: FormData) { return ownerSite(addServiceForm)(f) }
+export async function updateServiceAction(_p: FormState, f: FormData) { return ownerSite(updateServiceForm)(f) }
+export async function removeServiceAction(_p: FormState, f: FormData) { return ownerSite(removeServiceForm)(f) }
+export async function hoursAction(_p: FormState, f: FormData) { return ownerSite(hoursForm)(f) }
+export async function bookingRulesAction(_p: FormState, f: FormData) { return ownerSite(bookingRulesForm)(f) }
+export async function addPhotoAction(_p: FormState, f: FormData) { return ownerSite(addPhotoForm)(f) }
+export async function removePhotoAction(_p: FormState, f: FormData) { return ownerSite(removePhotoForm)(f) }
+
+// ---------- Bookings ----------
+const MESSAGE_FOR: Record<string, BookingMessage | null> = { confirmed: 'confirmed', declined: 'declined', cancelled: 'cancelled', done: null, no_show: null }
+export async function bookingStatusAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const me = await requireOwner()
+  const status = text(form, 'status')
+  const r = await setBookingStatus(me.business_id, text(form, 'id'), status)
+  if (!r.ok) return { error: r.error }
+  const kind = MESSAGE_FOR[status]
+  // Done and no-show just move the row. The others keep the page as it is, so the
+  // owner can send the message first; the lists catch up on the next visit.
+  if (!kind) { revalidatePath('/owner', 'layout'); return { error: null, message: 'Saved.' } }
+  const site = await siteFor(me.business_id)
+  const words = bookingMessage(kind, r.booking, site!.business, `${appUrl()}/bk/${r.booking.token}`)
+  return { error: null, message: `${STATUS_LABEL[r.booking.status]}. Now let them know:`, shareHref: whatsappLink(r.booking.phone, words) }
+}
+
+export async function addBookingAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const me = await requireOwner()
+  const fields = Object.fromEntries([...form.entries()].map(([k, v]) => [k, typeof v === 'string' ? v : '']))
+  const r = await addOwnerBooking(me.business_id, fields)
+  if (!r.ok) return { error: r.error }
+  revalidatePath('/owner', 'layout')
+  return { error: null, message: 'Added to your bookings.' }
 }

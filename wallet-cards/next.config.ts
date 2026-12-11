@@ -18,6 +18,14 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // A customer's booking page holds a secret link too.
+        source: '/bk/:token*',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex' },
+          { key: 'Cache-Control', value: 'private, no-store' },
+        ],
+      },
+      {
         // Card pages hold a secret link: keep them out of search engines and shared caches.
         source: '/c/:token*',
         headers: [

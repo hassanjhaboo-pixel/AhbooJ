@@ -1,5 +1,6 @@
 import { logoSrc } from '@/lib/logos'
 import type { Metadata } from 'next'
+import { bookingLinkFor } from '@/lib/site'
 import { notFound } from 'next/navigation'
 import QRCode from 'qrcode'
 import { cardVersion, getCard } from '@/lib/cards'
@@ -14,8 +15,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-// Owners type these links in; only ever render plain https ones.
-const https = (u: string | null) => (u && /^https:\/\/[^\s"<>]+$/.test(u) ? u : null)
 
 const appUrl = () => (process.env.APP_URL ?? 'http://localhost:3000').replace(/\/$/, '')
 
@@ -44,7 +43,7 @@ export default async function CardPage({ params }: Props) {
   const shareText = `I get rewards at ${business.name} with this card. Join here and we both get a bonus: ${joinLink}`
   const shareHref = `https://wa.me/?text=${encodeURIComponent(shareText)}`
   const businessWa = business.whatsapp ? `https://wa.me/${business.whatsapp.replace(/\D/g, '')}` : null
-  const booking = https(business.booking_url)
+  const booking = bookingLinkFor(business, appUrl())
   const logo = logoSrc(business)
   const firstName = customer.name.split(' ')[0]
   // Up to 6 stamps sit on one row; more split over two even rows (7 at most per row).

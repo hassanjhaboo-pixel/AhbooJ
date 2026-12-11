@@ -12,7 +12,7 @@ See `BUILD-PLAN.md` for the seven build steps and what each one adds.
    East US (North Virginia), next to Vercel's default server region.
    In its SQL Editor, run `db/001_core.sql`, then `db/002_accounts.sql`, then `db/003_messages.sql`,
    then `db/004_speed_and_followup.sql`,
-   then `db/005_operator.sql`, then `db/006_logos.sql`, then `db/007_counter_devices.sql`.
+   then `db/005_operator.sql`, then `db/006_logos.sql`, then `db/007_counter_devices.sql`, then `db/008_page_and_booking.sql`.
    To try it out, also run `db/seed_demo.sql`. Each file is safe to run twice.
 2. **Connection string.** In Supabase, open Connect, choose the Transaction pooler
    (port 6543) and copy the URI. That is `DATABASE_URL`.
@@ -44,6 +44,7 @@ npm run test:db              # join and card against the database in DATABASE_UR
 npm run test:counter         # logins, PINs and the counter against DATABASE_URL
 npm run test:owner           # due back, gone quiet and card setup against DATABASE_URL
 npm run test:messages        # message log, consent and wording against DATABASE_URL
+npm run test:booking         # business page, booking, plan extras against DATABASE_URL
 ```
 
 `npm run test:db`, `test:counter`, `test:owner` and `test:messages` write test rows (customers, businesses,
@@ -58,6 +59,7 @@ logins). Point them at a local or test database, not a live one.
 | Contractor | `/login`, then `/partner` | WhatsApp number and password, from a one-time link you make on their page under Contractors. They log leads and see their own clients and earnings. |
 | Staff | `/counter/<business>` | A 4 to 6 digit PIN the owner sets on `/owner`. Lasts 12 hours on that device. |
 | Customer | `/c/<token>` | No login. The card link is the key. |
+| Booking customer | `/p/<business>/book`, then `/bk/<token>` | No login. The booking link is the key; it lets them see, add to calendar or cancel that one booking. |
 
 Five wrong passwords or PINs lock that number or counter for 15 minutes. Passwords
 and PINs are stored as scrypt hashes; login links and sessions as SHA-256 hashes.
@@ -67,6 +69,19 @@ and PINs are stored as scrypt hashes; login links and sessions as SHA-256 hashes
 The counter's PIN pad only opens on a phone or tablet that has been approved. In the owner's
 dashboard (or the console's business page) tap "Set up a counter screen", open that link on the
 shop's device within 30 minutes and tap the button. See SECURITY.md for why.
+
+## Website and booking (Plus and Pro)
+
+Plus clients get a business page at `/p/<business>`: name, logo, prices, photos, hours, map
+and their loyalty card. Pro adds online booking at `/p/<business>/book`. Picking the plan on
+the client's page switches these on; the "Website and booking" panel switches them by hand.
+
+- Owners set it up under **Website** (or you do, from "Set up their page").
+- Requests wait under **Bookings** until the owner confirms, unless "confirm straight away" is on.
+  Confirming opens a ready WhatsApp message to the customer. No messages are sent automatically.
+- Guarded against: double booking (one booking per slot at a time, checked inside a lock),
+  bots (hidden field and 8 requests an hour per address), one number hogging the diary
+  (3 open bookings each), and other businesses (every row is matched on the business id).
 
 ## Change a logo without the app
 

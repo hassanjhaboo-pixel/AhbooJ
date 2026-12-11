@@ -90,8 +90,19 @@ Wallet come last because they need paid developer accounts and rest on everythin
 - **Counters must be paired.** Staff PINs only work on a device the owner approved with a
   one-time link, so nobody elsewhere can guess PINs or lock the shop out. Security review
   and fixes are written up in SECURITY.md.
+- **Plans grow into a toolkit.** Starter and Founding: the loyalty card. Plus: card with
+  levels and a business page. Pro: all that plus online booking. The page and booking are
+  built in, not a separate product, so one login, one bill and one link per client.
+- **Booking asks, the owner answers.** By default a booking is a request the owner confirms
+  on WhatsApp, because most shops here already run their diary in WhatsApp. Owners can turn
+  on instant confirming. Deposits are a note plus their own payment link for now.
+- **Thank-you messages ask for a Google review** when the owner has added their review link,
+  since review count drives Maps ranking.
 
 ## Still to decide
+
+- Pro price (the app uses TT$550 until decided).
+- Brand name for the wider business.
 
 - Whether to offer a WhatsApp code check on joining (costs per message).
 - Plus price: TT$400 or 450 (the app uses 400 until decided; each client's price can be changed).

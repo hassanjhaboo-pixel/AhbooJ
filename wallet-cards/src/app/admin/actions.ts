@@ -13,6 +13,8 @@ import { money } from '@/lib/commission'
 import { shortDate } from '@/lib/billing'
 import { readAccountCookie } from '@/lib/session'
 import { saveCardSetup } from '@/lib/cardsetup'
+import { setExtras } from '@/lib/site'
+import { addPhotoForm, addServiceForm, bookingRulesForm, hoursForm, pageTextForm, removePhotoForm, removeServiceForm, updateServiceForm } from '@/lib/siteforms'
 import { appUrl, requireOperator } from '@/lib/session'
 import type { FormState } from '@/components/StateForm'
 
@@ -233,3 +235,28 @@ export async function forgetCountersAdminAction(businessId: string, _prev: FormS
   revalidatePath(`/admin/b/${businessId}`)
   return { error: null, message: `Removed ${n} counter screen${n === 1 ? '' : 's'}. Each one needs a new link to work again.` }
 }
+
+// ---------- Extras: website and booking ----------
+export async function extrasAction(businessId: string, _prev: FormState, form: FormData): Promise<FormState> {
+  await requireOperator()
+  if (!/^[0-9a-f-]{36}$/.test(businessId)) return { error: 'That client is gone.' }
+  const booking = form.get('booking_on') === 'yes'
+  await setExtras(businessId, booking || form.get('page_on') === 'yes', booking)
+  revalidatePath('/', 'layout')
+  return { error: null, message: 'Saved.' }
+}
+
+// The same setup forms the owner has, for a client you are setting up.
+const adminSite = async (businessId: string, run: (id: string, f: FormData) => Promise<FormState>, f: FormData) => {
+  await requireOperator()
+  if (!/^[0-9a-f-]{36}$/.test(businessId)) return { error: 'That client is gone.' }
+  return run(businessId, f)
+}
+export async function pageTextAdminAction(id: string, _p: FormState, f: FormData) { return adminSite(id, pageTextForm, f) }
+export async function addServiceAdminAction(id: string, _p: FormState, f: FormData) { return adminSite(id, addServiceForm, f) }
+export async function updateServiceAdminAction(id: string, _p: FormState, f: FormData) { return adminSite(id, updateServiceForm, f) }
+export async function removeServiceAdminAction(id: string, _p: FormState, f: FormData) { return adminSite(id, removeServiceForm, f) }
+export async function hoursAdminAction(id: string, _p: FormState, f: FormData) { return adminSite(id, hoursForm, f) }
+export async function bookingRulesAdminAction(id: string, _p: FormState, f: FormData) { return adminSite(id, bookingRulesForm, f) }
+export async function addPhotoAdminAction(id: string, _p: FormState, f: FormData) { return adminSite(id, addPhotoForm, f) }
+export async function removePhotoAdminAction(id: string, _p: FormState, f: FormData) { return adminSite(id, removePhotoForm, f) }

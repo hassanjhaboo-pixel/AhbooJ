@@ -1,6 +1,7 @@
 // One line per customer on the owner's lists, with a WhatsApp button when a
 // message fits: rebook once they are due back, win-back once they have gone quiet.
 import { KIND_LABEL, composeMessage, suggestedKind, whatsappLink, type MessageKind } from '@/lib/compose'
+import { bookingLinkFor } from '@/lib/site'
 import type { CardSetup } from '@/lib/cardsetup'
 import { seenLine, showPhone, type CustomerRow } from '@/lib/dashboard'
 import { appUrl } from '@/lib/session'
@@ -25,7 +26,7 @@ export function CustomerRows({ rows, empty, setup, log }: Props) {
         const text = kind && composeMessage(kind, {
           customerName: r.name, usual: r.usual, visited: r.visited, days: r.days,
           state: { stamps: r.stamps, cards_done: r.cards_done, visits: r.visits, mid_used: r.mid_used },
-          program, businessName: business.name, bookingUrl: business.booking_url, cardUrl: `${appUrl()}/c/${r.token}`,
+          program, businessName: business.name, bookingUrl: bookingLinkFor(business, appUrl()), reviewUrl: business.review_url, cardUrl: `${appUrl()}/c/${r.token}`,
         })
         const sentAlready = kind && r.last_msg_kind === kind
         return (
