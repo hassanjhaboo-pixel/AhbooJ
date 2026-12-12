@@ -12,7 +12,7 @@ See `BUILD-PLAN.md` for the seven build steps and what each one adds.
    East US (North Virginia), next to Vercel's default server region.
    In its SQL Editor, run `db/001_core.sql`, then `db/002_accounts.sql`, then `db/003_messages.sql`,
    then `db/004_speed_and_followup.sql`,
-   then `db/005_operator.sql`, then `db/006_logos.sql`, then `db/007_counter_devices.sql`, then `db/008_page_and_booking.sql`, then `db/009_google_wallet.sql`, then `db/010_client_profile.sql`, then `db/011_perks.sql`.
+   then `db/005_operator.sql`, then `db/006_logos.sql`, then `db/007_counter_devices.sql`, then `db/008_page_and_booking.sql`, then `db/009_google_wallet.sql`, then `db/010_client_profile.sql`, then `db/011_perks.sql`, then `db/012_change_log.sql`.
    To try it out, also run `db/seed_demo.sql`. Each file is safe to run twice.
 2. **Connection string.** In Supabase, open Connect, choose the Transaction pooler
    (port 6543) and copy the URI. That is `DATABASE_URL`.
@@ -48,6 +48,7 @@ npm run test:booking         # business page, booking, plan extras against DATAB
 npm run test:profile         # client profile, notes and brand kit against DATABASE_URL
 npm run test:wallet          # Google Wallet passes against DATABASE_URL, with a stand-in for Google
 npm run test:perks           # birthdays, streaks, offers, packages and credit against DATABASE_URL
+npm run test:changelog       # the console's change logs and "what they use" against DATABASE_URL
 ```
 
 `npm run test:db`, `test:counter`, `test:owner` and `test:messages` write test rows (customers, businesses,
@@ -116,6 +117,22 @@ on the counter and on the Google Wallet pass, and every dashboard panel has a "H
   two real dates (at most 120 days). Ideas for quiet days, win-back and T&T holidays fill the
   form. Anyone who comes in gets it; the audience only decides who gets the WhatsApp message.
   The operator can suggest an offer from the console; it waits for the owner's yes.
+
+## Change logs
+
+The console's **Changes** tab has two logs, and both refresh by themselves while open.
+
+- **Client changes.** Every save by you, an owner or a counter screen is compared with the client's
+  setup before it, and each difference is logged with who and when: card, perks, message wording,
+  page, services and prices, booking rules, staff, counters, offers, plan and money. A change made
+  straight in the database or by a script shows as "Outside the app". Filter by client and by part.
+- **System changes.** The release notes in `src/lib/releases.ts` (add one with every release), each
+  version that went live on Vercel (noted the first time the console opens on it), and your own
+  system-wide actions such as adding clients and contractors or payouts.
+
+Each client's page also has **What they use**: everything their plan includes, on or off, with the
+date and person of the last change, as a share of the plan (for example 14 of 25, 56%). Parts from a
+higher plan are listed as "Not in their plan".
 
 ## Google Wallet
 

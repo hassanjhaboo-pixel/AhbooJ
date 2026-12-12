@@ -115,6 +115,14 @@ Wallet come last because they need paid developer accounts and rest on everythin
 - **Customers can add their own birthday once.** Changing it needs staff, so nobody resets
   it to get a second treat.
 
+- **Change logs compare setups, not code paths.** A client's whole setup is read into label and
+  value pairs and compared with the last copy kept, so any new setting is logged as long as it is
+  in the snapshot (`src/lib/changelog.ts`). Before each save the same check runs as "outside the
+  app", so a change made in the database is never credited to the next person who saves. Logging
+  never blocks a save. Stamps, bookings and customers are activity, not setup, and are not logged.
+- **Release notes are written by hand** in `src/lib/releases.ts`, one entry per release, next to an
+  automatic list of the versions Vercel put live.
+
 ## Still to decide
 
 - Pro price (the app uses TT$550 until decided).

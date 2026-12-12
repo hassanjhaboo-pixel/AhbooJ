@@ -2,6 +2,13 @@ import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
   poweredByHeader: false, // do not tell visitors which framework this is
+  // Which version is live, for the console's system change log. Vercel fills
+  // these in at build time; locally they are empty and the log says so.
+  env: {
+    BUILD_SHA: process.env.VERCEL_GIT_COMMIT_SHA ?? '',
+    BUILD_MESSAGE: (process.env.VERCEL_GIT_COMMIT_MESSAGE ?? '').slice(0, 2000),
+    BUILT_AT: new Date().toISOString(),
+  },
   async headers() {
     return [
       {

@@ -29,11 +29,11 @@ export async function pairingInfo(token: string): Promise<{ businessName: string
 }
 
 // Uses up the link and returns the device's own long-lived secret (kept in a cookie).
-export async function redeemPairing(token: string, labelInput: string): Promise<{ ok: true; deviceToken: string; slug: string } | { ok: false; error: string }> {
+export async function redeemPairing(token: string, labelInput: string): Promise<{ ok: true; deviceToken: string; slug: string; businessId: string; label: string } | { ok: false; error: string }> {
   if (!/^[A-Za-z0-9_-]{20,80}$/.test(token)) return { ok: false, error: 'This link does not work. Make a new one.' }
   const label = labelInput.trim().replace(/\s+/g, ' ').slice(0, 40) || 'Counter'
   const deviceToken = newSecretToken()
-  const slug = await db().begin(async (tx) => {
+  const found = await db().begin(async (tx) => {
     const rows = await tx`
       UPDATE counter_pairings p SET used_at = now()
       FROM businesses b
@@ -43,10 +43,10 @@ export async function redeemPairing(token: string, labelInput: string): Promise<
     `
     if (rows.length === 0) return null
     await tx`INSERT INTO counter_devices (token_hash, business_id, label) VALUES (${tokenHash(deviceToken)}, ${rows[0].business_id}, ${label})`
-    return rows[0].slug as string
+    return { slug: rows[0].slug as string, businessId: rows[0].business_id as string }
   })
-  if (!slug) return { ok: false, error: 'This link has expired or was already used. Make a new one.' }
-  return { ok: true, deviceToken, slug }
+  if (!found) return { ok: false, error: 'This link has expired or was already used. Make a new one.' }
+  return { ok: true, deviceToken, slug: found.slug, businessId: found.businessId, label }
 }
 
 // Is this device approved for this business? Notes when it was last seen.

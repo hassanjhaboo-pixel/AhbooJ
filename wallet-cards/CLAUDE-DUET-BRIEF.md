@@ -113,6 +113,11 @@ member; Fresha takes 20% of a new client's first booking. Our Pro has no per-boo
 - Clients with money standing, a needs-you list, plans and prices, trials, payments, paid-until dates.
 - Per client: card setup, business page, client profile and brand kit (up to 30 private pictures),
   counter pairing, login links for the owner.
+- **Changes tab**: a live log of every client setup change (who, what, from and to, when) and of
+  system changes (release notes in `src/lib/releases.ts`, every version that went live, your own
+  system-wide actions). Each client page shows **What they use** out of their plan, with dates.
+  Add a release note with every change you ship, and add any new setting to the snapshot in
+  `src/lib/changelog.ts` so it is logged.
 - **Offers worth suggesting**: shops with no live offer and many quiet or once-only customers.
   Suggest one; it waits for the owner's yes. The operator only ever sees counts, never customer names.
 - Contractors, leads, commission and payouts. Log out everywhere.

@@ -17,31 +17,43 @@ import { redirect } from 'next/navigation'
 import type { MessageKind } from '@/lib/compose'
 import { appUrl, requireOwner } from '@/lib/session'
 import type { FormState } from '@/components/StateForm'
+import { tracked, type Actor } from '@/lib/changelog'
 
 const text = (f: FormData, k: string) => (typeof f.get(k) === 'string' ? (f.get(k) as string) : '')
 
-export async function addStaffAction(_prev: FormState, form: FormData): Promise<FormState> {
+// Every save that changes the shop's setup goes through this, so the
+// operator's change log shows what changed, by whom and when.
+async function asOwner<T>(run: (me: Awaited<ReturnType<typeof requireOwner>>) => Promise<T>): Promise<T> {
   const me = await requireOwner()
-  const result = await addStaff(me.business_id, text(form, 'label'), text(form, 'pin'))
-  if (!result.ok) return { error: result.error }
-  revalidatePath('/owner')
-  return { error: null, message: `${text(form, 'label').trim()} can now log in at the counter with that PIN.` }
+  const actor: Actor = { role: 'owner', name: me.name }
+  return tracked(me.business_id, actor, () => run(me))
+}
+
+export async function addStaffAction(_prev: FormState, form: FormData): Promise<FormState> {
+  return asOwner(async (me) => {
+    const result = await addStaff(me.business_id, text(form, 'label'), text(form, 'pin'))
+    if (!result.ok) return { error: result.error }
+    revalidatePath('/owner')
+    return { error: null, message: `${text(form, 'label').trim()} can now log in at the counter with that PIN.` }
+  })
 }
 
 export async function removeStaffAction(staffId: string): Promise<void> {
-  const me = await requireOwner()
-  await removeStaff(me.business_id, staffId)
-  revalidatePath('/owner')
+  return asOwner(async (me) => {
+    await removeStaff(me.business_id, staffId)
+    revalidatePath('/owner')
+  })
 }
 
 export async function saveCardAction(_prev: FormState, form: FormData): Promise<FormState> {
-  const me = await requireOwner()
-  const fields = Object.fromEntries([...form.entries()].map(([k, v]) => [k, typeof v === 'string' ? v : '']))
-  const result = await saveCardSetup(me.business_id, fields)
-  if (!result.ok) return { error: result.error }
-  revalidatePath('/owner', 'layout')
-  refreshWalletDesign(me.business_id)
-  return { error: null, message: `Saved. Every customer’s card shows the change now.${result.warning ? ` Note: ${result.warning}` : ''}` }
+  return asOwner(async (me) => {
+    const fields = Object.fromEntries([...form.entries()].map(([k, v]) => [k, typeof v === 'string' ? v : '']))
+    const result = await saveCardSetup(me.business_id, fields)
+    if (!result.ok) return { error: result.error }
+    revalidatePath('/owner', 'layout')
+    refreshWalletDesign(me.business_id)
+    return { error: null, message: `Saved. Every customer’s card shows the change now.${result.warning ? ` Note: ${result.warning}` : ''}` }
+  })
 }
 
 // Called when the owner taps a WhatsApp button on her lists.
@@ -52,18 +64,20 @@ export async function logOwnerMessageAction(customerId: string, kind: MessageKin
 
 // ---------- Logo ----------
 export async function uploadLogoAction(_prev: FormState, form: FormData): Promise<FormState> {
-  const me = await requireOwner()
-  const r = await logoUpload(me.business_id, form)
-  if (!r.error) refreshWalletDesign(me.business_id)
-  return r
+  return asOwner(async (me) => {
+    const r = await logoUpload(me.business_id, form)
+    if (!r.error) refreshWalletDesign(me.business_id)
+    return r
+  })
 }
 
 export async function removeLogoAction(_prev: FormState): Promise<FormState> {
-  const me = await requireOwner()
-  await removeLogo(me.business_id)
-  revalidatePath('/', 'layout')
-  refreshWalletDesign(me.business_id)
-  return { error: null, message: 'Logo removed. The card shows the first letter of the name instead.' }
+  return asOwner(async (me) => {
+    await removeLogo(me.business_id)
+    revalidatePath('/', 'layout')
+    refreshWalletDesign(me.business_id)
+    return { error: null, message: 'Logo removed. The card shows the first letter of the name instead.' }
+  })
 }
 
 // ---------- Counter screens ----------
@@ -79,15 +93,16 @@ export async function pairCounterAction(_prev: FormState): Promise<FormState> {
 }
 
 export async function forgetCountersAction(_prev: FormState): Promise<FormState> {
-  const me = await requireOwner()
-  const n = await forgetDevices(me.business_id)
-  revalidatePath('/owner')
-  return { error: null, message: `Removed ${n} counter screen${n === 1 ? '' : 's'}. Each one needs a new link to work again.` }
+  return asOwner(async (me) => {
+    const n = await forgetDevices(me.business_id)
+    revalidatePath('/owner')
+    return { error: null, message: `Removed ${n} counter screen${n === 1 ? '' : 's'}. Each one needs a new link to work again.` }
+  })
 }
 
 // ---------- Business page (each one checks the login, then uses its business) ----------
 const ownerSite = (run: (id: string, form: FormData) => Promise<FormState>) =>
-  async (form: FormData) => run((await requireOwner()).business_id, form)
+  async (form: FormData) => asOwner((me) => run(me.business_id, form))
 export async function pageTextAction(_p: FormState, f: FormData) { return ownerSite(pageTextForm)(f) }
 export async function addServiceAction(_p: FormState, f: FormData) { return ownerSite(addServiceForm)(f) }
 export async function updateServiceAction(_p: FormState, f: FormData) { return ownerSite(updateServiceForm)(f) }
@@ -130,22 +145,24 @@ const fieldsOf = (form: FormData) => {
 }
 
 export async function createOfferAction(_prev: FormState, form: FormData): Promise<FormState> {
-  const me = await requireOwner()
-  const r = await createOffer(me.business_id, fieldsOf(form), 'owner')
-  if (!r.ok) return { error: r.error }
-  revalidatePath('/owner', 'layout')
-  refreshWalletDesign(me.business_id)
-  redirect(`/owner/offers/${r.id}?new=1`)
+  return asOwner(async (me) => {
+    const r = await createOffer(me.business_id, fieldsOf(form), 'owner')
+    if (!r.ok) return { error: r.error }
+    revalidatePath('/owner', 'layout')
+    refreshWalletDesign(me.business_id)
+    redirect(`/owner/offers/${r.id}?new=1`)
+  })
 }
 
 export async function offerStatusAction(offerId: string, action: 'approve' | 'decline' | 'stop', _prev: FormState): Promise<FormState> {
-  const me = await requireOwner()
-  const ok = await setOfferStatus(me.business_id, offerId, action)
-  if (!ok) return { error: 'That offer has already changed. Refresh the page.' }
-  revalidatePath('/owner', 'layout')
-  if (action !== 'decline') refreshWalletDesign(me.business_id)
-  if (action === 'approve') redirect(`/owner/offers/${offerId}?new=1`)
-  return { error: null, message: action === 'decline' ? 'Declined. Nothing was sent.' : 'Stopped. It no longer shows on cards.' }
+  return asOwner(async (me) => {
+    const ok = await setOfferStatus(me.business_id, offerId, action)
+    if (!ok) return { error: 'That offer has already changed. Refresh the page.' }
+    revalidatePath('/owner', 'layout')
+    if (action !== 'decline') refreshWalletDesign(me.business_id)
+    if (action === 'approve') redirect(`/owner/offers/${offerId}?new=1`)
+    return { error: null, message: action === 'decline' ? 'Declined. Nothing was sent.' : 'Stopped. It no longer shows on cards.' }
+  })
 }
 
 export async function logOfferMessageAction(offerId: string, customerId: string): Promise<void> {

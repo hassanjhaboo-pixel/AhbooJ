@@ -21,6 +21,9 @@ import { listOffers } from '@/lib/offers'
 import { ideaByKey, offerPhase, offerWhen, todayTT } from '@/lib/perks'
 import { perkCounts } from '@/lib/dashboard'
 import { siteFor } from '@/lib/site'
+import { coverage, logVersion, readLog, sweepOutsideChanges } from '@/lib/changelog'
+import { ChangeList, CoverageList } from '@/components/ChangeLog'
+import { LiveRefresh } from '@/components/LiveRefresh'
 
 export const metadata: Metadata = { title: 'Client', robots: { index: false } }
 
@@ -33,10 +36,12 @@ export default async function BusinessPage({ params, searchParams }: { params: P
   const t = today()
   const joinUrl = `${appUrl()}/j/${b.slug}`
   const counterUrl = `${appUrl()}/counter/${b.slug}`
-  const [qr, act, counts, payments, contractors, nextN, site, offers, perks] = await Promise.all([
+  await sweepOutsideChanges(20, b.id)
+  const [qr, act, counts, payments, contractors, nextN, site, offers, perks, cover, changes, logV] = await Promise.all([
     qrSvg(joinUrl), businessActivity(b.id), listCounts(b.id), paymentsFor(b.id), listContractors(),
     b.contractor_id ? nextClientNumber(b.contractor_id) : Promise.resolve(0),
     siteFor(id), listOffers(b.id), perkCounts(b.id),
+    coverage(b.id), readLog({ businessId: b.id, limit: 40 }), logVersion(b.id),
   ])
   const td = todayTT()
   const sb = site!.business
@@ -60,6 +65,27 @@ export default async function BusinessPage({ params, searchParams }: { params: P
         <p className={s.warn ? 'check-warn' : 'muted'}>{s.text}</p>
         <p className="muted small">{PLAN_LABEL[b.plan] ?? b.plan} plan · {money(b.monthly_fee)} a month · {b.customers} members</p>
       </div>
+      <LiveRefresh url={`/api/admin/changes?b=${b.id}`} version={logV} every={8000} />
+
+      {cover && (
+        <section className="panel" id="uses">
+          <h2>What they use</h2>
+          <Explain>
+            Everything their {PLAN_LABEL[b.plan] ?? b.plan} plan gives them, and whether it is switched on, with the date it last changed
+            and who changed it. This updates by itself when the owner saves something. A client using less than half of their plan
+            is a client to call: set up the missing parts with them, because a shop that sees results keeps paying.
+            &ldquo;Not in their plan&rdquo; is what an upgrade would add.
+          </Explain>
+          <CoverageList c={cover} />
+        </section>
+      )}
+
+      <section className="panel" id="changes">
+        <h2>Latest changes</h2>
+        <Explain>Who changed what on this client, newest first. You see the owner&apos;s saves here as they happen.</Explain>
+        <ChangeList groups={changes.slice(0, 6)} showBusiness={false} empty="No changes since tracking began." />
+        <Link href={`/admin/changes?b=${b.id}`} className="btn secondary">See every change</Link>
+      </section>
 
       <section className="panel" id="pay">
         <h2>Record a payment</h2>
