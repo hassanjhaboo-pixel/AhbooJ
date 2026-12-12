@@ -17,11 +17,22 @@ export type Program = {
   rebook_days: number
   lapsed_days: number
   signer: string
+  // Extra perks (011). Each is off until the owner sets it.
+  birthday_treat?: string | null   // a treat in their birthday month
+  streak_days?: number | null      // back within this many days: a bonus stamp
+  comeback_bonus?: number          // stamps for coming back after going quiet
+  second_bonus?: number            // stamps on top of the second visit
+  partner_perk?: string | null     // a discount at a shop nearby
+  packages_on?: boolean            // prepaid packages at the counter
+  credit_on?: boolean              // store credit at the counter
   // Owner's own message wording (step 5). Empty means the default wording.
   msg_rebook?: string | null
   msg_aftercare?: string | null
   msg_winback?: string | null
   msg_followup?: string | null
+  msg_birthday?: string | null
+  msg_anniversary?: string | null
+  msg_second?: string | null
 }
 
 export type CardState = {

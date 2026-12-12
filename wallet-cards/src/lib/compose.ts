@@ -8,9 +8,12 @@
 // only when the business has a booking link.
 import { lowerFirst, nextLine, type CardState, type Program } from './ladder.ts'
 
-export type MessageKind = 'aftercare' | 'followup' | 'rebook' | 'winback'
-export const MESSAGE_KINDS: MessageKind[] = ['aftercare', 'followup', 'rebook', 'winback']
-export const KIND_LABEL: Record<MessageKind, string> = { aftercare: 'Aftercare', followup: 'Follow-up', rebook: 'Rebook', winback: 'Win-back' }
+export type MessageKind = 'aftercare' | 'followup' | 'rebook' | 'winback' | 'birthday' | 'anniversary' | 'second'
+export const MESSAGE_KINDS: MessageKind[] = ['aftercare', 'followup', 'rebook', 'winback', 'birthday', 'anniversary', 'second']
+export const KIND_LABEL: Record<MessageKind, string> = {
+  aftercare: 'Aftercare', followup: 'Follow-up', rebook: 'Rebook', winback: 'Win-back',
+  birthday: 'Birthday', anniversary: 'Card anniversary', second: 'Second visit',
+}
 
 // When each message fits, shown to the owner and staff.
 export const KIND_WHEN: Record<MessageKind, string> = {
@@ -18,6 +21,9 @@ export const KIND_WHEN: Record<MessageKind, string> = {
   followup: 'A few days after a visit, to check how it is holding up.',
   rebook: 'When they are due back.',
   winback: 'When they have gone quiet.',
+  birthday: 'In their birthday month.',
+  anniversary: 'Around the day they got their card, from one year on.',
+  second: 'After a first visit, to bring them back a second time.',
 }
 
 export const DETAILS = {
@@ -33,6 +39,14 @@ export const DETAILS = {
   review: 'your Google review link',
   card: 'their card link',
   signer: 'who messages are signed by',
+  treat: 'your birthday treat (left out if you have none)',
+  years: 'how long they have had your card, e.g. "a year"',
+  second_bonus: 'the second-visit bonus, e.g. "an extra stamp" (left out if off)',
+  offer: 'the offer name (offer messages only)',
+  offer_details: 'what the offer is (offer messages only)',
+  offer_treat: 'the offer treat (offer messages only)',
+  offer_bonus: 'the offer bonus, e.g. "an extra stamp" (offer messages only)',
+  ends: 'when the offer runs, e.g. "until Sunday 14 December" (offer messages only)',
 } as const
 export type Detail = keyof typeof DETAILS
 export type MessageDetails = Record<Detail, string>
@@ -71,7 +85,40 @@ export const DEFAULT_TEMPLATES: Record<MessageKind, string> = {
     'Or book online: {booking}',
     'From {signer}',
   ].join('\n'),
+  birthday: [
+    'Happy birthday, {first}!',
+    'Your birthday treat at {business} is waiting: {treat}. It is yours any day this month.',
+    "Reply here and we'll find you a time.",
+    'Or book online: {booking}',
+    'From {signer}',
+  ].join('\n'),
+  anniversary: [
+    "Hi {first}, it's been {years} since you got your {business} card. Thank you for sticking with us.",
+    '{progress}',
+    'Reply here any time you want to come in.',
+    'From {signer}',
+  ].join('\n'),
+  second: [
+    'Hi {first}, thanks for trying {business}. We hope you loved it.',
+    'Come back for a second visit and you get {second_bonus} on top.',
+    '{progress}',
+    "Reply here and we'll find you a time.",
+    'Or book online: {booking}',
+    'From {signer}',
+  ].join('\n'),
 }
+
+// The standard wording for an offer. Each offer can have its own.
+export const OFFER_TEMPLATE = [
+  'Hi {first}, {offer} at {business}, {ends}.',
+  '{offer_details}',
+  'Your treat: {offer_treat}. Once per person.',
+  'You get {offer_bonus} per visit while it runs.',
+  '{progress}',
+  "Reply here and we'll find you a time.",
+  'Or book online: {booking}',
+  'From {signer}',
+].join('\n')
 
 export const TEMPLATE_MAX = 700
 const PLACEHOLDER = /\{([a-z_]+)\}/g
@@ -115,6 +162,8 @@ export type ComposeInput = {
   bookingUrl: string | null
   reviewUrl?: string | null
   cardUrl: string
+  anniversaryYears?: number | null
+  offer?: { title: string; details: string | null; treat: string | null; bonus_stamps: number; when: string } | null
 }
 
 export function messageDetails(x: ComposeInput): MessageDetails {
@@ -132,7 +181,21 @@ export function messageDetails(x: ComposeInput): MessageDetails {
     review: x.reviewUrl && /^https:\/\/[^\s"<>]+$/.test(x.reviewUrl) ? x.reviewUrl : '',
     card: x.cardUrl,
     signer: x.program.signer?.trim() || 'the team',
+    treat: x.program.birthday_treat ? lowerFirst(x.program.birthday_treat) : '',
+    years: x.anniversaryYears && x.anniversaryYears >= 1 ? (x.anniversaryYears === 1 ? 'a year' : `${x.anniversaryYears} years`) : '',
+    second_bonus: bonusText(x.program.second_bonus ?? 0),
+    offer: x.offer?.title ?? '',
+    offer_details: x.offer?.details ?? '',
+    offer_treat: x.offer?.treat ? lowerFirst(x.offer.treat) : '',
+    offer_bonus: bonusText(x.offer?.bonus_stamps ?? 0),
+    ends: x.offer?.when ?? '',
   }
+}
+
+const bonusText = (n: number) => (n <= 0 ? '' : n === 1 ? 'an extra stamp' : `${n} extra stamps`)
+
+export function composeOffer(template: string | null, x: ComposeInput): string {
+  return fillTemplate(template && template.trim() ? template : OFFER_TEMPLATE, messageDetails(x))
 }
 
 export function templateFor(program: Program, kind: MessageKind): string {
@@ -158,10 +221,26 @@ export function suggestedKind(days: number, program: Pick<Program, 'rebook_days'
   return null
 }
 
+// What else we know about the customer that decides which messages fit.
+export type KindContext = { visits?: number; birthdayMonth?: boolean; anniversaryDays?: number | null }
+
 // Messages that make sense for this customer: aftercare and follow-up only
-// after they have had a visit. The best fit comes first.
-export function kindsFor(days: number, visited: boolean, program: Pick<Program, 'rebook_days' | 'lapsed_days'>): MessageKind[] {
-  const best: MessageKind | null = visited && days === 0 ? 'aftercare' : suggestedKind(days, program, visited)
-  const all = MESSAGE_KINDS.filter((k) => visited || (k !== 'aftercare' && k !== 'followup'))
-  return best ? [best, ...all.filter((k) => k !== best)] : all
+// after they have had a visit, birthday only in their birthday month,
+// anniversary only near it, second visit only after exactly one. Best fit first.
+export function kindsFor(days: number, visited: boolean, program: Pick<Program, 'rebook_days' | 'lapsed_days'>, ctx: KindContext = {}): MessageKind[] {
+  const fits = (k: MessageKind) => {
+    if (k === 'aftercare' || k === 'followup') return visited
+    if (k === 'birthday') return !!ctx.birthdayMonth
+    if (k === 'anniversary') return ctx.anniversaryDays !== null && ctx.anniversaryDays !== undefined && ctx.anniversaryDays <= 14
+    if (k === 'second') return ctx.visits === 1 && days >= 3
+    return true
+  }
+  const all = MESSAGE_KINDS.filter(fits)
+  const best: MessageKind | null =
+    visited && days === 0 ? 'aftercare'
+      : ctx.birthdayMonth ? 'birthday'
+        : fits('anniversary') ? 'anniversary'
+          : suggestedKind(days, program, visited) === 'followup' && fits('second') ? 'second'
+            : suggestedKind(days, program, visited)
+  return best && all.includes(best) ? [best, ...all.filter((k) => k !== best)] : all
 }

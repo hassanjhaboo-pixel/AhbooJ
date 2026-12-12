@@ -12,7 +12,8 @@ Wallet come last because they need paid developer accounts and rest on everythin
 | 5. Messages | Aftercare, follow-up, rebook and win-back messages as WhatsApp click-to-send from the owner's lists and the counter, owner-editable wording, sent log, messages on/off per customer | Done |
 | 6. Operator console | Clients with money standing and a needs-you list, plans and prices, 1 or 2 month trials, payments with paid-until dates, contractors with their own partner page, leads held 30 days, commission and payouts, log out everywhere | Done |
 | After 6 | Extra services sold under the same name: a one-page mini website per client first, then more | Next |
-| 7. Apple and Google Wallet | Signed Apple passes and Google Wallet objects that update when the card changes | |
+| 7. Apple and Google Wallet | Signed Apple passes and Google Wallet objects that update when the card changes | Google done, Apple waiting on an account |
+| Perks | Birthdays, anniversaries, streaks, welcome back, second visit bonus, partner perk, packages, credit, offers with operator suggestions, a guide note on every dashboard panel | Done |
 
 ## Decisions so far
 
@@ -99,6 +100,21 @@ Wallet come last because they need paid developer accounts and rest on everythin
 - **Thank-you messages ask for a Google review** when the owner has added their review link,
   since review count drives Maps ranking.
 
+- **Perks are bonus stamps and treats in the same ledger.** Streak, welcome back, second
+  visit and offer stamps are extra rows in the same tap's batch, so one undo takes them all back.
+  Birthday and offer treats are rows too, which is how "once a year" and results are counted.
+- **No fake urgency.** Every deadline the customer sees is real: the end of their birthday
+  month, the streak date, an offer's end date. No countdown timers, no "only 3 left" unless
+  it is true. The FTC's 2022 dark patterns report treats fake timers and false scarcity as deceptive.
+- **An offer's audience only picks who gets the message.** Anyone who walks in during the
+  offer gets it, so staff never have to say no at the counter.
+- **The operator suggests, the owner decides.** Operator offers wait as suggestions until the
+  owner taps yes, and the operator only ever sees counts, never names.
+- **Packages and credit are tracked, not taken.** The app records sales and use; money is
+  still collected in the shop. Separate ledger (`balance_events`) from stamps.
+- **Customers can add their own birthday once.** Changing it needs staff, so nobody resets
+  it to get a second treat.
+
 ## Still to decide
 
 - Pro price (the app uses TT$550 until decided).
@@ -109,3 +125,5 @@ Wallet come last because they need paid developer accounts and rest on everythin
 - Whether to offer a WhatsApp code check on joining (costs per message).
 - Plus price: TT$400 or 450 (the app uses 400 until decided; each client's price can be changed).
 - Online payments (cards, WiPay or similar) instead of recording each payment by hand.
+- Points cards (spend-based) as an alternative to stamps; memberships (monthly fee for a set
+  of visits); the iPhone near-the-shop prompt and event tickets, which need Apple Wallet.

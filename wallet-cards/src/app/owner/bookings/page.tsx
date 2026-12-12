@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Explain } from '@/components/Explain'
 import { notFound } from 'next/navigation'
 import { BookingButtons } from '@/components/BookingButtons'
 import { StateForm } from '@/components/StateForm'
@@ -52,6 +53,7 @@ export default async function OwnerBookingsPage() {
       {waiting.length > 0 && (
         <section className="panel">
           <h2>Waiting for you</h2>
+          <Explain>Answer requests quickly. Someone who asked for a time is ready to come now, and the longer they wait, the more likely they book somewhere else.</Explain>
           <ul className="booking-list">
             {waiting.map((k) => (
               <Row key={k.id} k={k}>
@@ -65,6 +67,7 @@ export default async function OwnerBookingsPage() {
 
       <section className="panel">
         <h2>Next 14 days</h2>
+        <Explain>A reminder the day before cuts no-shows. Send it from here with one tap; it opens WhatsApp with the time and address filled in.</Explain>
         {confirmed.length === 0 ? <p className="muted">No confirmed bookings yet.</p> : (
           <ul className="booking-list">
             {confirmed.map((k) => (
@@ -82,6 +85,7 @@ export default async function OwnerBookingsPage() {
       {unmarked.length > 0 && (
         <section className="panel">
           <h2>Did they come?</h2>
+          <Explain>Marking who came and who did not shows you your real no-show rate. If it is high, add a deposit note and a payment link in the booking rules.</Explain>
           <p className="muted small">Marking no-shows shows you who to ask for a deposit next time.</p>
           <ul className="booking-list">
             {unmarked.map((k) => (
@@ -96,6 +100,7 @@ export default async function OwnerBookingsPage() {
 
       <section className="panel">
         <h2>Add a booking</h2>
+        <Explain>Add bookings that came by phone or in person, so your diary and reminders are all in one place.</Explain>
         <p className="muted small">For bookings made by phone or in person. It goes straight in as confirmed.</p>
         {site.services.filter((s) => s.active).length === 0 ? (
           <p className="muted">Add your services on the <a href="/owner/site">Website</a> page first.</p>

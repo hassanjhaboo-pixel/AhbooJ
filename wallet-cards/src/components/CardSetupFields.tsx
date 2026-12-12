@@ -1,6 +1,7 @@
 // The card setup form's fields, shared by the owner's page and the operator console.
 import type { CardSetup } from '@/lib/cardsetup'
 import { ColourFields } from './ColourFields'
+import { Explain } from './Explain'
 import { DETAILS, KIND_LABEL, MESSAGE_KINDS, TEMPLATE_MAX, templateFor } from '@/lib/compose'
 
 type Props = { setup: CardSetup; operator?: boolean }
@@ -12,6 +13,7 @@ export function CardSetupFields({ setup: { business: b, program: p }, operator }
     <>
       <fieldset className="group" id="look">
         <legend>Look</legend>
+        <Explain>Your card sits in their phone next to big brands. Your own colours and logo make it look like a real part of your shop, which is what makes people keep it and show it. Pick colours with strong contrast so the stamps are easy to read in sunlight.</Explain>
         <ColourFields name={b.name} bg={b.bg_color} fg={b.fg_color} label={b.label_color} />
         <div className="field">
           <label htmlFor="logo_url">Or a link to a logo online (optional)</label>
@@ -22,6 +24,11 @@ export function CardSetupFields({ setup: { business: b, program: p }, operator }
 
       <fieldset className="group">
         <legend>Rewards</legend>
+        <Explain>
+          <p>People speed up as they get close to a reward. In a well-known coffee shop study, customers came back faster with each stamp as the free coffee got nearer. So keep the card short enough that the reward feels reachable: 6 to 10 visits for most shops.</p>
+          <p>Free stamps on joining work because a card that is already started feels worth finishing. In a car wash study, a card that came with 2 stamps already on it was finished almost twice as often as a blank one, even though both needed the same number of washes.</p>
+          <p>The halfway treat gives a win in the middle, where people usually lose interest.</p>
+        </Explain>
         <div className="pair">
           <div className="field">
             <label htmlFor="stamps_needed">Stamps needed</label>
@@ -61,9 +68,53 @@ export function CardSetupFields({ setup: { business: b, program: p }, operator }
         <p className="hint">Changes show on every customer&apos;s card straight away. Stamps already collected stay.</p>
       </fieldset>
 
+      <fieldset className="group" id="perks">
+        <legend>Extra perks</legend>
+        <Explain>
+          <p>Each of these is off until you fill it in. Turn on the ones that suit how your customers behave. Customers see each one on their card, and staff see it at the counter, so nothing has to be remembered.</p>
+          <p>Every perk has a real reason and a real date behind it. No fake countdowns or made-up limits: they break trust, and in many countries they break the law.</p>
+        </Explain>
+        <div className="field">
+          <label htmlFor="birthday_treat">Birthday treat</label>
+          <input id="birthday_treat" name="birthday_treat" maxLength={60} defaultValue={v(p.birthday_treat)} placeholder="Free nail art" />
+          <span className="hint">Just the treat, e.g. &quot;Free nail art&quot;: the card adds &quot;in your birthday month&quot;. Usable once, any day of their birthday month. Customers add their birthday when they join, on their card, or staff add it at the counter. A birthday is a personal moment, so a gift then feels like care, not marketing.</span>
+        </div>
+        <div className="pair">
+          <div className="field">
+            <label htmlFor="streak_days">Streak stamp if back within</label>
+            <input id="streak_days" name="streak_days" type="number" min={3} max={90} defaultValue={v(p.streak_days)} placeholder="off" />
+            <span className="hint">Days. Coming back by the date on their card earns a bonus stamp. A clear, real deadline helps people act instead of putting it off.</span>
+          </div>
+          <div className="field">
+            <label htmlFor="comeback_bonus">Welcome-back bonus, stamps</label>
+            <input id="comeback_bonus" name="comeback_bonus" type="number" min={0} max={3} defaultValue={p.comeback_bonus ?? 0} />
+            <span className="hint">Given when someone returns after going quiet. It turns your win-back message into a real reason to come.</span>
+          </div>
+        </div>
+        <div className="field">
+          <label htmlFor="second_bonus">Second-visit bonus, stamps</label>
+          <input id="second_bonus" name="second_bonus" type="number" min={0} max={2} defaultValue={p.second_bonus ?? 0} />
+          <span className="hint">The second visit is when a try-out becomes a regular. A bonus on it, plus the second-visit message, gives them a reason to come back.</span>
+        </div>
+        <div className="field">
+          <label htmlFor="partner_perk">Partner perk</label>
+          <input id="partner_perk" name="partner_perk" maxLength={100} defaultValue={v(p.partner_perk)} placeholder="10% off at Lime Cafe next door with this card" />
+          <span className="hint">A discount at a shop you have agreed it with. It makes your card worth more without costing you anything, and the partner sends people your way too.</span>
+        </div>
+        <label className="check">
+          <input type="checkbox" name="packages_on" defaultChecked={!!p.packages_on} />
+          <span>Prepaid packages at the counter, e.g. 6 gel fills paid up front. Sessions left show on the card. People who have paid ahead come back to use what they paid for.</span>
+        </label>
+        <label className="check">
+          <input type="checkbox" name="credit_on" defaultChecked={!!p.credit_on} />
+          <span>Store credit at the counter, e.g. a gift top-up or a refund as credit. The balance shows on the card, which is a quiet reminder to come back and spend it.</span>
+        </label>
+      </fieldset>
+
       {(p.levels_on || operator) && (
         <fieldset className="group">
           <legend>Levels</legend>
+          <Explain>People value status they have earned, and a named level like Gold is enough to feel it. Research on loyalty tiers found that having a level below you makes your own level feel more special, which is why everyone starts as a Member and moves up.</Explain>
           {operator && (
             <label className="check">
               <input type="checkbox" name="levels_on" defaultChecked={p.levels_on} />
@@ -87,6 +138,7 @@ export function CardSetupFields({ setup: { business: b, program: p }, operator }
 
       <fieldset className="group">
         <legend>Your lists</legend>
+        <Explain>These two numbers decide who shows up on your Due back and Gone quiet lists. Keeping a customer you already have costs far less than finding a new one, so these lists are where most of your extra visits come from.</Explain>
         <div className="pair">
           <div className="field">
             <label htmlFor="rebook_days">Due back after, days</label>
@@ -106,10 +158,12 @@ export function CardSetupFields({ setup: { business: b, program: p }, operator }
 
       <fieldset className="group" id="messages">
         <legend>WhatsApp messages</legend>
+        <Explain>Messages that use their name, their usual and a real person&apos;s sign-off read like a note from you, not an advert. Keep each one short, give one clear next step (reply or book), and only send to people who said yes.</Explain>
         <p className="hint">
           The send buttons open WhatsApp with these typed in, ready to change before sending.
           Rebook shows for customers who are due back, win-back for those who have gone quiet,
-          and aftercare at the counter after a visit.
+          aftercare at the counter after a visit, birthday in their birthday month, card anniversary
+          around the day they joined, and second visit after their first.
         </p>
         <p className="hint">
           Rebook and win-back start with two opening lines. Only one is used: the first for customers
@@ -132,6 +186,7 @@ export function CardSetupFields({ setup: { business: b, program: p }, operator }
 
       <fieldset className="group" id="back">
         <legend>Back of the card</legend>
+        <Explain>Everything a customer needs to come back: how to reach you, where you are, when you are open, and a one-tap way to book. Every extra step between wanting to come and booking loses people.</Explain>
         <div className="field">
           <label htmlFor="whatsapp">WhatsApp</label>
           <input id="whatsapp" name="whatsapp" type="tel" inputMode="tel" defaultValue={v(b.whatsapp)} />

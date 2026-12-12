@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Explain } from '@/components/Explain'
 import { notFound } from 'next/navigation'
 import { CardSetupFields } from '@/components/CardSetupFields'
 import { StateForm } from '@/components/StateForm'
@@ -19,6 +20,7 @@ export default async function OwnerCardPage() {
       <h1 className="title">Card setup</h1>
       <section className="panel" id="logo">
         <h2>Logo</h2>
+        <Explain>Your logo is what makes the card look like part of your shop, not an app. Upload a clear square picture; it is trimmed and sized for you.</Explain>
         <LogoUpload
           action={uploadLogoAction} removeAction={removeLogoAction}
           current={logoSrc(setup.business)} cardColour={setup.business.bg_color} textColour={setup.business.fg_color} name={setup.business.name}

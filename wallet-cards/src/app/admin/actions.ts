@@ -18,6 +18,7 @@ import { refreshWalletDesign } from '@/lib/walletsync'
 import { addAsset, assetToLogo, assetToPhoto, removeAsset, saveProfile } from '@/lib/profile'
 import { addPhotoForm, addServiceForm, bookingRulesForm, hoursForm, pageTextForm, removePhotoForm, removeServiceForm, updateServiceForm } from '@/lib/siteforms'
 import { appUrl, requireOperator } from '@/lib/session'
+import { createOffer, setOfferStatus } from '@/lib/offers'
 import type { FormState } from '@/components/StateForm'
 
 const text = (f: FormData, k: string) => (typeof f.get(k) === 'string' ? (f.get(k) as string) : '')
@@ -301,4 +302,22 @@ export async function assetToLogoAction(businessId: string, _p: FormState, f: Fo
 export async function assetToPhotoAction(businessId: string, _p: FormState, f: FormData): Promise<FormState> {
   if (!(await asOperatorFor(businessId))) return { error: 'That client is gone.' }
   return profileDone(await assetToPhoto(businessId, text(f, 'id')))
+}
+
+// ---------- Offers: the operator suggests, the owner approves ----------
+export async function suggestOfferAction(businessId: string, _prev: FormState, form: FormData): Promise<FormState> {
+  await requireOperator()
+  const fields: Record<string, string> = {}
+  for (const [k, v] of form.entries()) if (typeof v === 'string') fields[k] = k === 'weekdays' ? (fields[k] ?? '') + v : v
+  const r = await createOffer(businessId, fields, 'operator')
+  if (!r.ok) return { error: r.error }
+  revalidatePath(`/admin/b/${businessId}`)
+  return { error: null, message: 'Sent to the owner. It shows on their home and Offers page, and nothing goes to customers until they say yes.' }
+}
+
+export async function withdrawOfferAction(businessId: string, offerId: string, _prev: FormState): Promise<FormState> {
+  await requireOperator()
+  const ok = await setOfferStatus(businessId, offerId, 'withdraw')
+  revalidatePath(`/admin/b/${businessId}`)
+  return ok ? { error: null, message: 'Suggestion withdrawn.' } : { error: 'The owner has already answered it.' }
 }

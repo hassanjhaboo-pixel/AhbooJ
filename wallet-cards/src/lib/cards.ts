@@ -32,12 +32,15 @@ export type Customer = {
   scan_code: string
   referral_code: string
   joined_at: Date
+  birthday_md?: string | null
+  last_visit_at?: Date | null
 }
 
 const PROGRAM_COLUMNS = [
   'stamps_needed', 'reward_text', 'mid_stamp', 'mid_reward', 'head_start', 'referral_bonus',
   'surprise_every', 'levels_on', 'silver_perk', 'gold_perk', 'legacy_perk', 'rebook_days',
-  'lapsed_days', 'signer',
+  'lapsed_days', 'signer', 'birthday_treat', 'streak_days', 'comeback_bonus', 'second_bonus',
+  'partner_perk', 'packages_on', 'credit_on',
 ] as const
 
 function splitProgram(row: Record<string, unknown>): Program {
@@ -152,6 +155,7 @@ export async function getCard(token: string): Promise<CardView | null> {
   const rows = await db()`
     SELECT b.*, p.*,
            c.id AS customer_id, c.name AS customer_name, c.token, c.scan_code, c.referral_code, c.joined_at,
+           c.birthday_md, c.last_visit_at,
            s.stamps, s.cards_done, s.visits, s.mid_used
     FROM customers c
     JOIN businesses b ON b.id = c.business_id
@@ -171,6 +175,8 @@ export async function getCard(token: string): Promise<CardView | null> {
       scan_code: r.scan_code as string,
       referral_code: r.referral_code as string,
       joined_at: r.joined_at as Date,
+      birthday_md: (r.birthday_md as string) ?? null,
+      last_visit_at: (r.last_visit_at as Date) ?? null,
     },
     state: {
       stamps: r.stamps as number,
@@ -187,7 +193,10 @@ export async function cardVersion(token: string): Promise<string | null> {
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return null
   const [r] = await db()`
     SELECT s.stamps, s.cards_done, s.visits, s.mid_used,
-           (SELECT count(*) FROM card_events e WHERE e.customer_id = c.id)::int AS events,
+           (SELECT count(*) FROM card_events e WHERE e.customer_id = c.id)::int
+             + (SELECT count(*) FROM balance_events be WHERE be.customer_id = c.id)::int AS events,
+           (SELECT count(*) || '-' || COALESCE(max(o.created_at)::text, '') || string_agg(o.status, '') FROM offers o WHERE o.business_id = c.business_id) AS offers,
+           c.birthday_md,
            md5(row(b.*)::text || row(p.*)::text) AS look
     FROM customers c
     JOIN customer_state s ON s.customer_id = c.id
@@ -196,5 +205,9 @@ export async function cardVersion(token: string): Promise<string | null> {
     WHERE c.token = ${token}
   `
   if (!r) return null
-  return [r.stamps, r.cards_done, r.visits, r.mid_used ? 1 : 0, r.events, String(r.look).slice(0, 8)].join('.')
+  // Offers and the birthday change what the card says, so they count too.
+  const extra = String(r.offers ?? '') + String(r.birthday_md ?? '')
+  let h = 0
+  for (const ch of extra) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return [r.stamps, r.cards_done, r.visits, r.mid_used ? 1 : 0, r.events, String(r.look).slice(0, 8), h.toString(36)].join('.')
 }

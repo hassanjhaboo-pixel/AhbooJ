@@ -11,7 +11,9 @@ import { removeLogo } from '@/lib/logos'
 import { revalidatePath } from 'next/cache'
 import { addStaff, removeStaff } from '@/lib/accounts'
 import { saveCardSetup } from '@/lib/cardsetup'
-import { logMessage } from '@/lib/messages'
+import { logMessage, logOfferMessage } from '@/lib/messages'
+import { createOffer, setOfferStatus } from '@/lib/offers'
+import { redirect } from 'next/navigation'
 import type { MessageKind } from '@/lib/compose'
 import { appUrl, requireOwner } from '@/lib/session'
 import type { FormState } from '@/components/StateForm'
@@ -118,4 +120,35 @@ export async function addBookingAction(_prev: FormState, form: FormData): Promis
   if (!r.ok) return { error: r.error }
   revalidatePath('/owner', 'layout')
   return { error: null, message: 'Added to your bookings.' }
+}
+
+// ---------- Offers ----------
+const fieldsOf = (form: FormData) => {
+  const out: Record<string, string> = {}
+  for (const [k, v] of form.entries()) if (typeof v === 'string') out[k] = k === 'weekdays' ? (out[k] ?? '') + v : v
+  return out
+}
+
+export async function createOfferAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const me = await requireOwner()
+  const r = await createOffer(me.business_id, fieldsOf(form), 'owner')
+  if (!r.ok) return { error: r.error }
+  revalidatePath('/owner', 'layout')
+  refreshWalletDesign(me.business_id)
+  redirect(`/owner/offers/${r.id}?new=1`)
+}
+
+export async function offerStatusAction(offerId: string, action: 'approve' | 'decline' | 'stop', _prev: FormState): Promise<FormState> {
+  const me = await requireOwner()
+  const ok = await setOfferStatus(me.business_id, offerId, action)
+  if (!ok) return { error: 'That offer has already changed. Refresh the page.' }
+  revalidatePath('/owner', 'layout')
+  if (action !== 'decline') refreshWalletDesign(me.business_id)
+  if (action === 'approve') redirect(`/owner/offers/${offerId}?new=1`)
+  return { error: null, message: action === 'decline' ? 'Declined. Nothing was sent.' : 'Stopped. It no longer shows on cards.' }
+}
+
+export async function logOfferMessageAction(offerId: string, customerId: string): Promise<void> {
+  const me = await requireOwner()
+  if (await logOfferMessage(me.business_id, customerId, offerId, me.name)) revalidatePath(`/owner/offers/${offerId}`)
 }

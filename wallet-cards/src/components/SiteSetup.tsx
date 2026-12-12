@@ -1,6 +1,7 @@
 // Setting up the business page and booking. Used by the owner (/owner/site)
 // and the operator (/admin/b/[id]/site), each passing its own actions.
 import { StateForm, type FormState } from './StateForm'
+import { Explain } from '@/components/Explain'
 import { PhotoUpload } from './PhotoUpload'
 import { PHOTO_MAX, type Site } from '@/lib/site'
 import { WEEKDAYS } from '@/lib/booktime'
@@ -90,12 +91,14 @@ export function SiteSetup({ site, actions, pageUrl }: { site: Site; actions: Sit
     <>
       <section className="panel">
         <h2>Your page</h2>
+        <Explain>This is the page people land on from Instagram, Google or a friend. Short and specific beats long: what you do, where you are, and how to book.</Explain>
         <p className="muted">Share this link on Instagram, Google and WhatsApp: <a href={pageUrl}>{pageUrl.replace(/^https?:\/\//, '')}</a></p>
         <PageTextForm b={b} action={actions.pageText} />
       </section>
 
       <section className="panel">
         <h2>Services and prices</h2>
+        <Explain>Showing prices up front removes the biggest reason people do not message: not knowing what it costs. Put your most popular service first.</Explain>
         {site.services.length === 0 && <p className="muted">Nothing listed yet. Add what you offer, starting with the most popular.</p>}
         <ul className="list service-edit">
           {site.services.map((s) => (
@@ -119,6 +122,7 @@ export function SiteSetup({ site, actions, pageUrl }: { site: Site; actions: Sit
 
       <section className="panel">
         <h2>Opening hours</h2>
+        <Explain>Booking times come from these hours, so keep them up to date, including days off.</Explain>
         <StateForm action={actions.hours} submit="Save hours" busy="Saving…">
           <div className="hours-edit">
             {[1, 2, 3, 4, 5, 6, 0].map((d) => {
@@ -139,6 +143,7 @@ export function SiteSetup({ site, actions, pageUrl }: { site: Site; actions: Sit
       {b.booking_on && (
         <section className="panel">
           <h2>Booking rules</h2>
+          <Explain>Ask for a deposit if no-shows hurt you. A small amount paid ahead makes people far more likely to turn up.</Explain>
           <StateForm action={actions.rules} submit="Save rules" busy="Saving…">
             <div className="pair">
               <div className="field">
@@ -179,6 +184,7 @@ export function SiteSetup({ site, actions, pageUrl }: { site: Site; actions: Sit
 
       <section className="panel">
         <h2>Photos</h2>
+        <Explain>Real photos of your own work sell better than anything you can write. Use bright, close-up pictures of finished work.</Explain>
         {site.photos.length > 0 && (
           <div className="photo-grid edit">
             {site.photos.map((id) => (

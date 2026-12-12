@@ -17,7 +17,8 @@
     "test:security": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/security.integration.ts",
     "test:booking": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/booking.integration.ts",
     "test:wallet": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/gwallet.integration.ts",
-    "test:profile": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/profile.integration.ts"
+    "test:profile": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/profile.integration.ts",
+    "test:perks": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/perks.integration.ts"
   },
   "engines": {
     "node": ">=22.6.0"

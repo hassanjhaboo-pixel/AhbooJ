@@ -13,24 +13,32 @@ import { METHOD_LABEL, paymentsFor, today } from '@/lib/payments'
 import { qrSvg } from '@/lib/qr'
 import { appUrl, requireOperator } from '@/lib/session'
 import {
-  contractorForAction, extendTrialAction, logoutBusinessAction, ownerLinkAction, paymentAction, planAction, removePaymentAction, statusAction, forgetCountersAdminAction, pairCounterAdminAction, extrasAction } from '../../actions'
+  contractorForAction, extendTrialAction, logoutBusinessAction, ownerLinkAction, paymentAction, planAction, removePaymentAction, statusAction, forgetCountersAdminAction, pairCounterAdminAction, extrasAction,
+  suggestOfferAction, withdrawOfferAction } from '../../actions'
+import { Explain } from '@/components/Explain'
+import { OfferForm } from '@/components/OfferForm'
+import { listOffers } from '@/lib/offers'
+import { ideaByKey, offerPhase, offerWhen, todayTT } from '@/lib/perks'
+import { perkCounts } from '@/lib/dashboard'
 import { siteFor } from '@/lib/site'
 
 export const metadata: Metadata = { title: 'Client', robots: { index: false } }
 
-export default async function BusinessPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function BusinessPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ idea?: string }> }) {
   await requireOperator()
   const { id } = await params
+  const idea = ideaByKey((await searchParams).idea)
   const b = await getBusinessRow(id)
   if (!b) notFound()
   const t = today()
   const joinUrl = `${appUrl()}/j/${b.slug}`
   const counterUrl = `${appUrl()}/counter/${b.slug}`
-  const [qr, act, counts, payments, contractors, nextN, site] = await Promise.all([
+  const [qr, act, counts, payments, contractors, nextN, site, offers, perks] = await Promise.all([
     qrSvg(joinUrl), businessActivity(b.id), listCounts(b.id), paymentsFor(b.id), listContractors(),
     b.contractor_id ? nextClientNumber(b.contractor_id) : Promise.resolve(0),
-    siteFor(id),
+    siteFor(id), listOffers(b.id), perkCounts(b.id),
   ])
+  const td = todayTT()
   const sb = site!.business
   const s = standing(b, t)
   const when = (d: Date | null) => {
@@ -55,6 +63,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
 
       <section className="panel" id="pay">
         <h2>Record a payment</h2>
+        <Explain>Record each payment when it arrives. Paid-until dates, overdue warnings and contractor commission are all worked out from these.</Explain>
         <StateForm action={paymentAction.bind(null, b.id)} submit="Save payment" busy="Saving…">
           <div className="pair">
             <div className="field">
@@ -111,6 +120,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
       {(b.status === 'trial' || b.status === 'paused') && (
         <section className="panel">
           <h2>Free trial</h2>
+          <Explain>A trial removes the risk of saying yes. Check in during it: a client who has used it is far easier to convert than one who has not.</Explain>
           <p className="muted">
             {b.trial_ends_on ? `Ends ${shortDate(b.trial_ends_on)}.` : 'No end date.'} The card keeps working after the date; you decide when to stop it, with the status at the bottom of this page.
           </p>
@@ -126,6 +136,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
 
       <section className="panel">
         <h2>Plan and price</h2>
+        <Explain>Changing the plan switches its extras on or off. You can set a different price for one client without changing the plan.</Explain>
         <StateForm key={`${b.plan}-${b.monthly_fee}`} action={planAction.bind(null, b.id)} submit="Save plan and price" secondary>
           <div className="pair">
             <div className="field">
@@ -145,12 +156,14 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
 
       <section className="panel">
         <h2>Client profile</h2>
+        <Explain>Fill this in on your first visit with them. Everything you build for them later (page, posters, messages) comes from it.</Explain>
         <p className="muted small">Their details for the page, your private notes and their brand kit (logos, photos, artwork).</p>
         <Link href={`/admin/b/${b.id}/profile`} className="btn small-btn secondary">Open client profile</Link>
       </section>
 
       <section className="panel">
         <h2>Website and booking</h2>
+        <Explain>Turn these on for Plus and Pro clients. Their page and booking use the same login and the same link as their card.</Explain>
         <StateForm action={extrasAction.bind(null, b.id)} submit="Save" secondary>
           <label className="check"><input type="checkbox" name="page_on" value="yes" defaultChecked={sb.page_on} /> Business page</label>
           <label className="check"><input type="checkbox" name="booking_on" value="yes" defaultChecked={sb.booking_on} /> Online booking (needs the page)</label>
@@ -166,6 +179,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
 
       <section className="panel">
         <h2>Brought in by</h2>
+        <Explain>Who gets commission on this client. It locks once they pay, so set it before the first payment.</Explain>
         {b.payments > 0 ? (
           <p className="muted">{rateLine ?? 'Nobody: your own client.'} Fixed now that they have paid.</p>
         ) : (
@@ -195,10 +209,35 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
           <div><dt>Owner last logged in</dt><dd className="small-dd">{when(act.owner_last_login)}</dd></div>
         </dl>
         <p className="muted small">Numbers only. Customer names and notes stay with the business.</p>
+        <Explain>Read these as a health check. No stamps for a week usually means staff stopped scanning, not that customers stopped coming: call the owner. Many gone quiet with few messages sent means they need help with win-backs, which is a good moment to suggest an offer below.</Explain>
+      </section>
+
+      <section className="panel" id="offers">
+        <h2>Offers</h2>
+        <p className="muted small">Gone quiet {counts.quiet} · came once {perks.once} · birthdays this month {perks.birthday}</p>
+        {offers.length > 0 && (
+          <ul className="list compact">
+            {offers.slice(0, 8).map((o) => (
+              <li key={o.id} className="list-item">
+                <div className="person-main">
+                  <span className="strong">{o.title}</span>
+                  <span className="small muted">
+                    {o.status === 'suggested' ? 'Waiting for the owner' : o.status === 'declined' ? 'Owner said not now' : o.status === 'stopped' ? 'Stopped' : offerPhase(o, td) === 'ended' ? 'Ended' : `Live, ${offerWhen(o, td)}`}
+                    {' · '}messaged {o.sent} · {o.bonus_visits} bonus visits · {o.treats} treats
+                  </span>
+                </div>
+                {o.status === 'suggested' && <StateForm action={withdrawOfferAction.bind(null, b.id, o.id)} submit="Withdraw" busy="…" secondary />}
+              </li>
+            ))}
+          </ul>
+        )}
+        <Explain>Suggest an offer when the numbers show a need: many gone quiet, a slow weekday, or a holiday coming. The owner sees it with your reason and approves it with one tap. You never see their customers, only the results.</Explain>
+        <OfferForm action={suggestOfferAction.bind(null, b.id)} idea={idea} ideaHref={(k) => `/admin/b/${b.id}?idea=${k}#offers`} operator />
       </section>
 
       <section className="panel">
         <h2>Owner login</h2>
+        <Explain>Send the owner a one-time login link on WhatsApp. Owners who log in in the first week keep using it.</Explain>
         <p className="muted">
           {b.owner_name}{' '}
           {b.owner_ready ? 'has set a password.' : 'has not set a password yet.'} Make a link and send it on WhatsApp.
@@ -211,12 +250,14 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
 
       <section className="panel">
         <h2>Card setup</h2>
+        <Explain>You can change anything on their card for them, including the extra perks, while sitting with the owner.</Explain>
         <p className="muted">Colours, rewards, levels, timings and the back of the card. The owner can change these too.</p>
         <Link href={`/admin/b/${b.id}/card`} className="btn secondary">Edit the card</Link>
       </section>
 
       <section className="panel">
         <h2>Join QR code</h2>
+        <Explain>Print this or send it to the owner. A poster at the counter is where most members come from.</Explain>
         <p className="muted">Customers scan this to get a card. Print it for the counter, or post the link on Instagram.</p>
         <div className="qr-big" dangerouslySetInnerHTML={{ __html: qr }} role="img" aria-label={`QR code for ${joinUrl}`} />
         <code className="small">{joinUrl}</code>
@@ -224,6 +265,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
 
       <section className="panel">
         <h2>Counter screen</h2>
+        <Explain>The shop phone or tablet must be paired once before staff PINs work there. That stops strangers guessing PINs.</Explain>
         <p className="muted">Staff open this on the shop phone or tablet and log in with a PIN. The owner sets the PINs. It only opens on a device approved below.</p>
         <code className="small">{counterUrl}</code>
         <CounterDevices devices={await listDevices(b.id)} pairAction={pairCounterAdminAction.bind(null, b.id)} forgetAction={forgetCountersAdminAction.bind(null, b.id)} />
@@ -231,6 +273,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
 
       <section className="panel">
         <h2>Status</h2>
+        <Explain>Pause a client who is behind on payment; their customers keep their cards and stamps, nothing is lost. Cancel only when they leave.</Explain>
         {/* Keyed on the status, so it shows the new one when a payment changes it. */}
         <StateForm key={b.status} action={statusAction.bind(null, b.id)} submit="Save status" secondary>
           <div className="field">

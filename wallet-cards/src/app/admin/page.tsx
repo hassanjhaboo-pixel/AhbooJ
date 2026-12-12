@@ -8,6 +8,8 @@ import { money } from '@/lib/commission'
 import { moneyOverview, today } from '@/lib/payments'
 import { requireOperator } from '@/lib/session'
 import { logoutMyOtherDevicesAction } from './actions'
+import { Explain } from '@/components/Explain'
+import { offerOpportunities } from '@/lib/offers'
 
 export const metadata: Metadata = { title: 'Operator console', robots: { index: false } }
 
@@ -26,7 +28,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   await requireOperator()
   const q = ((await searchParams).q ?? '').trim().toLowerCase().slice(0, 40)
   const t = today()
-  const [businesses, m] = await Promise.all([listBusinesses(), moneyOverview()])
+  const [businesses, m, chances] = await Promise.all([listBusinesses(), moneyOverview(), offerOpportunities()])
   const needs = businesses.map((b) => ({ b, why: attention(b, t) })).filter((x) => x.why)
   // Name, owner or contractor, so "dana" finds every client Dana brought in.
   const shown = q
@@ -48,6 +50,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <div><dt>Payments due</dt><dd>{m.overdue}</dd></div>
           <div><dt>Owed to contractors</dt><dd>{money(m.owed)}</dd></div>
         </dl>
+        <Explain>Monthly income is what paying clients owe each month at their current price. Payments due is the number to chase first: a friendly WhatsApp the day after it is due works better than waiting a week.</Explain>
       </section>
 
       {needs.length > 0 && (
@@ -64,11 +67,30 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             ))}
           </ul>
           {needs.length > NEEDS_SHOWN && <p className="muted small">And {needs.length - NEEDS_SHOWN} more, marked in the list below.</p>}
+          <Explain>Overdue payments, owners who never logged in, and shops that stopped stamping. A shop that stops stamping is the first sign a client will cancel, so call them before the bill is due.</Explain>
+        </section>
+      )}
+
+      {chances.length > 0 && (
+        <section className="panel">
+          <h2>Offers worth suggesting <span className="count">{chances.length}</span></h2>
+          <ul className="list compact">
+            {chances.slice(0, 8).map((c) => (
+              <li key={c.id}>
+                <Link href={`/admin/b/${c.id}?idea=${c.idea}#offers`} className="list-item">
+                  <span className="strong">{c.name}</span>
+                  <span className="small">{c.why}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Explain>Clients with enough customers gone quiet or stuck after one visit, and no offer running or waiting. Tap one to suggest an offer with the idea already filled in. Results you can show a client are what keep them paying.</Explain>
         </section>
       )}
 
       <section className="panel">
         <h2>All clients <span className="count">{businesses.length}</span></h2>
+        <Explain>Visits in the last 30 days is the number that shows a client is getting value. Use it when you ask for a referral or a price rise.</Explain>
         {businesses.length > 5 && <LiveSearch placeholder="Find by business, owner or contractor" label="Find a client" />}
         {q && shown.length === 0 && <p className="muted">No client matches &quot;{q}&quot;.</p>}
         {businesses.length === 0 ? (

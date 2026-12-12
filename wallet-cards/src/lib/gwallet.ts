@@ -14,6 +14,7 @@ import { createSign } from 'node:crypto'
 import { db } from './db.ts'
 import { getCard, type CardView } from './cards.ts'
 import { levelOf, nextLine } from './ladder.ts'
+import { perkLines } from './cardperks.ts'
 
 const API = 'https://walletobjects.googleapis.com/walletobjects/v1'
 const SCOPE = 'https://www.googleapis.com/auth/wallet_object.issuer'
@@ -114,13 +115,15 @@ export function passClass(c: Config, v: Pick<CardView, 'business'>, appUrl: stri
   }
 }
 
-export function passObject(c: Config, v: CardView, appUrl: string) {
+export function passObject(c: Config, v: CardView, appUrl: string, perks: { id: string; header: string; body: string }[] = []) {
   const { business: b, program: p, customer, state: s } = v
   const level = levelOf(p, s)
   const rows = [
     { id: 'next', header: 'Next', body: nextLine(p, s) },
     { id: 'reward', header: 'Full card', body: p.reward_text },
     ...(level ? [{ id: 'level', header: 'Level', body: level }] : []),
+    // Birthday, offers, package, credit: the most urgent first, at most 6.
+    ...perks.slice(0, 6).map((x) => ({ id: `perk-${x.id}`.slice(0, 40), header: x.header, body: x.body })),
   ]
   return {
     id: objectId(c, customer.id),
@@ -151,7 +154,7 @@ export async function saveLink(token: string, appUrl: string): Promise<string | 
   const v = await getCard(token)
   if (!v) return null
   await upsert(c, 'loyaltyClass', passClass(c, v, appUrl))
-  const obj = passObject(c, v, appUrl)
+  const obj = passObject(c, v, appUrl, await walletPerks(v))
   await upsert(c, 'loyaltyObject', obj)
   await db()`UPDATE customers SET google_wallet_at = COALESCE(google_wallet_at, now()) WHERE id = ${v.customer.id}`
   const jwt = signJwt({
@@ -159,6 +162,14 @@ export async function saveLink(token: string, appUrl: string): Promise<string | 
     origins: [appUrl], payload: { loyaltyObjects: [{ id: obj.id, classId: obj.classId }] },
   }, c.key)
   return `https://pay.google.com/gp/v/save/${jwt}`
+}
+
+// Perk lines, the ones happening now first. Never fails the sync.
+async function walletPerks(v: CardView) {
+  try {
+    const lines = await perkLines(v)
+    return [...lines.filter((x) => x.hot), ...lines.filter((x) => !x.hot)]
+  } catch { return [] }
 }
 
 // After a stamp, reward or undo. Only for customers who added the pass.
@@ -170,7 +181,7 @@ export async function syncCustomer(customerId: string, appUrl: string): Promise<
     const [r] = await db()`SELECT token FROM customers WHERE id = ${customerId} AND google_wallet_at IS NOT NULL`
     if (!r) return
     const v = await getCard(r.token as string)
-    if (v) await update(c, 'loyaltyObject', passObject(c, v, appUrl))
+    if (v) await update(c, 'loyaltyObject', passObject(c, v, appUrl, await walletPerks(v)))
   } catch (e) {
     console.error('google wallet: card update failed', (e as Error).message)
   }
@@ -190,7 +201,7 @@ export async function syncBusiness(businessId: string, appUrl: string): Promise<
     await update(c, 'loyaltyClass', passClass(c, first, appUrl))
     for (const r of rows) {
       const v = await getCard(r.token as string)
-      if (v) await update(c, 'loyaltyObject', passObject(c, v, appUrl))
+      if (v) await update(c, 'loyaltyObject', passObject(c, v, appUrl, await walletPerks(v)))
     }
   } catch (e) {
     console.error('google wallet: card design update failed', (e as Error).message)

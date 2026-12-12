@@ -39,3 +39,16 @@ export async function lastMessage(businessId: string, customerId: string): Promi
   `
   return (r as unknown as { kind: MessageKind; days: number; sent_by: string | null }) ?? null
 }
+
+// An offer message: logged against the offer, so the owner sees who has had it.
+export async function logOfferMessage(businessId: string, customerId: string, offerId: string, sentBy: string): Promise<boolean> {
+  const rows = await db()`
+    INSERT INTO messages_sent (business_id, customer_id, kind, sent_by, offer_id)
+    SELECT ${businessId}, c.id, 'offer', ${sentBy.slice(0, 60)}, o.id
+    FROM customers c JOIN offers o ON o.business_id = c.business_id
+    WHERE c.id = ${customerId} AND c.business_id = ${businessId} AND c.consent_at IS NOT NULL
+      AND o.id = ${offerId} AND o.status = 'live'
+    RETURNING id
+  `
+  return rows.length === 1
+}

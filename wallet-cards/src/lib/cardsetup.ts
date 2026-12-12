@@ -69,6 +69,16 @@ export async function saveCardSetup(businessId: string, f: Record<string, string
   const surprise = int(f.surprise_every, null)
   if (surprise !== null && (Number.isNaN(surprise) || surprise < 2 || surprise > 50)) return { ok: false, error: 'A surprise stamp can come every 2 to 50 visits, or leave it empty for none.' }
 
+  // Extra perks: each is off when left empty or at 0.
+  const birthdayTreat = text(f.birthday_treat, 60)
+  const streak = int(f.streak_days, null)
+  const comeback = int(f.comeback_bonus, 0)!
+  if (Number.isNaN(comeback) || comeback < 0 || comeback > 3) return { ok: false, error: 'The welcome-back bonus must be 0 to 3 stamps.' }
+  const second = int(f.second_bonus, 0)!
+  if (Number.isNaN(second) || second < 0 || second > 2) return { ok: false, error: 'The second-visit bonus must be 0 to 2 stamps.' }
+  const partner = text(f.partner_perk, 100)
+  const packagesOn = f.packages_on === 'on', creditOn = f.credit_on === 'on'
+
   // Levels (Plus plan)
   const levelsOn = opts.levelsOn ?? current.program.levels_on
   const silver = text(f.silver_perk, 60), gold = text(f.gold_perk, 60), legacy = text(f.legacy_perk, 60)
@@ -79,6 +89,9 @@ export async function saveCardSetup(businessId: string, f: Record<string, string
   const lapsed = int(f.lapsed_days, null)
   if (lapsed === null || Number.isNaN(lapsed) || lapsed <= rebook || lapsed > 730) return { ok: false, error: 'Gone quiet after must be more days than due back, and at most 730.' }
   const signer = text(f.signer, 40) ?? 'the team'
+  if (streak !== null && (Number.isNaN(streak) || streak < 3 || streak > 90 || streak >= lapsed)) {
+    return { ok: false, error: `The streak window must be 3 to 90 days, and shorter than gone quiet (${lapsed} days). Leave it empty for none.` }
+  }
 
   // Back of the card
   const logo = httpsOnly(f.logo_url)
@@ -116,7 +129,10 @@ export async function saveCardSetup(businessId: string, f: Record<string, string
         head_start = ${headStart}, referral_bonus = ${referral}, surprise_every = ${surprise}, levels_on = ${levelsOn},
         silver_perk = ${silver}, gold_perk = ${gold}, legacy_perk = ${legacy},
         rebook_days = ${rebook}, lapsed_days = ${lapsed}, signer = ${signer},
-        msg_rebook = ${wording.rebook}, msg_aftercare = ${wording.aftercare}, msg_winback = ${wording.winback}, msg_followup = ${wording.followup}
+        msg_rebook = ${wording.rebook}, msg_aftercare = ${wording.aftercare}, msg_winback = ${wording.winback}, msg_followup = ${wording.followup},
+        msg_birthday = ${wording.birthday}, msg_anniversary = ${wording.anniversary}, msg_second = ${wording.second},
+        birthday_treat = ${birthdayTreat}, streak_days = ${streak}, comeback_bonus = ${comeback}, second_bonus = ${second},
+        partner_perk = ${partner}, packages_on = ${packagesOn}, credit_on = ${creditOn}
       WHERE business_id = ${businessId}
     `
   })

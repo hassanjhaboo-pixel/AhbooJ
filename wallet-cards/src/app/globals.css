@@ -534,3 +534,31 @@ a.chip:hover { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .asset-actions { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: flex-start; }
 .asset-actions .form { display: contents; }
 .asset-actions .btn { font-size: 15px; padding: var(--s2) var(--s3); }
+
+/* ---------- Guide notes, perks and offers (011) ---------- */
+details.explain { font-size: 14px; color: var(--ink-2); }
+details.explain > summary {
+  cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: var(--s2);
+  font-weight: 600; color: var(--ink); padding: var(--s1) 0;
+}
+details.explain > summary::-webkit-details-marker { display: none; }
+details.explain > summary::before {
+  content: '+'; display: inline-grid; place-items: center; width: 20px; height: 20px;
+  border: 1.5px solid currentColor; border-radius: 50%; font-size: 14px; line-height: 1;
+}
+details.explain[open] > summary::before { content: '\2212'; }
+details.explain > summary:hover { text-decoration: underline; }
+details.explain > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+.explain-body { display: grid; gap: var(--s2); padding: var(--s2) 0 0; }
+.explain-body p { margin: 0; }
+
+.panel.perk-now { border: 2px solid var(--ink); }
+.panel.perk-now h2 { margin: 0; }
+.panel.perk-now p { margin: 0; }
+.perk-list { margin: 0; padding-left: var(--s5); display: grid; gap: var(--s1); }
+.offer-row { display: grid; gap: var(--s2); padding: var(--s3) 0; border-top: 1px solid var(--line); }
+.offer-row p { margin: 0; }
+label.check-chip { cursor: pointer; display: inline-flex; align-items: center; gap: var(--s1); }
+label.check-chip:has(input:checked) { background: var(--ink); color: #fff; border-color: var(--ink); }
+label.check-chip input { margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--s2); }

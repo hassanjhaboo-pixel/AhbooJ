@@ -12,7 +12,7 @@ See `BUILD-PLAN.md` for the seven build steps and what each one adds.
    East US (North Virginia), next to Vercel's default server region.
    In its SQL Editor, run `db/001_core.sql`, then `db/002_accounts.sql`, then `db/003_messages.sql`,
    then `db/004_speed_and_followup.sql`,
-   then `db/005_operator.sql`, then `db/006_logos.sql`, then `db/007_counter_devices.sql`, then `db/008_page_and_booking.sql`, then `db/009_google_wallet.sql`, then `db/010_client_profile.sql`.
+   then `db/005_operator.sql`, then `db/006_logos.sql`, then `db/007_counter_devices.sql`, then `db/008_page_and_booking.sql`, then `db/009_google_wallet.sql`, then `db/010_client_profile.sql`, then `db/011_perks.sql`.
    To try it out, also run `db/seed_demo.sql`. Each file is safe to run twice.
 2. **Connection string.** In Supabase, open Connect, choose the Transaction pooler
    (port 6543) and copy the URI. That is `DATABASE_URL`.
@@ -47,6 +47,7 @@ npm run test:messages        # message log, consent and wording against DATABASE
 npm run test:booking         # business page, booking, plan extras against DATABASE_URL
 npm run test:profile         # client profile, notes and brand kit against DATABASE_URL
 npm run test:wallet          # Google Wallet passes against DATABASE_URL, with a stand-in for Google
+npm run test:perks           # birthdays, streaks, offers, packages and credit against DATABASE_URL
 ```
 
 `npm run test:db`, `test:counter`, `test:owner` and `test:messages` write test rows (customers, businesses,
@@ -93,6 +94,28 @@ them, directions, TikTok, Facebook, review link), your private notes (their clie
 talk, fonts, goals, anything else), and a brand kit of up to 30 pictures. Kit pictures are private;
 one tap makes one the card logo or adds it to their page photos. Owners edit the same page
 details under their Website tab.
+
+## Extra perks and offers
+
+All optional, switched on under **Card setup, Extra perks**. Each one shows on the customer's card,
+on the counter and on the Google Wallet pass, and every dashboard panel has a "How this helps" note.
+
+- **Birthday treat.** Customers add their birthday on their card (or staff add it under Notes).
+  The treat is theirs any day of their birthday month, once a year; the counter shows it and
+  staff tap "Give birthday treat". Owners get a Birthdays list and a birthday message.
+- **Card anniversary.** Customers a year or more on the card show up in the two weeks before
+  the date, with a thank-you message.
+- **Streak.** An extra stamp when someone comes back within the streak window. The card shows
+  the real "come back by" date.
+- **Welcome back.** Extra stamps when someone returns after going quiet.
+- **Second visit bonus.** Extra stamps on visit two, and a "Came once" list with its own message.
+- **Partner perk.** A line of text for a deal with a neighbouring shop.
+- **Packages and credit.** Staff sell a pack of sessions or add prepaid credit at the counter
+  and tick them off; undo within 30 minutes.
+- **Offers** (Offers tab). A treat and/or extra stamps per visit, on chosen weekdays, between
+  two real dates (at most 120 days). Ideas for quiet days, win-back and T&T holidays fill the
+  form. Anyone who comes in gets it; the audience only decides who gets the WhatsApp message.
+  The operator can suggest an offer from the console; it waits for the owner's yes.
 
 ## Google Wallet
 

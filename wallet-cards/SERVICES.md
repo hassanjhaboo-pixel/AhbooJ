@@ -30,5 +30,5 @@ client's first booking, so TT$550 with no per-booking fee is easy to explain.
 
 - Card payments for deposits through WiPay (per-transaction fees, no monthly fee; needs the
   shop to have a verified business account).
-- Apple and Google Wallet passes for the loyalty card (step 7).
-- Gift cards and packages (prepaid bundles of visits).
+- Apple Wallet passes (Google Wallet is built).
+- Gift cards sold online (packages and in-shop credit are built and tracked at the counter).

@@ -8,6 +8,9 @@ import { StampRow } from '@/components/StampRow'
 import { LiveRefresh } from '@/components/LiveRefresh'
 import { walletOn } from '@/lib/gwallet'
 import { levelOf, levelPerk, midReady, nextLine, rewardReady, stampBoxes } from '@/lib/ladder'
+import { perkLines } from '@/lib/cardperks'
+import { StateForm } from '@/components/StateForm'
+import { birthdayOnCardAction } from './actions'
 
 type Props = { params: Promise<{ token: string }>; searchParams: Promise<{ wallet?: string }> }
 
@@ -25,6 +28,9 @@ export default async function CardPage({ params, searchParams }: Props) {
   const [card, version] = await Promise.all([getCard(token), cardVersion(token)])
   if (!card) notFound()
   const { business, program, customer, state } = card
+  const perks = await perkLines(card)
+  const hot = perks.filter((x) => x.hot)
+  const calm = perks.filter((x) => !x.hot)
 
   const level = levelOf(program, state)
   const perk = levelPerk(program, level)
@@ -102,6 +108,13 @@ export default async function CardPage({ params, searchParams }: Props) {
         <p className="muted">Show this screen at the counter and they will mark it as used.</p>
       )}
 
+      {hot.map((x) => (
+        <section key={x.id} className="panel perk-now">
+          <h2>{x.header}</h2>
+          <p>{x.body}</p>
+        </section>
+      ))}
+
       {booking ? (
         <a className="btn book" href={booking} target="_blank" rel="noopener noreferrer"
            style={{ ['--btn-bg' as string]: business.bg_color, ['--btn-fg' as string]: business.fg_color }}>
@@ -113,6 +126,34 @@ export default async function CardPage({ params, searchParams }: Props) {
           Message {business.name} to book
         </a>
       ) : null}
+
+      {(calm.length > 0 || (program.birthday_treat && !customer.birthday_md)) && (
+        <section className="panel">
+          <h2>Your perks</h2>
+          {calm.length > 0 && (
+            <dl>
+              {calm.map((x) => (<div key={x.id}><dt>{x.header}</dt><dd>{x.body}</dd></div>))}
+            </dl>
+          )}
+          {program.birthday_treat && !customer.birthday_md && (
+            <StateForm action={birthdayOnCardAction.bind(null, token)} submit="Save my birthday" busy="Saving…" secondary>
+              <fieldset className="field">
+                <legend className="small strong">Your birthday, for the treat. No year needed.</legend>
+                <div className="pair">
+                  <select name="birthday_month" aria-label="Birthday month" defaultValue="">
+                    <option value="">Month</option>
+                    {['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+                  </select>
+                  <select name="birthday_day" aria-label="Birthday day" defaultValue="">
+                    <option value="">Day</option>
+                    {Array.from({ length: 31 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+                  </select>
+                </div>
+              </fieldset>
+            </StateForm>
+          )}
+        </section>
+      )}
 
       <section className="panel">
         <h2>Bring a friend</h2>

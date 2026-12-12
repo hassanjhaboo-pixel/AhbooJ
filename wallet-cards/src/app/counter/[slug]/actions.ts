@@ -6,7 +6,8 @@ import { syncCustomer } from '@/lib/gwallet'
 import { revalidatePath } from 'next/cache'
 import { endStaffSession, staffLogIn } from '@/lib/accounts'
 import { businessForCounter } from '@/lib/businesses'
-import { redeem, saveNotes, stamp, undo, useHalfway, type ActionResult } from '@/lib/counter'
+import { redeem, saveNotes, stamp, undo, useBirthday, useHalfway, useOfferTreat, type ActionResult } from '@/lib/counter'
+import { addCredit, sellPackage, undoBalance, useCredit, useSession } from '@/lib/balances'
 import { logMessage, setConsent } from '@/lib/messages'
 import type { MessageKind } from '@/lib/compose'
 import { appUrl, clearStaffCookie, currentStaff, onCounterDevice, readStaffCookie, setStaffCookie } from '@/lib/session'
@@ -62,7 +63,28 @@ export async function undoAction(slug: string, code: string, customerId: string,
   return asStaff(slug, code, (bid, who) => undo(bid, customerId, who), customerId)
 }
 export async function notesAction(slug: string, code: string, customerId: string, _prev: FormState, form: FormData) {
-  return asStaff(slug, code, (bid) => saveNotes(bid, customerId, text(form, 'usual'), text(form, 'note')))
+  return asStaff(slug, code, (bid) => saveNotes(bid, customerId, text(form, 'usual'), text(form, 'note'), { month: text(form, 'birthday_month'), day: text(form, 'birthday_day') }))
+}
+export async function birthdayAction(slug: string, code: string, customerId: string, _prev: FormState) {
+  return asStaff(slug, code, (bid, who) => useBirthday(bid, customerId, who), customerId)
+}
+export async function offerTreatAction(slug: string, code: string, customerId: string, offerId: string, _prev: FormState) {
+  return asStaff(slug, code, (bid, who) => useOfferTreat(bid, customerId, offerId, who), customerId)
+}
+export async function packageAction(slug: string, code: string, customerId: string, _prev: FormState, form: FormData) {
+  return asStaff(slug, code, (bid, who) => sellPackage(bid, customerId, text(form, 'label'), text(form, 'sessions'), who), customerId)
+}
+export async function sessionAction(slug: string, code: string, customerId: string, _prev: FormState) {
+  return asStaff(slug, code, (bid, who) => useSession(bid, customerId, who), customerId)
+}
+export async function creditAddAction(slug: string, code: string, customerId: string, _prev: FormState, form: FormData) {
+  return asStaff(slug, code, (bid, who) => addCredit(bid, customerId, text(form, 'amount'), who), customerId)
+}
+export async function creditUseAction(slug: string, code: string, customerId: string, _prev: FormState, form: FormData) {
+  return asStaff(slug, code, (bid, who) => useCredit(bid, customerId, text(form, 'amount'), who), customerId)
+}
+export async function balanceUndoAction(slug: string, code: string, customerId: string, _prev: FormState) {
+  return asStaff(slug, code, (bid, who) => undoBalance(bid, customerId, who), customerId)
 }
 
 export async function consentAction(slug: string, code: string, customerId: string, yes: boolean, _prev: FormState) {

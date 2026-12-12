@@ -7,7 +7,7 @@
 //   lapsed_days  (default 60): after this many days they have gone quiet
 import { db } from './db.ts'
 
-export type ListName = 'all' | 'due' | 'quiet'
+export type ListName = 'all' | 'due' | 'quiet' | 'birthday' | 'anniversary' | 'once'
 
 export type CustomerRow = {
   id: string
@@ -26,12 +26,19 @@ export type CustomerRow = {
   token: string           // for the card link in messages
   last_msg_kind: string | null
   last_msg_days: number | null
+  birthday_md: string | null
+  birthday_used: boolean   // birthday treat already used this year
+  anniv_days: number       // days to their next card anniversary
+  anniv_years: number      // which anniversary that is (0 = not a year yet)
 }
 
 const LIST_FILTER = {
   all: 'true',
   due: 'x.days >= x.rebook_days AND x.days < x.lapsed_days',
   quiet: 'x.days >= x.lapsed_days',
+  birthday: "x.birthday_md IS NOT NULL AND substr(x.birthday_md, 1, 2) = to_char(now() AT TIME ZONE 'America/Port_of_Spain', 'MM')",
+  anniversary: 'x.anniv_years >= 1 AND x.anniv_days <= 14',
+  once: 'x.visits = 1 AND x.days >= 3 AND x.days < x.lapsed_days',
 } as const
 
 // Due back: longest wait first, so the ones about to go quiet are on top.
@@ -40,6 +47,9 @@ const LIST_ORDER = {
   all: 'x.days ASC, x.name ASC',
   due: 'x.days DESC, x.name ASC',
   quiet: 'x.days ASC, x.name ASC',
+  birthday: 'x.birthday_used ASC, x.birthday_md ASC, x.name ASC',
+  anniversary: 'x.anniv_days ASC, x.name ASC',
+  once: 'x.days ASC, x.name ASC',
 } as const
 
 export async function customerList(businessId: string, list: ListName, opts: { q?: string; limit?: number } = {}): Promise<CustomerRow[]> {
@@ -57,16 +67,31 @@ export async function customerList(businessId: string, list: ListName, opts: { q
   const rows = await sql`
     SELECT x.id, x.name, x.phone, x.usual, x.personal_note, x.consent, x.visited, x.days,
            x.stamps, x.visits, x.cards_done, x.mid_used, (x.stamps >= x.stamps_needed) AS reward_ready, x.token,
+           x.birthday_md, x.birthday_used, x.anniv_days, x.anniv_years,
            m.kind AS last_msg_kind, floor(extract(epoch FROM now() - m.created_at) / 86400)::int AS last_msg_days
     FROM (
       SELECT c.id, c.name, c.phone, c.usual, c.personal_note, c.token,
              (c.consent_at IS NOT NULL) AS consent,
              (c.last_visit_at IS NOT NULL) AS visited,
              floor(extract(epoch FROM now() - COALESCE(c.last_visit_at, c.joined_at)) / 86400)::int AS days,
-             s.stamps, s.visits, s.cards_done, s.mid_used, p.stamps_needed, p.rebook_days, p.lapsed_days
+             s.stamps, s.visits, s.cards_done, s.mid_used, p.stamps_needed, p.rebook_days, p.lapsed_days,
+             c.birthday_md,
+             EXISTS (SELECT 1 FROM card_events e WHERE e.customer_id = c.id AND e.kind = 'birthday_used'
+                       AND extract(year FROM e.created_at AT TIME ZONE 'America/Port_of_Spain') = extract(year FROM now() AT TIME ZONE 'America/Port_of_Spain')
+                       AND NOT EXISTS (SELECT 1 FROM card_events v WHERE v.voids_event = e.id)) AS birthday_used,
+             a.anniv_days, a.anniv_years
       FROM customers c
       JOIN customer_state s ON s.customer_id = c.id
       JOIN programs p ON p.business_id = c.business_id
+      CROSS JOIN LATERAL (
+        -- Days to the next card anniversary and which one it is, in Trinidad dates.
+        SELECT CASE WHEN (j.jd + make_interval(years => j.yrs))::date = j.td THEN 0
+                    ELSE (j.jd + make_interval(years => j.yrs + 1))::date - j.td END AS anniv_days,
+               CASE WHEN (j.jd + make_interval(years => j.yrs))::date = j.td THEN j.yrs ELSE j.yrs + 1 END AS anniv_years
+        FROM (SELECT (c.joined_at AT TIME ZONE 'America/Port_of_Spain')::date AS jd,
+                     (now() AT TIME ZONE 'America/Port_of_Spain')::date AS td,
+                     extract(year FROM age((now() AT TIME ZONE 'America/Port_of_Spain')::date, (c.joined_at AT TIME ZONE 'America/Port_of_Spain')::date))::int AS yrs) j
+      ) a
       WHERE c.business_id = ${businessId}
     ) x
     LEFT JOIN LATERAL (
@@ -77,6 +102,16 @@ export async function customerList(businessId: string, list: ListName, opts: { q
     LIMIT ${limit}
   `
   return rows as unknown as CustomerRow[]
+}
+
+// How many are on the celebration lists right now, for the owner's home.
+export async function perkCounts(businessId: string): Promise<{ birthday: number; anniversary: number; once: number }> {
+  const [b, a, o] = await Promise.all([
+    customerList(businessId, 'birthday', { limit: 500 }),
+    customerList(businessId, 'anniversary', { limit: 500 }),
+    customerList(businessId, 'once', { limit: 500 }),
+  ])
+  return { birthday: b.length, anniversary: a.length, once: o.length }
 }
 
 export async function listCounts(businessId: string): Promise<{ all: number; due: number; quiet: number; rebook_days: number; lapsed_days: number }> {
