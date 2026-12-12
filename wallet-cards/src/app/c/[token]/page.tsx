@@ -171,8 +171,10 @@ export default async function CardPage({ params, searchParams }: Props) {
         <h2>Keep this card handy</h2>
         {walletOn() && (
           <>
+            {/* Google's own button file, as their brand rules require. Trinidad and Tobago has no
+                local version, so Google's rule is to use the English one. */}
             <a className="wallet-btn" href={`/api/wallet/google/${encodeURIComponent(token)}`} rel="nofollow">
-              Add to Google Wallet
+              <img src="/google-wallet/enUS_add_to_google_wallet_wallet-button.svg" alt="Add to Google Wallet" width={283} height={50} />
             </a>
             {walletTrouble && (
               <p className="error" role="alert">

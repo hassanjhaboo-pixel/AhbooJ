@@ -166,10 +166,8 @@ The passes will say "[TEST ONLY]" at this stage; that is expected.
 
 ## 5. What you still have to do yourself
 
-1. **Replace the button first.** The card page's "Add to Google Wallet" button is drawn by us
-   (`.wallet-btn` in `src/app/c/[token]/page.tsx`). Google's rules forbid that, and the review
-   tests the button. It must be swapped for Google's official artwork before you request access.
-   (Claude can make this change on request.)
+1. **Button: done.** The card page now uses Google's official "Add to Google Wallet" SVG
+   (US English, since there is no Trinidad and Tobago version), unchanged, 56 px tall with clear space.
 2. **Business Profile:** finish it in the Google Pay & Wallet Console, including the payments
    profile, under the business name you want Google to see.
 3. **Turn the integration on in Vercel:** check that `GOOGLE_WALLET_ISSUER_ID` and `GOOGLE_WALLET_KEY`

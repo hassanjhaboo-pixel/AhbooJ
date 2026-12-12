@@ -151,8 +151,10 @@ The button stays hidden until both settings below are filled in.
 5. Until Google approves you, only your own and test Google accounts can save passes. Add one
    to a card, screenshot it, then press "Request publishing access" in the Wallet console.
 
-Before asking for approval, swap the black button on the card page (`.wallet-btn`) for Google's
-official "Add to Google Wallet" button artwork, which their brand rules require.
+The card page uses Google's official "Add to Google Wallet" button file
+(`public/google-wallet/`, US English, since there is no Trinidad and Tobago version), as their brand
+rules require. Do not redraw it or change its colours. To ask Google for publishing access, follow
+`GOOGLE-WALLET-PUBLISHING.md`.
 
 ## Change a logo without the app
 

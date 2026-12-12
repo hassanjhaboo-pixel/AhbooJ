@@ -509,14 +509,11 @@ a.chip:hover { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
   .booking-row { grid-template-columns: 1fr; }
 }
 
-/* "Add to Google Wallet": Google's own button is black with white text.
-   Swap in Google's official button artwork before going live (see README). */
-.wallet-btn {
-  display: block; text-align: center; text-decoration: none; font-weight: 600; font-size: 17px;
-  padding: var(--s3) var(--s4); border-radius: 999px; background: #1f1f1f; color: #fff; border: 1px solid #747775;
-}
-.panel a.wallet-btn { color: #fff; }
-.wallet-btn:hover { box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.2); }
+/* "Add to Google Wallet": Google's official button artwork, unchanged (public/google-wallet/).
+   Google's rules: use their file as it is, at least 48dp tall, no smaller than the page's other
+   buttons, 8dp clear space all round, and only ever scaled with its aspect ratio kept. */
+.wallet-btn { display: inline-block; margin: var(--s2); line-height: 0; border-radius: 28px; justify-self: start; }
+.wallet-btn img { display: block; height: 56px; width: auto; max-width: 100%; }
 .wallet-btn:focus-visible { outline: 3px solid #1f5fbf; outline-offset: 2px; }
 
 /* ---------- Business page: known for ---------- */
